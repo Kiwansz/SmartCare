@@ -107,6 +107,29 @@
     <string name="clinic_link_no_patient">The patient for this follow-up could not be found.</string>
     <string name="clinic_link_saved">Appointment linked.</string>
 
+    <!-- Follow-ups: Mine filter, call / SMS, edit, delete, change result -->
+    <string name="clinic_filter_mine">Mine</string>
+    <string name="clinic_followups_mine_empty">No follow-ups are assigned to you.</string>
+    <string name="clinic_followups_not_staff">Mine shows follow-ups assigned to you. Your account is not on the staff list, so nothing is assigned to you.</string>
+    <string name="clinic_assigned_you">%1$s (you)</string>
+    <string name="clinic_phone_none">Not on file</string>
+    <string name="clinic_action_call">Call</string>
+    <string name="clinic_action_sms">SMS</string>
+    <string name="clinic_action_edit">Edit</string>
+    <string name="clinic_action_delete">Delete</string>
+    <string name="clinic_action_change_result">Change result</string>
+    <string name="clinic_sms_body">Hello %1$s, this is %2$s following up on your recent visit. Please reply to this message or call us if you have any questions.</string>
+    <string name="clinic_sms_clinic_fallback">the clinic</string>
+    <string name="clinic_no_phone_app">No phone or messaging app was found on this device.</string>
+    <string name="clinic_change_result_title">Change the result</string>
+    <string name="clinic_result_reopen">Reopen</string>
+    <string name="clinic_reopen_title">Reopen follow-up?</string>
+    <string name="clinic_reopen_message">The follow-up for %1$s goes back to Pending and its result note is cleared.</string>
+    <string name="clinic_reopened">Follow-up reopened.</string>
+    <string name="clinic_delete_title">Delete follow-up?</string>
+    <string name="clinic_delete_message">The follow-up for %1$s will be removed. This cannot be undone.</string>
+    <string name="clinic_deleted">Follow-up deleted.</string>
+
     <!-- Create follow-up form -->
     <string name="clinic_form_title">New follow-up</string>
     <string name="clinic_form_sub">Choose the visit, how to follow up and who does it.</string>
@@ -121,6 +144,13 @@
     <string name="clinic_form_no_visits">There are no completed visits or no-shows yet. Mark a visit as completed or no-show in Attendance first.</string>
     <string name="clinic_form_no_staff">No staff members were found to assign this to.</string>
     <string name="clinic_form_created">Follow-up created.</string>
+
+    <!-- Edit follow-up form (same screen as create) -->
+    <string name="clinic_edit_title">Edit follow-up</string>
+    <string name="clinic_edit_sub">Change how, by whom or by when it is done.</string>
+    <string name="clinic_edit_save">Save changes</string>
+    <string name="clinic_edit_saved">Follow-up updated.</string>
+    <string name="clinic_edit_linked_note">This revisit is already linked to an appointment, so it stays a revisit.</string>
 
     <!-- Feedback (patient) -->
     <string name="clinic_feedback_title">Rate your visit</string>
