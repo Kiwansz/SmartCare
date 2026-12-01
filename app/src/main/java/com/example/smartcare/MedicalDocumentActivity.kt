@@ -11,11 +11,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
-import java.time.DateTimeException
+
 import java.util.UUID
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
@@ -25,12 +26,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.data.IssuedMedicalCertificate
+import com.example.smartcare.data.MedicalCertificateContext
+import com.example.smartcare.data.SupabaseMedicalCertificateRepository
 import com.example.smartcare.ui.SmartField
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeParseException
 
-/** Documents shown here are fictional. Drafts and previews exist only in this activity. */
+
+/** Database-backed academic MCs and standalone document previews. */
 open class MedicalDocumentActivity : BaseActivity() {
     protected open val doctor = false
     private val prescription by lazy { intent.getBooleanExtra(EXTRA_PRESCRIPTION, false) }
@@ -38,6 +42,12 @@ open class MedicalDocumentActivity : BaseActivity() {
     private val results by lazy { findViewById<LinearLayout>(R.id.documentResults) }
     private val medicationItems by lazy { findViewById<LinearLayout>(R.id.documentMedicationItems) }
 
+    private val appointmentId by lazy {
+        intent.getIntExtra(DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID, 0)
+    }
+    private val liveCertificate by lazy {
+        !prescription && SupabaseMedicalCertificateRepository.enabled
+    }
     private val reference = "DEMO-${UUID.randomUUID()}"
     private var pendingExport: SampleMedicalCertificate? = null
     private val exportPdf = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -51,7 +61,7 @@ open class MedicalDocumentActivity : BaseActivity() {
         setContentView(R.layout.activity_medical_document)
         setupHeader(
             if (prescription) R.string.document_prescription else R.string.document_certificate,
-            R.string.medical_records_sample
+            if (liveCertificate) R.string.document_academic_mc_notice else R.string.medical_records_sample
         )
         findViewById<View>(R.id.documentRetry).setOnClickListener { load() }
         findViewById<View>(R.id.documentEditor).isSaveFromParentEnabled = false
@@ -77,6 +87,15 @@ open class MedicalDocumentActivity : BaseActivity() {
                 finish()
                 return@launch
             }
+            if (liveCertificate) {
+                if (appointmentId > 0) {
+                    loadLiveCertificate()
+                } else {
+                    progress.isVisible = false
+                    showAppointmentMessage(R.string.document_mc_appointment_required)
+                }
+                return@launch
+            }
             progress.isVisible = false
             val key = DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID
             if (intent.hasExtra(key)) {
@@ -94,11 +113,7 @@ open class MedicalDocumentActivity : BaseActivity() {
                     }
                     return@launch
                 }
-                setupEditor()
-                if (!prescription) {
-                    findViewById<SmartField>(R.id.documentPatientName).text = appointment.patientName
-                    findViewById<SmartField>(R.id.documentDoctorName).text = appointment.assignedDoctorName
-                }
+                setupEditor(sampleContext(appointment.patientName, appointment.assignedDoctorName))
             } else if (doctor) {
                 setupEditor()
             } else {
@@ -107,7 +122,61 @@ open class MedicalDocumentActivity : BaseActivity() {
         }
     }
 
-    private fun setupEditor() {
+    private suspend fun loadLiveCertificate() {
+        val result = SupabaseMedicalCertificateRepository.get(appointmentId)
+        findViewById<View>(R.id.progress).isVisible = false
+        if (result.isFailure) {
+            showLiveError()
+            return
+        }
+        val certificate = result.getOrNull()
+        if (certificate != null) {
+            showIssuedCertificate(certificate)
+        } else if (doctor) {
+            val context = SupabaseMedicalCertificateRepository.context(appointmentId)
+            if (context.isFailure) {
+                showLiveError()
+            } else if (context.getOrNull() == null) {
+                showAppointmentMessage(R.string.document_mc_ineligible)
+            } else {
+                setupEditor(requireNotNull(context.getOrNull()))
+            }
+        } else {
+            findViewById<TextView>(R.id.documentEmpty).apply {
+                setText(R.string.document_no_certificates)
+                isVisible = true
+            }
+        }
+    }
+
+    private fun showIssuedCertificate(mc: IssuedMedicalCertificate) {
+        val days = (mc.endDate.toEpochDay() - mc.startDate.toEpochDay() + 1).toInt()
+        val demonstration = SampleMedicalCertificate(
+            "MC-${mc.id}", mc.patientName, mc.doctorName, mc.issueDate, mc.startDate, days,
+        )
+        render(listOf(certificateRows(demonstration)))
+        results.isVisible = true
+        showPdfActions(demonstration)
+    }
+
+    private fun showLiveError() {
+        findViewById<TextView>(R.id.documentErrorMessage).setText(R.string.document_mc_load_failed)
+        findViewById<View>(R.id.documentError).isVisible = true
+    }
+
+    private fun showAppointmentMessage(message: Int) {
+        findViewById<TextView>(R.id.documentAppointmentMessage).apply {
+            setText(message)
+            isVisible = true
+        }
+    }
+
+    private fun sampleContext(
+        patient: String = MedicalDocumentSamples.certificate.patient,
+        doctorName: String = MedicalDocumentSamples.certificate.doctor,
+    ) = MedicalCertificateContext(patient, doctorName, SampleMedicalCertificate.today())
+
+    private fun setupEditor(context: MedicalCertificateContext = sampleContext()) {
         editor.isVisible = true
         findViewById<View>(R.id.documentPrescriptionForm).isVisible = prescription
         findViewById<View>(R.id.documentCertificateForm).isVisible = !prescription
@@ -115,18 +184,54 @@ open class MedicalDocumentActivity : BaseActivity() {
             addMedication()
             findViewById<View>(R.id.documentAddMedication).setOnClickListener { addMedication() }
         } else {
-            setupCertificateFields()
+            setupCertificateFields(context)
         }
-        findViewById<View>(R.id.documentPreview).setOnClickListener {
+        val button = findViewById<TextView>(R.id.documentPreview)
+        if (liveCertificate) {
+            findViewById<TextView>(R.id.documentEditorNotice).setText(R.string.document_live_mc_notice)
+            button.setText(R.string.document_issue_mc)
+        }
+        button.setOnClickListener {
             if (prescription) {
                 readPrescription()?.let { showPreview(it) }
             } else {
-                readCertificate()?.let { certificate ->
+                val current = if (liveCertificate) context else context.copy(issueDate = SampleMedicalCertificate.today())
+                val days = readLeave(current.issueDate) ?: return@setOnClickListener
+                if (liveCertificate) {
+                    issueCertificate(days.days)
+                } else {
+                    val certificate = SampleMedicalCertificate(
+                        reference, current.patientName, current.doctorName,
+                        current.issueDate, current.issueDate, days.days,
+                    )
                     showPreview(listOf(certificateRows(certificate)))
                     showPdfActions(certificate)
                 }
             }
         }
+    }
+
+    private fun issueCertificate(days: Int) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.document_issue_mc)
+            .setMessage(R.string.document_confirm_issue_mc)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.document_issue_mc) { _, _ ->
+                editor.isVisible = false
+                findViewById<View>(R.id.progress).isVisible = true
+                lifecycleScope.launch {
+                    val issue = SupabaseMedicalCertificateRepository.issue(appointmentId, days)
+                    val persisted = SupabaseMedicalCertificateRepository.get(appointmentId).getOrNull()
+                    findViewById<View>(R.id.progress).isVisible = false
+                    if (persisted != null) {
+                        showIssuedCertificate(persisted)
+                    } else {
+                        showLiveError()
+                        if (issue.isFailure) toast(R.string.document_mc_issue_unconfirmed)
+                    }
+                }
+            }
+            .show()
     }
 
     private fun showPreview(sections: List<List<DocumentRow>>) {
@@ -212,60 +317,41 @@ open class MedicalDocumentActivity : BaseActivity() {
         dialog.show()
     }
 
-    private fun setupCertificateFields() {
-        val today = SampleMedicalCertificate.today().format(SampleMedicalCertificate.dateFormat)
-        val issue = findViewById<SmartField>(R.id.documentIssueDate)
-        val start = findViewById<SmartField>(R.id.documentLeaveStart)
+    private fun setupCertificateFields(context: MedicalCertificateContext) {
         val days = findViewById<SmartField>(R.id.documentDays)
-        issue.text = today
-        start.text = today
+        // Keep the numeric keyboard without stripping invalid pasted text before validation.
+        days.editText.setRawInputType(InputType.TYPE_CLASS_NUMBER)
         val calculated = findViewById<TextView>(R.id.documentCalculatedDates)
+        val format = SampleMedicalCertificate.dateFormat
+        val date = context.issueDate.format(format)
+        val details = findViewById<LinearLayout>(R.id.documentCertificateIdentity)
+        fillCard(details, listOf(
+            DocumentRow(R.string.document_patient_name, context.patientName),
+            DocumentRow(R.string.document_doctor_name, context.doctorName),
+            DocumentRow(R.string.document_issue_date, date),
+            DocumentRow(R.string.document_leave_start, date),
+        ))
         fun update() {
-            val startDate = parseDate(start.text.trim())
-            val duration = days.text.trim().toIntOrNull()
-            val dates = if (startDate != null && duration != null && duration > 0) {
-                leaveDates(startDate, duration)
-            } else null
-            calculated.isVisible = dates != null
-            if (dates != null) {
-                val format = SampleMedicalCertificate.dateFormat
+            val leave = calculateMedicalLeave(context.issueDate, days.text)
+            calculated.isVisible = leave != null
+            if (leave != null) {
                 calculated.text = getString(
-                    R.string.document_calculated_dates, dates.first.format(format), dates.second.format(format)
+                    R.string.document_calculated_dates, leave.end.format(format), leave.returnToWork.format(format)
                 )
             }
         }
-        start.editText.doAfterTextChanged { update() }
         days.editText.doAfterTextChanged { update() }
         update()
     }
 
-    private fun readCertificate(): SampleMedicalCertificate? {
-        val patient = required(findViewById(R.id.documentPatientName))
-        val doctorName = required(findViewById(R.id.documentDoctorName))
-        val issueField = findViewById<SmartField>(R.id.documentIssueDate)
-        val issue = readDate(issueField)
-        val start = readDate(findViewById(R.id.documentLeaveStart))
-        val daysField = findViewById<SmartField>(R.id.documentDays)
-        val duration = required(daysField)
-        val days = duration?.toIntOrNull()?.takeIf { it > 0 }
-        if (duration != null && days == null) daysField.error = getString(R.string.document_invalid_days)
-        val futureIssue = issue != null && issue.isAfter(SampleMedicalCertificate.today())
-        if (futureIssue) issueField.error = getString(R.string.document_future_issue)
-        val invalidRange = start != null && days != null && leaveDates(start, days) == null
-        if (invalidRange) daysField.error = getString(R.string.document_invalid_range)
-        if (patient == null || doctorName == null || issue == null || start == null || days == null ||
-            futureIssue || invalidRange
-        ) return null
-
-        return SampleMedicalCertificate(reference, patient, doctorName, issue, start, days)
-    }
-
-    private fun leaveDates(start: LocalDate, days: Int): Pair<LocalDate, LocalDate>? {
-        return try {
-            val returnDate = start.plusDays(days.toLong())
-            if (returnDate.year > 9999) null else returnDate.minusDays(1) to returnDate
-        } catch (_: DateTimeException) {
-            null
+    private fun readLeave(start: LocalDate): MedicalLeaveDates? {
+        val field = findViewById<SmartField>(R.id.documentDays)
+        if (field.text.isEmpty()) {
+            field.error = getString(R.string.document_required)
+            return null
+        }
+        return calculateMedicalLeave(start, field.text).also {
+            if (it == null) field.error = getString(R.string.document_invalid_days)
         }
     }
 
@@ -275,32 +361,23 @@ open class MedicalDocumentActivity : BaseActivity() {
         }
     }
 
-    private fun parseDate(value: String): LocalDate? {
-        if (value.length != 10) return null
-        return try {
-            LocalDate.parse(value, SampleMedicalCertificate.dateFormat).takeIf { it.year in 1..9999 }
-        } catch (_: DateTimeParseException) {
-            null
-        }
-    }
+    private fun certificateRows(mc: SampleMedicalCertificate) = certificateRows(
+        mc.patient, mc.doctor, mc.issue, mc.start, mc.end, mc.days.toLong(), mc.returnToWork
+    )
 
-    private fun readDate(field: SmartField): LocalDate? {
-        val value = required(field) ?: return null
-        return parseDate(value).also {
-            if (it == null) field.error = getString(R.string.document_invalid_date)
-        }
-    }
-
-    private fun certificateRows(mc: SampleMedicalCertificate): List<DocumentRow> {
+    private fun certificateRows(
+        patient: String, doctorName: String, issue: LocalDate, start: LocalDate,
+        end: LocalDate, days: Long, returnToWork: LocalDate,
+    ): List<DocumentRow> {
         val format = SampleMedicalCertificate.dateFormat
         return listOf(
-            DocumentRow(R.string.document_patient_name, mc.patient),
-            DocumentRow(R.string.document_doctor_name, mc.doctor),
-            DocumentRow(R.string.document_issue_date, mc.issue.format(format)),
-            DocumentRow(R.string.document_days, mc.days.toString()),
-            DocumentRow(R.string.document_leave_start, mc.start.format(format)),
-            DocumentRow(R.string.document_leave_end, mc.end.format(format)),
-            DocumentRow(R.string.document_return_date, mc.returnToWork.format(format)),
+            DocumentRow(R.string.document_patient_name, patient),
+            DocumentRow(R.string.document_doctor_name, doctorName),
+            DocumentRow(R.string.document_issue_date, issue.format(format)),
+            DocumentRow(R.string.document_days, days.toString()),
+            DocumentRow(R.string.document_leave_start, start.format(format)),
+            DocumentRow(R.string.document_leave_end, end.format(format)),
+            DocumentRow(R.string.document_return_date, returnToWork.format(format)),
         )
     }
 
@@ -350,7 +427,7 @@ open class MedicalDocumentActivity : BaseActivity() {
         lifecycleScope.launch {
             try {
                 val bitmap = withContext(Dispatchers.IO) {
-                    SampleCertificatePdf.preview(certificate, cacheDir)
+                    CertificatePdf.previewSample(this@MedicalDocumentActivity, certificate)
                 }
                 if (!button.isShown) return@launch
                 val preview = layoutInflater.inflate(R.layout.dialog_sample_certificate_pdf, null)
@@ -376,7 +453,7 @@ open class MedicalDocumentActivity : BaseActivity() {
                 withContext(Dispatchers.IO) {
                     val output = contentResolver.openOutputStream(uri, "wt")
                         ?: error("PDF destination unavailable")
-                    output.use { SampleCertificatePdf.write(certificate, it) }
+                    output.use { CertificatePdf.writeSample(this@MedicalDocumentActivity, certificate, it) }
                 }
                 toast(R.string.document_pdf_exported)
             } catch (cancelled: CancellationException) {
@@ -397,13 +474,24 @@ open class MedicalDocumentActivity : BaseActivity() {
                     text = getString(R.string.document_medication_number, index + 1)
                 }
             }
-            for (data in rows) {
-                val row = layoutInflater.inflate(R.layout.view_profile_row, card, false)
-                row.findViewById<TextView>(R.id.rowLabel).setText(data.label)
-                row.findViewById<TextView>(R.id.rowValue).text = data.value
-                card.addView(row)
-            }
+            appendRows(card, rows)
             results.addView(card)
+        }
+    }
+
+    private fun fillCard(container: LinearLayout, rows: List<DocumentRow>) {
+        val card = layoutInflater.inflate(R.layout.view_medical_document_card, container, false) as LinearLayout
+        appendRows(card, rows)
+        container.removeAllViews()
+        container.addView(card)
+    }
+
+    private fun appendRows(card: LinearLayout, rows: List<DocumentRow>) {
+        for (data in rows) {
+            val row = layoutInflater.inflate(R.layout.view_profile_row, card, false)
+            row.findViewById<TextView>(R.id.rowLabel).setText(data.label)
+            row.findViewById<TextView>(R.id.rowValue).text = data.value
+            card.addView(row)
         }
     }
 

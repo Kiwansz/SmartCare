@@ -5,20 +5,31 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
+import com.example.smartcare.data.AppointmentRepository
+import com.example.smartcare.data.SupabaseMedicalCertificateRepository
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.ui.SmartField
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
-/** Medical records preview. Every record and appointment shown here is fictional. */
+/** Medical records previews and appointment-based access to database-backed MCs. */
 open class MedicalRecordsActivity : BaseActivity() {
     protected open val doctor = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_medical_records)
-        setupHeader(R.string.medical_records_title, R.string.medical_records_sample)
+        setupHeader(
+            R.string.medical_records_title,
+            if (SupabaseMedicalCertificateRepository.enabled) R.string.document_certificate
+            else R.string.medical_records_sample,
+        )
         findViewById<View>(R.id.medicalRetry).setOnClickListener { load() }
         load()
     }
@@ -46,6 +57,24 @@ open class MedicalRecordsActivity : BaseActivity() {
                 return@launch
             }
 
+            if (SupabaseMedicalCertificateRepository.enabled) {
+                if (doctor && intent.hasExtra(DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID)) {
+                    val id = intent.getIntExtra(DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID, 0)
+                    startActivity(MedicalDocumentActivity.intent(this@MedicalRecordsActivity, true, false, id))
+                    finish()
+                    return@launch
+                }
+                if (intent.getStringExtra(EXTRA_SCREEN) == null) {
+                    if (doctor) {
+                        progress.isVisible = false
+                        content.isVisible = true
+                        showDoctorCertificateEntry()
+                    } else {
+                        loadCertificateVisits(progress, error, content)
+                    }
+                    return@launch
+                }
+            }
             progress.isVisible = false
             content.isVisible = true
             if (intent.hasExtra(DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID)) {
@@ -59,6 +88,67 @@ open class MedicalRecordsActivity : BaseActivity() {
                 else -> showHistory()
             }
         }
+    }
+
+    private fun showDoctorCertificateEntry() {
+        findViewById<View>(R.id.medicalAppointment).isVisible = true
+        findViewById<TextView>(R.id.medicalAppointmentSummary).setText(R.string.document_doctor_visit_hint)
+        findViewById<TextView>(R.id.medicalOpenPreview).apply {
+            setText(R.string.document_open_appointment)
+            setOnClickListener { promptForAppointment() }
+        }
+    }
+
+    private fun promptForAppointment() {
+        val content = layoutInflater.inflate(R.layout.dialog_mc_appointment, null)
+        val field = content.findViewById<SmartField>(R.id.mcAppointmentId)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.document_open_appointment)
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.document_open_mc, null)
+            .create()
+        dialog.show()
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val appointmentId = field.text.trim().toIntOrNull()?.takeIf { it > 0 }
+            if (appointmentId == null) {
+                field.error = getString(R.string.document_invalid_appointment_id)
+            } else {
+                dialog.dismiss()
+                startActivity(MedicalDocumentActivity.intent(this, true, false, appointmentId))
+            }
+        }
+    }
+
+    private suspend fun loadCertificateVisits(progress: View, error: View, content: View) {
+        val appointments = AppointmentRepository.getMyAppointments()
+        progress.isVisible = false
+        appointments.onSuccess { visits ->
+            content.isVisible = true
+            val completed = visits.filter { it.bookingStatus == "COMPLETED" }.sortedByDescending { it.slotStart }
+            val list = findViewById<LinearLayout>(R.id.medicalCertificateVisits)
+            list.removeAllViews()
+            findViewById<TextView>(R.id.medicalEmpty).apply {
+                setText(R.string.document_no_completed_visits)
+                isVisible = completed.isEmpty()
+            }
+            for (visit in completed) {
+                val tile = layoutInflater.inflate(R.layout.view_home_tile, list, false)
+                tile.findViewById<ImageView>(R.id.tileIcon).setImageResource(R.drawable.ic_sc_file)
+                tile.findViewById<TextView>(R.id.tileTitle).setText(R.string.document_completed_visit)
+                val date = try {
+                    LocalDate.parse(visit.slotStart.take(10)).format(SampleMedicalCertificate.dateFormat)
+                } catch (_: DateTimeParseException) {
+                    null
+                }
+                tile.findViewById<TextView>(R.id.tileSub).text =
+                    if (date == null) visit.doctorName else getString(R.string.document_visit_label, date, visit.doctorName)
+                tile.setOnClickListener {
+                    startActivity(MedicalDocumentActivity.intent(this, false, false, visit.appointmentId))
+                }
+                list.addView(tile)
+            }
+        }.onFailure { error.isVisible = true }
     }
 
     private fun showAppointmentEntry(userId: Int) {

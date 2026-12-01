@@ -42,6 +42,7 @@
                             android:orientation="vertical"
                             android:visibility="gone">
                                         <TextView
+                                            android:id="@+id/documentErrorMessage"
                                             android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
                                             style="@style/SmartCare.Text.Sub"
@@ -69,6 +70,7 @@
                             android:orientation="vertical"
                             android:visibility="gone">
                                         <TextView
+                                            android:id="@+id/documentEditorNotice"
                                             android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
                                             style="@style/SmartCare.Text.Sub"
@@ -103,55 +105,18 @@
                                             android:layout_height="wrap_content"
                                             android:orientation="vertical"
                                             android:visibility="gone">
-                                                            <com.example.smartcare.ui.SmartField
-                                                                android:id="@+id/documentPatientName"
+                                                            <LinearLayout
+                                                                android:id="@+id/documentCertificateIdentity"
                                                                 android:layout_width="match_parent"
                                                                 android:layout_height="wrap_content"
-                                                                android:layout_marginTop="8dp"
-                                                                android:inputType="textPersonName"
-                                                                android:maxLength="80"
-                                                                android:importantForAutofill="noExcludeDescendants"
-                                                                app:sfLabel="@string/document_patient_name" />
-
-                                                            <com.example.smartcare.ui.SmartField
-                                                                android:id="@+id/documentDoctorName"
-                                                                android:maxLength="80"
-                                                                android:layout_width="match_parent"
-                                                                android:layout_height="wrap_content"
-                                                                android:layout_marginTop="8dp"
-                                                                android:inputType="textCapSentences"
-                                                                android:importantForAutofill="noExcludeDescendants"
-                                                                app:sfLabel="@string/document_doctor_name" />
-
-                                                            <com.example.smartcare.ui.SmartField
-                                                                android:id="@+id/documentIssueDate"
-                                                                android:layout_width="match_parent"
-                                                                android:layout_height="wrap_content"
-                                                                android:layout_marginTop="8dp"
-                                                                android:inputType="textNoSuggestions"
-                                                                android:importantForAutofill="noExcludeDescendants"
-                                                                android:maxLength="10"
-                                                                app:sfHelper="@string/document_date_format"
-                                                                app:sfLabel="@string/document_issue_date" />
-
-                                                            <com.example.smartcare.ui.SmartField
-                                                                android:id="@+id/documentLeaveStart"
-                                                                android:layout_width="match_parent"
-                                                                android:layout_height="wrap_content"
-                                                                android:layout_marginTop="8dp"
-                                                                android:inputType="textNoSuggestions"
-                                                                android:importantForAutofill="noExcludeDescendants"
-                                                                android:maxLength="10"
-                                                                app:sfHelper="@string/document_date_format"
-                                                                app:sfLabel="@string/document_leave_start" />
+                                                                android:orientation="vertical" />
 
                                                             <com.example.smartcare.ui.SmartField
                                                                 android:id="@+id/documentDays"
                                                                 android:layout_width="match_parent"
                                                                 android:layout_height="wrap_content"
                                                                 android:layout_marginTop="8dp"
-                                                                android:inputType="number"
-                                                                android:maxLength="10"
+                                                                android:inputType="textNoSuggestions"
                                                                 android:importantForAutofill="noExcludeDescendants"
                                                                 app:sfLabel="@string/document_days" />
 
