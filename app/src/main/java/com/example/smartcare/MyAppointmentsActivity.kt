@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.provider.CalendarContract
 import android.view.View
 import android.widget.LinearLayout
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AppointmentRepository
@@ -33,6 +34,10 @@ class MyAppointmentsActivity : BaseActivity() {
     private var appointments: List<PatientAppointment> = emptyList()
     private var showHistory = false
     private var cancelCutoffHours: Int? = null   // clinic rule; null = no deadline known
+
+    private val checkIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        loadAppointments()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -150,6 +155,12 @@ class MyAppointmentsActivity : BaseActivity() {
         // Only active appointments show the code and can be cancelled or rescheduled.
         if (active) {
             ApptKit.codeBox(card, getString(R.string.appt_check_in_code), a.checkinCode)
+            if (a.checkinCode.isNotBlank()) {
+                val button = CardKit.button(this, getString(R.string.clinic_checkin_button)) {
+                    checkIn.launch(CheckInActivity.intent(this, a.checkinCode))
+                }
+                card.addView(CardKit.buttonRow(this, listOf(button)))
+            }
 
             // Clinic rule: cancelling is only allowed until N hours before the visit.
             val start = DateText.millis(a.slotStart)
