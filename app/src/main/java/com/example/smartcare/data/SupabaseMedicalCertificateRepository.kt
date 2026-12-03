@@ -2,10 +2,12 @@ package com.example.smartcare.data
 
 import com.example.smartcare.BuildConfig
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
@@ -24,8 +26,27 @@ internal data class IssuedMedicalCertificate(
     val endDate: LocalDate,
 )
 
+internal data class DoctorCertificateVisit(
+    val appointmentId: Int,
+    val patientName: String,
+    val appointmentTime: LocalDateTime,
+    val issued: Boolean,
+)
+
 internal object SupabaseMedicalCertificateRepository {
     val enabled: Boolean get() = BuildConfig.LIVE_MEDICAL_CERTIFICATES
+
+    suspend fun listAssignedCompletedVisits(): Result<List<DoctorCertificateVisit>> = request {
+        rpcCall("list_doctor_mc_visits").jsonArray.map { element ->
+            val row = element.jsonObject
+            DoctorCertificateVisit(
+                requireNotNull(row.optInt("appointment_id")).also { require(it > 0) },
+                name(row, "patient_name"),
+                LocalDateTime.parse(requireNotNull(row.optStr("appointment_time"))),
+                requireNotNull(row.optStr("mc_issued")).toBooleanStrict(),
+            )
+        }
+    }
 
     suspend fun context(appointmentId: Int): Result<MedicalCertificateContext?> = request(appointmentId) {
         val row = read("get_mc_issue_context", appointmentId)
@@ -76,8 +97,8 @@ internal object SupabaseMedicalCertificateRepository {
     private fun date(row: JsonObject, key: String): LocalDate =
         LocalDate.parse(requireNotNull(row.optStr(key)))
 
-    private suspend fun <T> request(appointmentId: Int, call: suspend () -> T): Result<T> {
-        if (!enabled || appointmentId <= 0) {
+    private suspend fun <T> request(appointmentId: Int? = null, call: suspend () -> T): Result<T> {
+        if (!enabled || (appointmentId != null && appointmentId <= 0)) {
             return Result.failure(IllegalStateException("Live MC access is unavailable."))
         }
         return try {
