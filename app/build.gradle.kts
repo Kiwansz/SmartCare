@@ -13,6 +13,7 @@ android {
     defaultConfig {
         applicationId = "com.example.smartcare"
         buildConfigField("boolean", "LIVE_MEDICAL_CERTIFICATES", "true")
+        buildConfigField("boolean", "LIVE_PRESCRIPTIONS", "false")
         minSdk = 24
         targetSdk = 37
         versionCode = 1

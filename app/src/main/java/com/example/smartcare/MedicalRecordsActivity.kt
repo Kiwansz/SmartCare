@@ -44,6 +44,8 @@ open class MedicalRecordsActivity : BaseActivity() {
         progress.isVisible = true
         error.isVisible = false
         content.isVisible = false
+        val consultationHistory = findViewById<View>(R.id.medicalConsultationHistory)
+        consultationHistory.isVisible = false
 
         lifecycleScope.launch {
             val account = AuthRepository.loadCurrentAccount().getOrElse {
@@ -58,6 +60,13 @@ open class MedicalRecordsActivity : BaseActivity() {
             if (account.role != (if (doctor) "DOCTOR" else "PATIENT")) {
                 finish()
                 return@launch
+            }
+
+            if (!doctor && intent.getStringExtra(EXTRA_SCREEN) == null) {
+                consultationHistory.isVisible = true
+                consultationHistory.setOnClickListener {
+                    startActivity(DemoConsultationActivity.patientHistory(this@MedicalRecordsActivity))
+                }
             }
 
             if (SupabaseMedicalCertificateRepository.enabled) {
