@@ -1,0 +1,122 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:focusableInTouchMode="true">
+        <include layout="@layout/view_auth_header" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginTop="-28dp" android:orientation="vertical"
+            android:background="@drawable/bg_sheet" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:paddingTop="9dp" android:paddingBottom="24dp">
+            <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp" android:background="@drawable/bg_grab_handle" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_notice" />
+            <com.example.smartcare.ui.SmartField android:id="@+id/demoSearch" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:inputType="textPersonName" android:importantForAutofill="noExcludeDescendants"
+                app:sfLabel="@string/demo_search" android:visibility="gone" />
+            <TextView android:id="@+id/demoEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:accessibilityLiveRegion="polite" android:layout_marginTop="12dp" android:visibility="gone" />
+            <LinearLayout android:id="@+id/demoContext" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="@drawable/bg_tile" android:layout_marginTop="12dp" android:visibility="gone">
+                <include android:id="@+id/demoContextPatient" layout="@layout/view_profile_row" />
+                <include android:id="@+id/demoContextDoctor" layout="@layout/view_profile_row" />
+                <include android:id="@+id/demoContextTime" layout="@layout/view_profile_row" />
+                <TextView android:id="@+id/demoCheckIn"
+                    style="@style/SmartCare.Text.Sub" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:paddingStart="16dp"
+                    android:paddingEnd="16dp" android:paddingBottom="12dp"
+                    android:text="@string/demo_verified" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/demoWizard"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout android:id="@+id/demoStepper"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" />
+            <LinearLayout android:id="@+id/demoForm" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:visibility="gone">
+                <com.example.smartcare.ui.SmartField android:id="@+id/demoComplaint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:inputType="textCapSentences|textMultiLine" android:importantForAutofill="noExcludeDescendants"
+                    app:sfLabel="@string/demo_chief_complaint" />
+                <com.example.smartcare.ui.SmartField android:id="@+id/demoDiagnosis" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:inputType="textCapSentences|textMultiLine" android:importantForAutofill="noExcludeDescendants"
+                    app:sfLabel="@string/demo_diagnosis" />
+                <com.example.smartcare.ui.SmartField android:id="@+id/demoNotes" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:inputType="textCapSentences|textMultiLine" android:importantForAutofill="noExcludeDescendants"
+                    app:sfLabel="@string/demo_optional_notes" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/demoOpenHistory"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_marginTop="12dp" android:text="@string/demo_view_past" />
+                </LinearLayout>
+                    <LinearLayout android:id="@+id/demoPrescriptionStep" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                        android:orientation="vertical">
+                        <CheckBox android:id="@+id/demoMedicationRequired" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/demo_medication_required" />
+                        <LinearLayout android:id="@+id/demoMedicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                            android:orientation="vertical">
+                            <LinearLayout android:id="@+id/demoMedications" android:layout_width="match_parent" android:layout_height="wrap_content" android:saveEnabled="false"
+                                android:orientation="vertical"></LinearLayout>
+                            <com.google.android.material.button.MaterialButton android:id="@+id/demoAddMedication"
+                                android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_marginTop="8dp" android:text="@string/document_add_medication" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/demoMcStep" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                        android:orientation="vertical">
+                        <CheckBox android:id="@+id/demoMcRequired" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/demo_mc_required" />
+                        <LinearLayout android:id="@+id/demoMcBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                            android:orientation="vertical">
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <com.google.android.material.button.MaterialButton android:id="@+id/demoMcMinus"
+                                    style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="56dp" android:layout_height="wrap_content"
+                                    android:insetLeft="0dp" android:insetRight="0dp" android:padding="0dp" android:contentDescription="@string/demo_less_days" android:text="−" />
+                                <TextView android:id="@+id/demoMcCount" style="@style/SmartCare.Text.Sub" android:layout_width="0dp"
+                                    android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" />
+                                <com.google.android.material.button.MaterialButton android:id="@+id/demoMcPlus"
+                                    style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="56dp" android:layout_height="wrap_content"
+                                    android:insetLeft="0dp" android:insetRight="0dp" android:padding="0dp" android:contentDescription="@string/demo_more_days" android:text="+" />
+                            </LinearLayout>
+                            <TextView android:id="@+id/demoMcDates" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/demoReviewStep" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_tile" android:padding="12dp"
+                            android:orientation="vertical">
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_diagnosis" android:layout_marginTop="16dp" android:fontFamily="@font/figtree_bold" android:textSize="16sp" android:textColor="@color/ink" android:accessibilityHeading="true" />
+                            <TextView android:id="@+id/demoReviewDiagnosis" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/demoEditDiagnosis"
+                                android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_marginTop="8dp" android:text="@string/demo_edit" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_tile" android:padding="12dp"
+                            android:orientation="vertical">
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_rx" android:layout_marginTop="16dp" android:fontFamily="@font/figtree_bold" android:textSize="16sp" android:textColor="@color/ink" android:accessibilityHeading="true" />
+                            <TextView android:id="@+id/demoReviewRx" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/demoEditRx"
+                                android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_marginTop="8dp" android:text="@string/demo_edit" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_tile" android:padding="12dp"
+                            android:orientation="vertical">
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_mc" android:layout_marginTop="16dp" android:fontFamily="@font/figtree_bold" android:textSize="16sp" android:textColor="@color/ink" android:accessibilityHeading="true" />
+                            <TextView android:id="@+id/demoReviewMc" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/demoEditMc"
+                                android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_marginTop="8dp" android:text="@string/demo_edit" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/demoStepBack"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_marginTop="8dp" android:text="@string/back" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/demoStepNext"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Button.Pill"
+                        android:layout_marginTop="8dp" android:text="@string/demo_next_rx" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/demoDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="@drawable/bg_tile" android:layout_marginTop="12dp" android:visibility="gone">
+                <include android:id="@+id/demoDetailComplaint" layout="@layout/view_profile_row" />
+                <include android:id="@+id/demoDetailDiagnosis" layout="@layout/view_profile_row" />
+                <include android:id="@+id/demoDetailNotes" layout="@layout/view_profile_row" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/demoList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"></LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -12,8 +12,6 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AuthRepository
-import com.example.smartcare.ui.SmartField
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -24,6 +22,7 @@ open class MedicalRecordsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (showDoctorVisitList()) return
         setContentView(R.layout.activity_medical_records)
         setupHeader(
             R.string.medical_records_title,
@@ -34,6 +33,10 @@ open class MedicalRecordsActivity : BaseActivity() {
         load()
     }
 
+    protected open fun showDoctorVisitList(): Boolean = false
+
+    protected fun isSampleScreen(): Boolean = intent.getStringExtra(EXTRA_SCREEN) != null
+
     private fun load() {
         val progress = findViewById<View>(R.id.progress)
         val error = findViewById<View>(R.id.medicalError)
@@ -41,6 +44,8 @@ open class MedicalRecordsActivity : BaseActivity() {
         progress.isVisible = true
         error.isVisible = false
         content.isVisible = false
+        val consultationHistory = findViewById<View>(R.id.medicalConsultationHistory)
+        consultationHistory.isVisible = false
 
         lifecycleScope.launch {
             val account = AuthRepository.loadCurrentAccount().getOrElse {
@@ -57,6 +62,13 @@ open class MedicalRecordsActivity : BaseActivity() {
                 return@launch
             }
 
+            if (!doctor && intent.getStringExtra(EXTRA_SCREEN) == null) {
+                consultationHistory.isVisible = true
+                consultationHistory.setOnClickListener {
+                    startActivity(DemoConsultationActivity.patientHistory(this@MedicalRecordsActivity))
+                }
+            }
+
             if (SupabaseMedicalCertificateRepository.enabled) {
                 if (doctor && intent.hasExtra(DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID)) {
                     val id = intent.getIntExtra(DoctorMedicalRecordsActivity.EXTRA_APPOINTMENT_ID, 0)
@@ -64,14 +76,8 @@ open class MedicalRecordsActivity : BaseActivity() {
                     finish()
                     return@launch
                 }
-                if (intent.getStringExtra(EXTRA_SCREEN) == null) {
-                    if (doctor) {
-                        progress.isVisible = false
-                        content.isVisible = true
-                        showDoctorCertificateEntry()
-                    } else {
-                        loadCertificateVisits(progress, error, content)
-                    }
+                if (!doctor && intent.getStringExtra(EXTRA_SCREEN) == null) {
+                    loadCertificateVisits(progress, error, content)
                     return@launch
                 }
             }
@@ -86,36 +92,6 @@ open class MedicalRecordsActivity : BaseActivity() {
                 SAMPLE_APPOINTMENT -> if (doctor) showSampleAppointment() else finish()
                 PREVIEW -> if (doctor) showPreview() else finish()
                 else -> showHistory()
-            }
-        }
-    }
-
-    private fun showDoctorCertificateEntry() {
-        findViewById<View>(R.id.medicalAppointment).isVisible = true
-        findViewById<TextView>(R.id.medicalAppointmentSummary).setText(R.string.document_doctor_visit_hint)
-        findViewById<TextView>(R.id.medicalOpenPreview).apply {
-            setText(R.string.document_open_appointment)
-            setOnClickListener { promptForAppointment() }
-        }
-    }
-
-    private fun promptForAppointment() {
-        val content = layoutInflater.inflate(R.layout.dialog_mc_appointment, null)
-        val field = content.findViewById<SmartField>(R.id.mcAppointmentId)
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.document_open_appointment)
-            .setView(content)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.document_open_mc, null)
-            .create()
-        dialog.show()
-        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val appointmentId = field.text.trim().toIntOrNull()?.takeIf { it > 0 }
-            if (appointmentId == null) {
-                field.error = getString(R.string.document_invalid_appointment_id)
-            } else {
-                dialog.dismiss()
-                startActivity(MedicalDocumentActivity.intent(this, true, false, appointmentId))
             }
         }
     }
@@ -275,16 +251,31 @@ open class MedicalRecordsActivity : BaseActivity() {
         startActivity(Intent(this, javaClass).putExtra(EXTRA_SCREEN, screen))
     }
 
-    private companion object {
-        const val EXTRA_SCREEN = "medical_sample_screen"
-        const val DETAILS = "details"
-        const val SAMPLE_APPOINTMENT = "sample_appointment"
-        const val PREVIEW = "preview"
+    companion object {
+        private const val EXTRA_SCREEN = "medical_sample_screen"
+        private const val DETAILS = "details"
+        private const val SAMPLE_APPOINTMENT = "sample_appointment"
+        private const val PREVIEW = "preview"
     }
 }
 
 class DoctorMedicalRecordsActivity : MedicalRecordsActivity() {
     override val doctor = true
+    private var completedVisits: DoctorCertificateVisits? = null
+
+    override fun showDoctorVisitList(): Boolean {
+        if (!SupabaseMedicalCertificateRepository.enabled ||
+            intent.hasExtra(EXTRA_APPOINTMENT_ID) || isSampleScreen()) return false
+        setContentView(R.layout.activity_doctor_certificate_visits)
+        setupHeader(R.string.medical_records_title, R.string.document_certificate)
+        completedVisits = DoctorCertificateVisits(this)
+        return true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        completedVisits?.refresh()
+    }
 
     companion object {
         const val EXTRA_APPOINTMENT_ID = "appointment_id"

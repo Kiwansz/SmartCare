@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.example.smartcare.ui.SmartField
+        android:id="@+id/rxDoseUnit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:inputType="textCapSentences"
+        android:importantForAutofill="noExcludeDescendants"
+        app:sfLabel="@string/rx_dose_unit" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/rxFrequency"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/rx_choose_frequency" />
+    <com.example.smartcare.ui.SmartField
+        android:id="@+id/rxCustom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:inputType="textCapSentences"
+        android:importantForAutofill="noExcludeDescendants"
+        app:sfLabel="@string/rx_custom_frequency"
+        android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/rxDuration"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/rx_choose_duration" />
+    <com.example.smartcare.ui.SmartField
+        android:id="@+id/rxDays"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:inputType="number"
+        android:importantForAutofill="noExcludeDescendants"
+        app:sfLabel="@string/rx_days"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/rxPrn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <com.example.smartcare.ui.SmartField
+            android:id="@+id/rxIndication"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:inputType="textCapSentences"
+            android:importantForAutofill="noExcludeDescendants"
+            app:sfLabel="@string/rx_indication" />
+        <com.example.smartcare.ui.SmartField
+            android:id="@+id/rxInterval"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:inputType="number"
+            android:importantForAutofill="noExcludeDescendants"
+            app:sfLabel="@string/rx_interval" />
+        <com.example.smartcare.ui.SmartField
+            android:id="@+id/rxMaximum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:inputType="numberDecimal"
+            android:importantForAutofill="noExcludeDescendants"
+            app:sfLabel="@string/rx_maximum" />
+        <com.example.smartcare.ui.SmartField
+            android:id="@+id/rxLimit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:inputType="textCapSentences"
+            android:importantForAutofill="noExcludeDescendants"
+            app:sfLabel="@string/rx_limit"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rxError"
+        style="@style/SmartCare.Text.Sub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+</LinearLayout>

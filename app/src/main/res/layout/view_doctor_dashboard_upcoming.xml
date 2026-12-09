@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/doctorUpcoming" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+    android:orientation="vertical">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_upcoming" android:layout_marginTop="16dp" android:fontFamily="@font/figtree_bold" android:textSize="16sp" android:textColor="@color/ink" android:accessibilityHeading="true" />
+    <LinearLayout android:id="@+id/demoDashboardUpcoming" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_tile" android:layout_marginTop="8dp"
+        android:orientation="vertical"></LinearLayout>
+</LinearLayout>

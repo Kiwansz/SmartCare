@@ -5,6 +5,7 @@ import com.example.smartcare.staff.StaffFeature.ATTENDANCE
 import com.example.smartcare.staff.StaffFeature.FOLLOW_UPS
 import com.example.smartcare.staff.StaffFeature.MEDICAL_RECORDS
 import com.example.smartcare.staff.StaffFeature.PATIENTS
+import com.example.smartcare.staff.StaffFeature.PRESCRIPTIONS
 import com.example.smartcare.staff.StaffFeature.TODAYS_PATIENTS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,8 +19,8 @@ class StaffFeatureTest {
     }
 
     @Test
-    fun doctorGetsTheirThreeTilesInOrder() {
-        assertEquals(listOf(TODAYS_PATIENTS, FOLLOW_UPS, MEDICAL_RECORDS), StaffFeature.forRole("DOCTOR"))
+    fun doctorGetsTheirFourTilesInOrder() {
+        assertEquals(listOf(TODAYS_PATIENTS, FOLLOW_UPS, MEDICAL_RECORDS, PRESCRIPTIONS), StaffFeature.forRole("DOCTOR"))
     }
 
     @Test
