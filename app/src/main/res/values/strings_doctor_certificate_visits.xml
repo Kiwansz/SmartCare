@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="doctor_visit_search">Search patient name...</string>
+    <string name="doctor_visit_all">All Visits</string>
+    <string name="doctor_visit_pending">Pending MC</string>
+    <string name="doctor_visit_issued">Issued</string>
+    <string name="doctor_visit_pending_help">Pending MC means no certificate has been issued. It does not indicate a medical requirement.</string>
+    <string name="doctor_visit_empty">No completed visits found.</string>
+    <string name="doctor_visit_no_search_match">No matching patients found.</string>
+    <string name="doctor_visit_no_filter_match">No visits match this filter.</string>
+    <string name="doctor_visit_error">Could not load completed visits. Try again.</string>
+    <string name="doctor_visit_status_issued">MC issued</string>
+    <string name="doctor_visit_status_pending">No MC issued</string>
+    <string name="doctor_visit_view_mc">View Medical Certificate</string>
+    <string name="doctor_visit_create_mc">Create Medical Certificate</string>
+    <string name="doctor_visit_action_label">%1$s for %2$s</string>
+</resources>
