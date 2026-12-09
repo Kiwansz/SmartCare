@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prescriptions_title">Prescriptions</string>
+    <string name="prescriptions_subtitle">Medicine and dosage</string>
+    <string name="prescriptions_unavailable">Saving is unavailable until backend integration is complete.</string>
+    <string name="prescriptions_debug">Debug preview only. Appointments, identities and prescriptions shown here are fictional.</string>
+    <string name="prescriptions_empty">No appointments to display. Assigned appointment retrieval is not enabled yet.</string>
+    <string name="prescriptions_load_error">Could not verify your account. Check your connection and try again.</string>
+    <string name="prescriptions_create">Create Prescription</string>
+    <string name="prescriptions_view">View Prescription</string>
+    <string name="prescriptions_visit_summary">Consultation: %1$s\nPrescription: %2$s</string>
+    <string name="prescriptions_visit_action">%1$s for %2$s</string>
+    <string name="prescriptions_example_available">Fictional example available</string>
+    <string name="prescriptions_none">No prescription</string>
+    <string name="prescriptions_identity">Patient: %1$s\nDoctor: %2$s\nConsultation date: %3$s\nAppointment status: %4$s</string>
+    <string name="prescriptions_completed">Completed</string>
+    <string name="prescriptions_back_to_visits">Back to appointments</string>
+    <string name="prescriptions_example_details">Fictional prescription preview\nMedicine: Example medication\nDosage: Example only\nFrequency: Example only\nDuration: 3 days\nInstructions: For layout testing only.</string>
+    <string name="prescriptions_medication">Medication %1$d</string>
+    <string name="prescriptions_remove">Remove %1$s</string>
+    <string name="prescriptions_required">This field is required.</string>
+    <string name="prescriptions_correct_fields">Complete the required fields for each medication.</string>
+    <string name="prescriptions_review">Review prescription</string>
+    <string name="prescriptions_back_to_editing">Back to editing</string>
+    <string name="prescriptions_review_instructions">\nInstructions: %1$s</string>
+    <string name="prescriptions_fictional_doctor">Fictional Doctor</string>
+    <string name="prescriptions_fictional_patient_one">Fictional Patient A</string>
+    <string name="prescriptions_fictional_patient_two">Fictional Patient B</string>
+</resources>

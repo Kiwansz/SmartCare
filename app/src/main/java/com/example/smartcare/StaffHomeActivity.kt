@@ -26,6 +26,7 @@ class StaffHomeActivity : BaseActivity() {
     private lateinit var stateLoading: View
     private lateinit var stateError: View
     private lateinit var content: View
+    private var isDoctor = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,11 +77,31 @@ class StaffHomeActivity : BaseActivity() {
             setText(if (acc.role == "DOCTOR") R.string.role_badge_doctor else R.string.role_badge_staff)
             visibility = View.VISIBLE
         }
-        showTiles(StaffFeature.forRole(acc.role))
+        isDoctor = acc.role == "DOCTOR"
+        if (isDoctor) {
+            for (id in listOf(R.id.doctorOverview, R.id.doctorUpcoming, R.id.tvDoctorDate, R.id.demoRulesToggle, R.id.demoPrescriptionShortcut)) {
+                findViewById<View>(id).visibility = View.VISIBLE
+            }
+            findViewById<TextView>(R.id.staffTilesTitle).setText(R.string.demo_work)
+            findViewById<View>(R.id.clinicRulesHeader).visibility = View.GONE
+            val rules = findViewById<View>(R.id.clinicRulesContent)
+            rules.visibility = View.GONE
+            findViewById<TextView>(R.id.demoRulesToggle).setOnClickListener {
+                val expanded = rules.visibility != View.VISIBLE
+                rules.visibility = if (expanded) View.VISIBLE else View.GONE
+                (it as TextView).setText(if (expanded) R.string.demo_rules_hide else R.string.demo_rules_show)
+            }
+            findViewById<View>(R.id.demoQueueAll).setOnClickListener { openFeature(StaffFeature.TODAYS_PATIENTS) }
+            findViewById<View>(R.id.demoPrescriptionShortcut).setOnClickListener { openFeature(StaffFeature.PRESCRIPTIONS) }
+            showDoctorOverview()
+            showTiles(listOf(StaffFeature.TODAYS_PATIENTS, StaffFeature.MEDICAL_RECORDS, null, StaffFeature.FOLLOW_UPS))
+        } else {
+            showTiles(StaffFeature.forRole(acc.role))
+        }
     }
 
     /** Two tiles per row, in registry order; routes implemented modules or opens "Coming soon". */
-    private fun showTiles(features: List<StaffFeature>) {
+    private fun showTiles(features: List<StaffFeature?>) {
         val grid = findViewById<LinearLayout>(R.id.tilesGrid)
         grid.removeAllViews()
         findViewById<View>(R.id.tvTilesNone).visibility = if (features.isEmpty()) View.VISIBLE else View.GONE
@@ -95,12 +116,18 @@ class StaffHomeActivity : BaseActivity() {
                 tile.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     if (i == 0) marginEnd = dp(5) else marginStart = dp(5)
                 }
-                if (feature == null) {
+                if (feature == null && isDoctor && rowIndex == 1 && i == 0) {
+                    tile.findViewById<ImageView>(R.id.tileIcon).setImageResource(R.drawable.ic_sc_file)
+                    tile.findViewById<TextView>(R.id.tileTitle).setText(R.string.demo_patient_history)
+                    tile.findViewById<TextView>(R.id.tileSub).setText(R.string.demo_history_sub)
+                    tile.setOnClickListener { startActivity(DemoConsultationActivity.doctorHistory(this)) }
+                } else if (feature == null) {
                     tile.visibility = View.INVISIBLE
                 } else {
                     tile.findViewById<ImageView>(R.id.tileIcon).setImageResource(feature.icon)
-                    tile.findViewById<TextView>(R.id.tileTitle).setText(feature.title)
-                    tile.findViewById<TextView>(R.id.tileSub).setText(feature.subtitle)
+                    val showCompleted = isDoctor && feature == StaffFeature.MEDICAL_RECORDS
+                    tile.findViewById<TextView>(R.id.tileTitle).setText(if (showCompleted) R.string.demo_completed_visits else feature.title)
+                    tile.findViewById<TextView>(R.id.tileSub).setText(if (showCompleted) R.string.demo_completed_sub else feature.subtitle)
                     tile.setOnClickListener { openFeature(feature) }
                 }
                 row.addView(tile)
@@ -108,6 +135,57 @@ class StaffHomeActivity : BaseActivity() {
             grid.addView(row, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { if (rowIndex > 0) topMargin = dp(10) })
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isDoctor) showDoctorOverview()
+    }
+
+    private fun showDoctorOverview() {
+        val day = java.time.LocalDate.now(DemoConsultationActivity.malaysia)
+        findViewById<TextView>(R.id.tvDoctorDate).text =
+            day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", java.util.Locale.forLanguageTag("en-MY")))
+        val patients = DemoConsultationActivity.patients
+        val waiting = patients.filterNot { DemoConsultationActivity.isFinished(this, it, day) }
+        val upcoming = DemoConsultationActivity.upcoming
+        val now = java.time.LocalDateTime.now(DemoConsultationActivity.malaysia)
+        val upcomingTimes = upcoming.map { patient ->
+            val time = day.atTime(patient.hour, patient.minute)
+            patient to if (time.isAfter(now)) time else time.plusDays(1)
+        }.sortedBy { it.second }
+        findViewById<TextView>(R.id.demoOverviewTotal).text =
+            (patients.size + upcomingTimes.count { it.second.toLocalDate() == day }).toString()
+        findViewById<TextView>(R.id.demoOverviewWaiting).text = waiting.size.toString()
+        findViewById<TextView>(R.id.demoOverviewCompleted).text = (patients.size - waiting.size).toString()
+        val queue = findViewById<LinearLayout>(R.id.demoDashboardQueue)
+        queue.removeAllViews()
+        findViewById<View>(R.id.demoQueueEmpty).visibility = if (waiting.isEmpty()) View.VISIBLE else View.GONE
+        waiting.take(2).forEachIndexed { index, patient ->
+            val time = day.atTime(patient.hour, patient.minute)
+            val card = layoutInflater.inflate(R.layout.item_demo_consultation_patient, queue, false)
+            card.findViewById<TextView>(R.id.demoPatientName).text = patient.name
+            card.findViewById<TextView>(R.id.demoAppointmentTime).text =
+                time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+            card.findViewById<TextView>(R.id.demoQueueStatus).setText(
+                if (index == 0) R.string.demo_next_patient else R.string.demo_waiting_verified
+            )
+            if (index == 0) card.setBackgroundResource(R.drawable.bg_tile_icon)
+            card.findViewById<View>(R.id.demoStart).setOnClickListener {
+                startActivity(DemoConsultationActivity.consultation(this, patient, time))
+            }
+            queue.addView(card)
+        }
+        val upcomingRows = findViewById<LinearLayout>(R.id.demoDashboardUpcoming)
+        upcomingRows.removeAllViews()
+        upcomingTimes.forEach { (patient, time) ->
+            val row = layoutInflater.inflate(R.layout.view_profile_row, upcomingRows, false)
+            row.findViewById<TextView>(R.id.rowLabel).text =
+                getString(R.string.demo_upcoming_status,
+                    time.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm")))
+            row.findViewById<TextView>(R.id.rowValue).text = patient.name
+            upcomingRows.addView(row)
         }
     }
 

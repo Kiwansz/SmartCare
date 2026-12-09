@@ -3,7 +3,9 @@ package com.example.smartcare.staff
 import android.app.Activity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.example.smartcare.DemoConsultationActivity
 import com.example.smartcare.DoctorMedicalRecordsActivity
+import com.example.smartcare.DoctorPrescriptionsActivity
 import com.example.smartcare.R
 import com.example.smartcare.AppointmentsActivity
 
@@ -35,9 +37,16 @@ enum class StaffFeature(
     ),
     ATTENDANCE(R.string.feature_attendance, R.string.feature_attendance_sub, R.drawable.ic_sc_check, setOf(STAFF)),
     PATIENTS(R.string.feature_patients, R.string.feature_patients_sub, R.drawable.ic_sc_user, setOf(STAFF)),
-    TODAYS_PATIENTS(R.string.feature_todays_patients, R.string.feature_todays_patients_sub, R.drawable.ic_sc_clock, setOf(DOCTOR)),
+    TODAYS_PATIENTS(R.string.feature_todays_patients, R.string.feature_todays_patients_sub, R.drawable.ic_sc_clock, setOf(DOCTOR), screen = DemoConsultationActivity::class.java),
     FOLLOW_UPS(R.string.feature_follow_ups, R.string.feature_follow_ups_sub, R.drawable.ic_sc_loop, setOf(STAFF, DOCTOR)),
-    MEDICAL_RECORDS(R.string.feature_medical_records, R.string.feature_medical_records_sub, R.drawable.ic_sc_file, setOf(DOCTOR), screen = DoctorMedicalRecordsActivity::class.java);
+    MEDICAL_RECORDS(R.string.feature_medical_records, R.string.feature_medical_records_sub, R.drawable.ic_sc_file, setOf(DOCTOR), screen = DoctorMedicalRecordsActivity::class.java),
+    PRESCRIPTIONS(
+        R.string.prescriptions_title,
+        R.string.prescriptions_subtitle,
+        R.drawable.ic_sc_pill,
+        setOf(DOCTOR),
+        screen = DoctorPrescriptionsActivity::class.java
+    );
 
     companion object {
         /** Tiles for a role, in registry order. Unknown roles (or ADMIN/PATIENT) get none. */

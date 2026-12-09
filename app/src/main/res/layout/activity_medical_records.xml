@@ -21,6 +21,14 @@
                 android:layout_gravity="center_horizontal" android:layout_marginBottom="16dp"
                 android:background="@drawable/bg_grab_handle" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/medicalConsultationHistory"
+                style="@style/SmartCare.Button.Pill"
+                android:layout_width="match_parent"
+                android:layout_marginBottom="12dp"
+                android:text="@string/demo_history"
+                android:visibility="gone" />
+
             <ProgressBar android:id="@+id/progress" android:layout_width="24dp"
                 android:layout_height="24dp" android:layout_gravity="center_horizontal" />
 

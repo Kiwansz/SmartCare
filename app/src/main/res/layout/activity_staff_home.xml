@@ -135,6 +135,9 @@
                     app:drawableTint="@color/hero_subtitle"
                     tools:text="SmartCare Clinic"
                     tools:visibility="visible" />
+                <TextView android:id="@+id/tvDoctorDate" style="@style/SmartCare.Text.HeroSub"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:visibility="gone" />
             </LinearLayout>
 
             <!-- White sheet -->
@@ -217,11 +220,14 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
+                    <include layout="@layout/view_doctor_dashboard_overview" />
+
                     <!-- Tiles for the user's role, built from staff/StaffFeature.kt -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree_bold"
+                        android:id="@+id/staffTilesTitle"
                         android:text="@string/staff_tiles_title"
                         android:textColor="@color/ink"
                         android:textSize="16sp" />
@@ -245,8 +251,20 @@
                         android:text="@string/staff_tiles_none"
                         android:visibility="gone" />
 
+                    <com.google.android.material.button.MaterialButton android:id="@+id/demoPrescriptionShortcut"
+                        style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:text="@string/prescriptions_title" android:visibility="gone" />
+
+                    <include layout="@layout/view_doctor_dashboard_upcoming" />
+
+                    <com.google.android.material.button.MaterialButton android:id="@+id/demoRulesToggle"
+                        style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                        android:text="@string/demo_rules_show" android:visibility="gone" />
+
                     <!-- Clinic rules: real values from clinic_setting, set by the Admin -->
-                    <TextView
+                    <TextView android:id="@+id/clinicRulesHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="26dp"
@@ -255,42 +273,46 @@
                         android:textColor="@color/ink"
                         android:textSize="16sp" />
 
-                    <TextView
-                        style="@style/SmartCare.Text.Sub"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/clinic_rules_sub" />
+                    <LinearLayout android:id="@+id/clinicRulesContent"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/SmartCare.Text.Sub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/clinic_rules_sub" />
 
-                    <LinearLayout
-                        android:id="@+id/cardRules"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_tile"
-                        android:divider="@drawable/bg_profile_divider"
-                        android:orientation="vertical"
-                        android:showDividers="middle">
+                        <LinearLayout
+                            android:id="@+id/cardRules"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tile"
+                            android:divider="@drawable/bg_profile_divider"
+                            android:orientation="vertical"
+                            android:showDividers="middle">
 
-                        <include android:id="@+id/rowGrace" layout="@layout/view_profile_row" />
-                        <include android:id="@+id/rowCutoff" layout="@layout/view_profile_row" />
-                        <include android:id="@+id/rowMaxActive" layout="@layout/view_profile_row" />
-                        <include android:id="@+id/rowClinicPhone" layout="@layout/view_profile_row" />
-                        <include android:id="@+id/rowClinicAddress" layout="@layout/view_profile_row" />
+                            <include android:id="@+id/rowGrace" layout="@layout/view_profile_row" />
+                            <include android:id="@+id/rowCutoff" layout="@layout/view_profile_row" />
+                            <include android:id="@+id/rowMaxActive" layout="@layout/view_profile_row" />
+                            <include android:id="@+id/rowClinicPhone" layout="@layout/view_profile_row" />
+                            <include android:id="@+id/rowClinicAddress" layout="@layout/view_profile_row" />
+                        </LinearLayout>
+
+                        <!-- Shown when the clinic_setting row is missing or cannot be read -->
+                        <TextView
+                            android:id="@+id/tvRulesEmpty"
+                            style="@style/SmartCare.Text.Sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tile"
+                            android:gravity="center"
+                            android:padding="18dp"
+                            android:text="@string/clinic_rules_empty"
+                            android:visibility="gone" />
                     </LinearLayout>
-
-                    <!-- Shown when the clinic_setting row is missing or cannot be read -->
-                    <TextView
-                        android:id="@+id/tvRulesEmpty"
-                        style="@style/SmartCare.Text.Sub"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_tile"
-                        android:gravity="center"
-                        android:padding="18dp"
-                        android:text="@string/clinic_rules_empty"
-                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
