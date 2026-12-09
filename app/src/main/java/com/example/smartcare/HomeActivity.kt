@@ -48,18 +48,19 @@ class HomeActivity : BaseActivity() {
         setupTile(R.id.tileFollowups, R.drawable.ic_sc_loop, R.string.tile_followups, R.string.tile_followups_sub) {
             startActivity(Intent(this, PatientFollowUpsActivity::class.java))
         }
-        setupTile(R.id.tileRecords, R.drawable.ic_sc_file, R.string.tile_records, R.string.tile_records_sub)
+        setupTile(R.id.tileRecords, R.drawable.ic_sc_file, R.string.tile_records, R.string.tile_records_sub) {
+            startActivity(Intent(this, MedicalRecordsActivity::class.java))
+        }
 
         findViewById<View>(R.id.btnBell).setOnClickListener {
             startActivity(Intent(this, NotificationsActivity::class.java))
         }
 
-        findViewById<View>(R.id.dockRecords).setOnClickListener {
-            toast(R.string.coming_soon)
-        }
-
         findViewById<View>(R.id.dockVisits).setOnClickListener {
             startActivity(Intent(this, MyAppointmentsActivity::class.java))
+        }
+        findViewById<View>(R.id.dockRecords).setOnClickListener {
+            startActivity(Intent(this, MedicalRecordsActivity::class.java))
         }
         findViewById<View>(R.id.dockProfile).setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
