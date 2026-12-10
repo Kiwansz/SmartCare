@@ -40,6 +40,10 @@ class RoleActivity : BaseActivity() {
             startActivity(android.content.Intent(this, target))
         }
 
+        findViewById<View>(R.id.btnInsights).setOnClickListener {
+            startActivity(android.content.Intent(this, ClinicInsightsActivity::class.java))
+        }
+
         if (savedInstanceState == null) restoreSession()
     }
 

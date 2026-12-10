@@ -51,6 +51,9 @@ class HomeActivity : BaseActivity() {
         setupTile(R.id.tileRecords, R.drawable.ic_sc_file, R.string.tile_records, R.string.tile_records_sub) {
             startActivity(Intent(this, MedicalRecordsActivity::class.java))
         }
+        setupTile(R.id.tileInsights, R.drawable.ic_sc_pulse, R.string.insights_title, R.string.insights_tile_sub) {
+            startActivity(Intent(this, ClinicInsightsActivity::class.java))
+        }
 
         findViewById<View>(R.id.btnBell).setOnClickListener {
             startActivity(Intent(this, NotificationsActivity::class.java))
