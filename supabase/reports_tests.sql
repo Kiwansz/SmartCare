@@ -125,3 +125,20 @@ end $$;
 -- order by 1;
 -- Expected: anon = true only for get_public_clinic_stats and get_feedback_summary;
 -- every rpt_* helper (rpt_safe, rpt_age_group, ...) false for both.
+
+-- ---------------------------------------------------------------------------
+-- Part 3 (after stage B): the same checks over the internet with the ANON key, as
+-- anyone holding the app would. Run in PowerShell. Put your project URL and anon key
+-- in the two variables first (from local.properties; never commit them).
+-- ---------------------------------------------------------------------------
+-- $u = "https://YOUR-PROJECT.supabase.co"; $k = "YOUR-ANON-KEY"
+-- $h = @{ apikey = $k; Authorization = "Bearer $k"; "Content-Type" = "application/json" }
+-- foreach ($t in "patient","medical_history","appointment","feedback","chat_message") {
+--   try { $r = Invoke-RestMethod "$u/rest/v1/$t?select=*&limit=5" -Headers $h; "$t -> $($r.Count) rows" }
+--   catch { "$t -> refused ($($_.Exception.Response.StatusCode.value__))" } }
+-- Expected: 0 rows or refused (401/403) for every table.
+-- Invoke-RestMethod "$u/rest/v1/rpc/get_feedback_summary" -Method Post -Headers $h -Body '{}' | ConvertTo-Json -Depth 6
+-- Invoke-RestMethod "$u/rest/v1/rpc/get_public_clinic_stats" -Method Post -Headers $h -Body '{"p_period":"YEAR"}' | ConvertTo-Json -Depth 6
+-- Expected: aggregates only, no names, IC numbers or unapproved comments.
+-- Invoke-RestMethod "$u/rest/v1/rpc/rpt_appointments" -Method Post -Headers $h -Body '{"p_from":"2026-01-01","p_to":"2026-12-31"}'
+-- Expected: refused (anon has no right to the admin functions).
