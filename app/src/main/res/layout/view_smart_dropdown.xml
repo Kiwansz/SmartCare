@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inflated by SmartDropdown. Same box, label and message line as view_smart_field,
+     with a Material exposed dropdown inside (no keyboard). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/sdBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="-4dp"
+        android:layout_marginEnd="-4dp"
+        android:addStatesFromChildren="true"
+        android:background="@drawable/bg_field"
+        android:minHeight="62dp"
+        android:padding="4dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/sdLayout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:paddingTop="7dp"
+            android:paddingBottom="1dp"
+            app:boxBackgroundMode="none"
+            app:endIconTint="@color/navy_main"
+            app:expandedHintEnabled="false"
+            app:hintTextAppearance="@style/SmartCare.TextAppearance.FieldLabel"
+            app:hintTextColor="@color/ink_sub">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/sdInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="@font/figtree_semibold"
+                android:inputType="none"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingStart="16dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:textColor="@color/ink"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/sdMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="1dp"
+        android:layout_marginBottom="2dp"
+        android:textSize="11.5sp"
+        android:visibility="gone" />
+</merge>
