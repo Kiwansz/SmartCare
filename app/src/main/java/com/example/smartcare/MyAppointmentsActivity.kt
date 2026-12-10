@@ -152,6 +152,16 @@ class MyAppointmentsActivity : BaseActivity() {
             ApptKit.detail(card, R.drawable.ic_sc_calendar, getString(R.string.appt_booking_id), "#${a.appointmentId}")
         }
 
+        // A completed visit can be rated once (FeedbackActivity shows the rating if already given).
+        if (a.bookingStatus == "COMPLETED") {
+            card.addView(CardKit.buttonRow(this, listOf(
+                CardKit.button(this, getString(R.string.feedback_rate_visit), CardKit.ButtonStyle.OUTLINED) {
+                    startActivity(FeedbackActivity.intent(this, a.appointmentId,
+                        "${a.doctorName} · ${DateText.slotLine(a.slotStart, a.slotEnd)}"))
+                }
+            )))
+        }
+
         // Only active appointments show the code and can be cancelled or rescheduled.
         if (active) {
             ApptKit.codeBox(card, getString(R.string.appt_check_in_code), a.checkinCode)

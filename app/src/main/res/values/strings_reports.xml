@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reviews (Part A) and Clinic Insights (Part B). -->
+<resources>
+    <!-- Rate your visit additions -->
+    <string name="feedback_comment_note">Please do not write names, phone numbers or other personal details. Comments appear in the app after clinic staff check them, without your name.</string>
+    <string name="feedback_see_reviews">See what other patients say</string>
+    <string name="feedback_rate_visit">Rate your visit</string>
+
+    <!-- Reviews screen -->
+    <string name="reviews_title">Reviews</string>
+    <string name="reviews_sub">What patients say about the clinic</string>
+    <string name="reviews_average_of">out of 5</string>
+    <plurals name="reviews_count">
+        <item quantity="one">Based on %d review</item>
+        <item quantity="other">Based on %d reviews</item>
+    </plurals>
+    <string name="reviews_stars_heading">Star ratings</string>
+    <string name="reviews_star_label">%d stars</string>
+    <string name="reviews_star_label_one">1 star</string>
+    <string name="reviews_stars_not_enough">Star counts show once there are 20 reviews.</string>
+    <string name="reviews_comments_heading">Recent comments</string>
+    <string name="reviews_no_comments">No comments to show yet.</string>
+    <string name="reviews_not_enough_title">Not enough reviews yet</string>
+    <string name="reviews_not_enough_sub">Ratings show here once at least 5 patients have rated a visit.</string>
+    <string name="reviews_error_title">Could not load reviews</string>
+    <string name="reviews_retry">Try again</string>
+    <string name="reviews_footer">Reviews are anonymous. Comments are checked by clinic staff before they appear. Groups under 5 are shown as &lt;5.</string>
+    <string name="reviews_rating_desc">Rated %1$d out of 5</string>
+    <string name="reports_small">&lt;5</string>
+</resources>

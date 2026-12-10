@@ -136,6 +136,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ReviewsActivity"
+            android:exported="false" />
+        <activity
             android:name=".RemindersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
