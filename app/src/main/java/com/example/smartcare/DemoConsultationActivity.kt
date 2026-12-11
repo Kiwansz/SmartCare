@@ -141,7 +141,11 @@ class DemoConsultationActivity : BaseActivity() {
         }
         fun renderMc(focus: Boolean) {
             val isOther = mcField.selectedIndex == MC_OTHER_INDEX
-            if (!isOther) { mcOtherDays.text = ""; mcOtherDays.error = null }
+            // Clear only when needed: setting text fires the watcher below, which calls this again.
+            if (!isOther) {
+                if (mcOtherDays.text.isNotEmpty()) mcOtherDays.text = ""
+                mcOtherDays.error = null
+            }
             mcOtherDays.isVisible = isOther
             if (isOther && focus) mcOtherDays.editText.requestFocus()
             val days = (parseMcDays(mcField.selectedIndex, mcOtherDays.text) as? McDays.Valid)?.days
