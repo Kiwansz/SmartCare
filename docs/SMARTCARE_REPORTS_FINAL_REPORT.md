@@ -1,0 +1,164 @@
+# SmartCare Reports: final report
+
+Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app and `smartcare-admin` web panel). Nothing has been pushed. Every commit is listed below.
+
+## 1. What works
+
+### Part A: reviews and feedback (Android)
+- A patient can rate a COMPLETED visit once. "Rate your visit" appears on completed visits in My Appointments.
+- The comment box has a 500-character counter and a note saying comments are anonymous and checked before they are shown.
+- The public **Reviews** screen shows the average, star counts (counts under 5 show as "<5") and only APPROVED comments, with the month and year only. It shows no names, doctors or dates.
+
+### Part B: Clinic Insights (Android, no login needed)
+- It opens from the role picker ("Clinic insights" under Continue) and from a new tile on the patient home screen.
+- It has three periods: This month, 3 months and This year.
+- The screen shows:
+  - clinic facts and doctors by type
+  - completed visits this month and last month
+  - common reasons for visit
+  - age and gender as percentages only
+  - the rating, with a link to Reviews
+  - busiest days and hours
+- Groups under 5 are hidden. When exactly one group is hidden, the next smallest is hidden too. A chart shows only when its total is at least 20; otherwise it says "Not enough data for this period yet."
+- Diagnosis data is not shown on this screen.
+
+### Part C: admin `/reports` page (web)
+- It has a date filter with presets, a maximum of 2 years, in Malaysia time.
+- Cards:
+  - appointments and rates (completion, cancellation, no-show)
+  - demand heatmap
+  - doctors table
+  - patients, age and gender
+  - health trends
+  - diagnosis analysis with "what changed"
+  - medical certificates
+  - feedback, with comment approve and hide
+  - follow-ups and chatbot
+- A rule-based insights panel shows up to 6 insights.
+- CSV export: comment text is never included, small groups show as "<5", and cells are protected against spreadsheet formulas.
+- The server refuses non-admins: logged out, `/reports` and `/reports/export` redirect to the login page. The report functions also check the ADMIN role inside the database.
+
+### Part D: consultation form (Android, doctor)
+- One scrolling page with dropdowns for complaint, diagnosis and MC days. It saves through `save_consultation`, which stores the category codes the reports use.
+
+## 2. Checks and tests
+
+| Check | Result |
+|---|---|
+| Android unit tests (`testDebugUnitTest`), including PublicReportsTest and ConsultationFormTest | Pass |
+| Android build (`assembleDebug`) | Pass |
+| Admin type check, lint on report files | Pass |
+| Admin unit tests (`npm test`): small-group hiding with the second-smallest rule, age buckets, rates, insight rules, diagnosis mapping, MC length buckets (0, 7, 8 and 30 days), CSV safety, error mapping | 13 of 13 pass |
+| Admin production build (`next build`) | Pass |
+| Direct anon requests to `patient` and `appointment` | Empty list |
+| Direct anon requests to `medical_history`, `feedback` and `chat_message` | Refused (permission denied) |
+| Anon call to an admin report function | Refused |
+| Public functions `get_public_clinic_stats` and `get_feedback_summary` | Aggregates only; hidden groups return no number |
+| Committed files scanned for keys and passwords | None found (`.env.example` has empty placeholders only) |
+
+**Tested on the emulator by Claude:**
+- Clinic Insights in all three periods. This month shows the empty states; 3 months shows every chart with "<5" groups.
+- Reviews, with average 3.9 from 60 reviews and approved comments only.
+
+**Tested by Kiwansz:**
+- Ran all the SQL in section 3. Stage A, the tests file and stage B reported success, and the demo seed loaded.
+- Logged in to the admin `/reports` page and confirmed it looked fine.
+
+## 3. SQL that was run (in the Supabase SQL Editor, by Kiwansz)
+
+In this order:
+1. `supabase/reports_preflight.sql` and `supabase/reports_preflight_2.sql`: read-only checks of the current schema.
+2. `supabase/reports_module.sql` (stage A):
+   - adds the report columns
+   - adds feedback moderation (`comment_status`, `set_feedback_comment_status`)
+   - replaces `submit_feedback`
+   - adds `save_consultation`
+   - adds the public functions and the admin `rpt_*` functions
+3. `supabase/reports_tests.sql`: self-checks; all passed.
+4. `supabase/reports_module_rls.sql` (stage B): RLS and grants for `feedback`, `medical_history`, `chat_session`, `chat_message` and `clinic_setting`.
+5. `supabase/reports_demo_seed.sql`: fake data clearly marked DEMO:
+   - 3 doctors, 48 patients and 155 appointments
+   - matching feedback, history, MCs, follow-ups and chat
+   - every row recorded in `reports_demo_rows`
+
+**Not run yet:**
+- `supabase/reports_demo_remove.sql`: removes all demo rows. Run it before real use or the final demo with real data.
+- `supabase/reports_rollback.sql`: undoes stage A and stage B. Only needed if something must be reverted.
+
+## 4. Lines changed in files owned by other members
+
+Line numbers are in the current file on this branch.
+
+**Role picker and patient home (Part B):**
+
+| File | Lines | Change |
+|---|---|---|
+| `RoleActivity.kt` | 43–46 (4 added) | Click handler that opens Clinic Insights |
+| `res/layout/activity_role.xml` | 156–165 (10 added) | "Clinic insights" text button under Continue |
+| `HomeActivity.kt` | 54–56 (3 added) | Setup call for the new Clinic Insights tile |
+| `res/layout/activity_home.xml` | 308–314 (7 added) | One full-width tile under the existing 2×2 grid |
+
+The task said to replace one home tile, but all four existing tiles open working screens. A fifth tile was added instead, so nothing was removed.
+
+**Other existing files:**
+
+| File | Lines | Change |
+|---|---|---|
+| `FeedbackActivity.kt` | 49–51, 70 | Link to Reviews; the privacy note is hidden once a rating exists |
+| `res/layout/activity_feedback.xml` | 69–71, 73–80, 83–85, 88–89, 122–130 | Comment box fixed inside its field, 500 counter, privacy note, "See reviews" button |
+| `MyAppointmentsActivity.kt` | 155–164 (10 added) | "Rate your visit" button on completed visits |
+| `data/FeedbackRepository.kt` | 14–16, 32–36, 40 | 500-character limit and `getSummary()` |
+| `AndroidManifest.xml` | 138–143 | ReviewsActivity and ClinicInsightsActivity (not exported) |
+| `DemoConsultationActivity.kt`, `activity_demo_consultation.xml`, `strings_demo_consultation.xml` | several blocks | Part D one-page form with dropdowns |
+| `res/values/attrs.xml` | 25–30 | Attributes for the dropdown view |
+| Admin `components/nav-links.tsx` | 1 line | Reports link |
+| Admin `tsconfig.json` | 1 line | `allowImportingTsExtensions` so tests run directly |
+| Admin `package.json` | 1 line | `npm test` script |
+
+## 5. Commits
+
+**SmartCare (Android and SQL):**
+- 4fb7ed1 docs and preflight query
+- f7c446d consultation form
+- 30df8aa SQL stage A
+- 7a3ad49 SQL stage B
+- 7b91e8e demo seed and removal script
+- 27221c2 Reviews (Part A)
+- 9dcbd0c Clinic Insights (Part B)
+
+**smartcare-admin:**
+- 1adda5b date range, charts, appointments and rates
+- fc12457 demand and doctors
+- 9568935 patients, age and gender, health trends
+- 2d12428 diagnosis and MC
+- d48cec9 feedback moderation
+- 34298d5 follow-up and chatbot
+- 0054273 insights, CSV and tests
+
+## 6. Open items for the group
+
+1. **Security, outside this task:** `prescription`, `prescription_item`, `medical_document` and `faq` have RLS off, so the anon key can read them. These tables were not part of this task and were left unchanged, but they need RLS.
+2. **Chatbot:** the chatbot must fill `chat_message.intent_source`, or the chatbot card has little to show.
+3. **`submit_feedback` was replaced**, and the shared-schema report columns were added. Anyone with their own copy of these should use the new version.
+4. **Admin reports use the admin's own login session**, not the service key. The task text says the service key, but the database connects through PostgREST as authenticator with that key, so the `ADMIN` role check inside the functions could not work. The session client keeps that check working. The service key is still only on the server.
+5. **Not yet seen on screen:**
+   - the role picker link and patient home tile. The emulator was logged in as a doctor, and that account was not logged out.
+   - the consultation form saved from a real doctor login.
+
+   **On-device test for Kiwansz:**
+   1. Log in as a doctor.
+   2. Start a consultation and pick a complaint, a diagnosis and MC days.
+   3. Save it.
+   4. Check that the visit is COMPLETED and that it appears on `/reports`.
+6. **Demo data:** run `reports_demo_remove.sql` when the demo data is no longer wanted.
+7. **Existing lint errors**, not from this task, in `DoctorPrescriptionsActivity.kt` and `PrescriptionRegimenEditor.kt`. They were left alone.
+8. **Local `main` is behind:** it does not include #9 and #10. Open the pull request against the remote `main`.
+
+## 7. Done-when checklist
+
+- [x] A patient can rate a completed visit once; the summary shows average, stars and approved anonymous comments.
+- [x] Clinic Insights opens without login and shows aggregates only. Direct anon reads of `patient`, `medical_history`, `appointment` and `feedback` return nothing.
+- [x] Groups under 5 never show a number; "Others" text never appears in any report.
+- [x] Admin `/reports` has all card groups, the date filter, the insights panel, the diagnosis analysis and CSV export, and refuses non-admins on the server.
+- [x] Times use Malaysia time (Asia/Kuala_Lumpur).
+- [x] The apps build, the tests pass, no key or password is in a committed file, and nothing was pushed.
