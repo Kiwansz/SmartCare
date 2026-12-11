@@ -63,6 +63,13 @@ Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app a
 **Tested by Kiwansz:**
 - Ran all the SQL in section 3. Stage A, the tests file and stage B reported success, and the demo seed loaded.
 - Logged in to the admin `/reports` page and confirmed it looked fine.
+- Saved a consultation from a real doctor login with **Finish consultation**: it works.
+
+**Two crashes found during that test, now fixed:**
+- Opening the consultation form crashed: the dropdown boxes needed outline mode for their arrow icon (`view_smart_dropdown.xml`).
+- Picking an MC length crashed: clearing the "Number of days" box re-ran its own listener in a loop (`DemoConsultationActivity.kt`).
+
+After the fixes, Claude checked on the emulator that the form opens and that 7 days, Other (10 days) and switching back to 3 days all work, showing the right MC dates.
 
 ## 3. SQL that was run (in the Supabase SQL Editor, by Kiwansz)
 
@@ -125,6 +132,8 @@ The task said to replace one home tile, but all four existing tiles open working
 - 7b91e8e demo seed and removal script
 - 27221c2 Reviews (Part A)
 - 9dcbd0c Clinic Insights (Part B)
+- 65170b4 fix: consultation form crashed on open
+- d3416e1 fix: crash when picking an MC length
 
 **smartcare-admin:**
 - 1adda5b date range, charts, appointments and rates
@@ -141,15 +150,7 @@ The task said to replace one home tile, but all four existing tiles open working
 2. **Chatbot:** the chatbot must fill `chat_message.intent_source`, or the chatbot card has little to show.
 3. **`submit_feedback` was replaced**, and the shared-schema report columns were added. Anyone with their own copy of these should use the new version.
 4. **Admin reports use the admin's own login session**, not the service key. The task text says the service key, but the database connects through PostgREST as authenticator with that key, so the `ADMIN` role check inside the functions could not work. The session client keeps that check working. The service key is still only on the server.
-5. **Not yet seen on screen:**
-   - the role picker link and patient home tile. The emulator was logged in as a doctor, and that account was not logged out.
-   - the consultation form saved from a real doctor login.
-
-   **On-device test for Kiwansz:**
-   1. Log in as a doctor.
-   2. Start a consultation and pick a complaint, a diagnosis and MC days.
-   3. Save it.
-   4. Check that the visit is COMPLETED and that it appears on `/reports`.
+5. **Not yet seen on screen:** the role picker link and the patient home tile. The emulator was logged in as a doctor, and that account was not logged out. To check: log out and look under Continue on the role picker, or log in as a patient and scroll the home screen.
 6. **Demo data:** run `reports_demo_remove.sql` when the demo data is no longer wanted.
 7. **Existing lint errors**, not from this task, in `DoctorPrescriptionsActivity.kt` and `PrescriptionRegimenEditor.kt`. They were left alone.
 8. **Local `main` is behind:** it does not include #9 and #10. Open the pull request against the remote `main`.
