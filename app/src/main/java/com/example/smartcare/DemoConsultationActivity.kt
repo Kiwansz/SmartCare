@@ -288,12 +288,21 @@ class DemoConsultationActivity : BaseActivity() {
                 .put("issuedDate", if (leaveDays > 0) leaveStart.toString() else "")
             fun finished() {
                 if (!isReal) samples.edit().putString(key, record.toString()).apply()
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.demo_finished)
-                    .setMessage(if (isReal) R.string.queue_saved else R.string.demo_reception)
                     .setCancelable(false)
-                    .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-                    .show()
+                if (isReal) {
+                    // Real visit: medicines are written on the prescription screen, opened at this visit.
+                    dialog.setMessage(R.string.queue_saved_rx)
+                        .setPositiveButton(R.string.queue_write_rx) { _, _ ->
+                            startActivity(doctorPrescriptionIntent(this, appointmentId)); finish()
+                        }
+                        .setNegativeButton(android.R.string.ok) { _, _ -> finish() }
+                } else {
+                    dialog.setMessage(R.string.demo_reception)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+                }
+                dialog.show()
             }
             // Fictional patients stay on this device. A real appointment (when one is opened
             // with APPOINTMENT_ID) is also saved to the database for the clinic reports.

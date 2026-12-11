@@ -31,9 +31,12 @@ class DoctorPrescriptionsActivity : BaseActivity() {
     private var selectedVisit: PrescriptionVisit? = null
     private val live get() = SupabasePrescriptionRepository.enabled
     private var busy = false
+    /** Visit to open straight away (from a finished consultation), once. */
+    private var openAppointment = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) openAppointment = intent.getIntExtra(EXTRA_OPEN_APPOINTMENT, 0)
         setContentView(R.layout.activity_doctor_prescriptions)
         setupHeader(R.string.prescriptions_title, R.string.prescriptions_subtitle)
         findViewById<View>(R.id.prescriptionDebug).isVisible = BuildConfig.DEBUG && !live
@@ -103,6 +106,8 @@ class DoctorPrescriptionsActivity : BaseActivity() {
                 }
                 visits.addView(card)
             }
+            appointments.find { openAppointment > 0 && it.id == openAppointment }?.let(::openVisit)
+            openAppointment = 0
         }
     }
 
@@ -300,6 +305,12 @@ class DoctorPrescriptionsActivity : BaseActivity() {
         val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.forLanguageTag("en-MY"))
     }
 }
+
+private const val EXTRA_OPEN_APPOINTMENT = "rx_open_appointment"
+
+/** The prescription screen, opened at [appointmentId] when that visit is completed. */
+internal fun doctorPrescriptionIntent(context: android.content.Context, appointmentId: Int): android.content.Intent =
+    android.content.Intent(context, DoctorPrescriptionsActivity::class.java).putExtra(EXTRA_OPEN_APPOINTMENT, appointmentId)
 
 internal fun prescriptionDurationDays(input: String): Int? {
     val value = input.trim()

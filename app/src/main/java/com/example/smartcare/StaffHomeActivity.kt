@@ -124,7 +124,7 @@ class StaffHomeActivity : BaseActivity() {
                     tile.findViewById<ImageView>(R.id.tileIcon).setImageResource(R.drawable.ic_sc_file)
                     tile.findViewById<TextView>(R.id.tileTitle).setText(R.string.demo_patient_history)
                     tile.findViewById<TextView>(R.id.tileSub).setText(R.string.demo_history_sub)
-                    tile.setOnClickListener { startActivity(DemoConsultationActivity.doctorHistory(this)) }
+                    tile.setOnClickListener { startActivity(VisitRecordsActivity.forDoctor(this)) }
                 } else if (feature == null) {
                     tile.visibility = View.INVISIBLE
                 } else {
