@@ -67,6 +67,8 @@ Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app a
 - Logged in to the admin `/reports` page and confirmed it looked fine.
 - Finished a consultation from a real doctor login with **Finish consultation**: it works. That test used a fictional queue patient, so it saved on the phone only. The queue now uses real appointments.
 
+- Tested the real doctor queue end to end: as patient 10, booked a slot today and checked in. As the doctor (hanani), started the consultation from the queue and finished it. The dashboard then showed Total 1, Waiting 0, Completed 1.
+
 **Two crashes found during that test, now fixed:**
 - Opening the consultation form crashed: the dropdown boxes needed outline mode for their arrow icon (`view_smart_dropdown.xml`).
 - Picking an MC length crashed: clearing the "Number of days" box re-ran its own listener in a loop (`DemoConsultationActivity.kt`).
@@ -142,7 +144,7 @@ The task said to replace one home tile, but all four existing tiles open working
 - 9dcbd0c Clinic Insights (Part B)
 - 65170b4 fix: consultation form crashed on open
 - d3416e1 fix: crash when picking an MC length
-- (this commit) real doctor queue
+- f8d906c real doctor queue
 
 **smartcare-admin:**
 - 1adda5b date range, charts, appointments and rates
