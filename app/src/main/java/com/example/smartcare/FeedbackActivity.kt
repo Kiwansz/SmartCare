@@ -46,6 +46,9 @@ class FeedbackActivity : BaseActivity() {
         findViewById<TextView>(R.id.tvVisit).text = intent.getStringExtra(EXTRA_SUMMARY).orEmpty()
 
         btnSubmit.setOnClickListener { submit() }
+        findViewById<View>(R.id.btnSeeReviews).setOnClickListener {
+            startActivity(Intent(this, ReviewsActivity::class.java))
+        }
         loadExisting()
     }
 
@@ -64,6 +67,7 @@ class FeedbackActivity : BaseActivity() {
         etComment.setText(feedback.comment.orEmpty())
         etComment.isEnabled = false
         btnSubmit.visibility = View.GONE
+        findViewById<View>(R.id.tvCommentNote).visibility = View.GONE
         showInfo(getString(R.string.clinic_feedback_already), isError = false)
     }
 

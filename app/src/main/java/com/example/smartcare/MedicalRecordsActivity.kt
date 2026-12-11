@@ -65,7 +65,7 @@ open class MedicalRecordsActivity : BaseActivity() {
             if (!doctor && intent.getStringExtra(EXTRA_SCREEN) == null) {
                 consultationHistory.isVisible = true
                 consultationHistory.setOnClickListener {
-                    startActivity(DemoConsultationActivity.patientHistory(this@MedicalRecordsActivity))
+                    startActivity(VisitRecordsActivity.forPatient(this@MedicalRecordsActivity))
                 }
             }
 
@@ -120,7 +120,7 @@ open class MedicalRecordsActivity : BaseActivity() {
                 tile.findViewById<TextView>(R.id.tileSub).text =
                     if (date == null) visit.doctorName else getString(R.string.document_visit_label, date, visit.doctorName)
                 tile.setOnClickListener {
-                    startActivity(MedicalDocumentActivity.intent(this, false, false, visit.appointmentId))
+                    startActivity(VisitRecordsActivity.forPatient(this, visit.appointmentId))
                 }
                 list.addView(tile)
             }

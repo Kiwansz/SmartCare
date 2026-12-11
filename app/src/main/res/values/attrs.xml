@@ -22,4 +22,10 @@
         <attr name="android:maxLength" />
         <attr name="android:digits" />
     </declare-styleable>
+
+    <!-- SmartDropdown: same look as SmartField, pick one item from a list. -->
+    <declare-styleable name="SmartDropdown">
+        <attr name="sdLabel" format="string" />
+        <attr name="sdHelper" format="string" />
+    </declare-styleable>
 </resources>

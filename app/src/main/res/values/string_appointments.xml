@@ -32,6 +32,8 @@
     <string name="slot_doctor_choose">Choose a doctor</string>
     <string name="slot_doctor_loading">Loading doctors…</string>
     <string name="slot_doctor_none">No active doctors</string>
+    <string name="slot_doctor_not_ready_label">%1$s (not available: has not logged in yet)</string>
+    <string name="slot_doctor_not_ready">%1$s has not logged in and set their own password yet, so slots cannot be created for them.</string>
     <string name="slot_date">Date</string>
     <string name="slot_date_choose">Choose a date</string>
     <string name="slot_start">Starts</string>

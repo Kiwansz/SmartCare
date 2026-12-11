@@ -14,6 +14,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AppointmentDoctor
+import com.example.smartcare.data.SlotDoctorsRepository
 import com.example.smartcare.data.AppointmentRepository
 import com.example.smartcare.data.AppointmentSlot
 import com.example.smartcare.ui.ApptKit
@@ -55,6 +56,8 @@ class ManageSlotsActivity : BaseActivity() {
 
     private var doctors: List<AppointmentDoctor> = emptyList()
     private var doctorIndex = -1
+    /** Doctors who have not logged in and set their own password yet: no slots for them. */
+    private var notReady: Set<Int> = emptySet()
     private var selectedDate: Calendar? = null
     private var startTime: Pair<Int, Int>? = null
     private var endTime: Pair<Int, Int>? = null
@@ -245,14 +248,15 @@ class ManageSlotsActivity : BaseActivity() {
     private fun loadDoctors() {
         createButton.isEnabled = false
         lifecycleScope.launch {
-            AppointmentRepository.getActiveDoctors()
+            SlotDoctorsRepository.load()
                 .onSuccess { result ->
-                    doctors = result
+                    doctors = result.doctors
+                    notReady = result.notReady
                     if (doctors.isEmpty()) {
                         setTileValue(tileDoctor, getString(R.string.slot_doctor_none), filled = false)
                     } else {
-                        // Pre-select when there is only one doctor.
-                        if (doctors.size == 1) selectDoctor(0)
+                        // Pre-select when there is only one doctor and slots can be made for them.
+                        if (doctors.size == 1 && doctors[0].doctorId !in notReady) selectDoctor(0)
                         else setTileValue(tileDoctor, getString(R.string.slot_doctor_choose), filled = false)
                     }
                     createButton.isEnabled = doctors.isNotEmpty()
@@ -276,10 +280,16 @@ class ManageSlotsActivity : BaseActivity() {
         if (doctors.isEmpty()) return
         AlertDialog.Builder(this)
             .setTitle(R.string.slot_pick_doctor)
-            .setSingleChoiceItems(doctors.map { doctorLabel(it) }.toTypedArray(), doctorIndex) { dialog, which ->
+            .setSingleChoiceItems(doctors.map {
+                if (it.doctorId in notReady) getString(R.string.slot_doctor_not_ready_label, doctorLabel(it)) else doctorLabel(it)
+            }.toTypedArray(), doctorIndex) { dialog, which ->
+                dialog.dismiss()
+                if (doctors[which].doctorId in notReady) {
+                    showFormMessage(getString(R.string.slot_doctor_not_ready, doctors[which].fullName))
+                    return@setSingleChoiceItems
+                }
                 selectDoctor(which)
                 showFormMessage(null)
-                dialog.dismiss()
             }
             .show()
     }

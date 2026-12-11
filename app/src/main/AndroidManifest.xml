@@ -91,6 +91,10 @@
             android:name=".MedicalRecordsActivity"
             android:exported="false" />
         <activity
+            android:name=".VisitRecordsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCare.Staff" />
+        <activity
             android:name=".DemoConsultationActivity"
             android:exported="false"
             android:theme="@style/Theme.SmartCare.Staff"
@@ -135,6 +139,12 @@
             android:name=".FeedbackActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReviewsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ClinicInsightsActivity"
+            android:exported="false" />
         <activity
             android:name=".RemindersActivity"
             android:exported="false"

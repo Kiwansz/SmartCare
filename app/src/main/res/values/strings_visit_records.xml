@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="records_visit_title">Visit record</string>
+    <string name="records_patients_sub">Patients you have seen</string>
+    <string name="records_visits_sub">From the clinic system</string>
+    <string name="records_patients_notice">Patients whose consultation you recorded. Tap one to see all their visits.</string>
+    <string name="records_visits_notice">Finished consultations, newest first, with MC and medicines.</string>
+    <string name="records_patient_name">Patient: %1$s</string>
+    <string name="records_loading">Loading records…</string>
+    <string name="records_load_failed">Could not load the records. Check your connection and open this screen again.</string>
+    <string name="records_no_patients">You have not recorded any consultations yet.</string>
+    <string name="records_mc">Medical certificate</string>
+    <string name="records_mc_dates">%1$s to %2$s</string>
+    <string name="records_no_medicines">No medicines prescribed.</string>
+    <string name="records_medicine_number">Medicine %1$d</string>
+    <string name="records_open_mc">View MC</string>
+    <plurals name="records_visit_count">
+        <item quantity="one">%1$d visit · last %2$s</item>
+        <item quantity="other">%1$d visits · last %2$s</item>
+    </plurals>
+    <plurals name="records_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="queue_write_rx">Write prescription</string>
+    <string name="queue_saved_rx">Consultation saved. To give medicines, write the prescription now. The patient can then proceed to the reception counter.</string>
+</resources>

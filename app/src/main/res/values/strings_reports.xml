@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reviews (Part A) and Clinic Insights (Part B). -->
+<resources>
+    <!-- Rate your visit additions -->
+    <string name="feedback_comment_note">Please do not write names, phone numbers or other personal details. Comments appear in the app after clinic staff check them, without your name.</string>
+    <string name="feedback_see_reviews">See what other patients say</string>
+    <string name="feedback_rate_visit">Rate your visit</string>
+
+    <!-- Reviews screen -->
+    <string name="reviews_title">Reviews</string>
+    <string name="reviews_sub">What patients say about the clinic</string>
+    <string name="reviews_average_of">out of 5</string>
+    <plurals name="reviews_count">
+        <item quantity="one">Based on %d review</item>
+        <item quantity="other">Based on %d reviews</item>
+    </plurals>
+    <string name="reviews_stars_heading">Star ratings</string>
+    <string name="reviews_star_label">%d stars</string>
+    <string name="reviews_star_label_one">1 star</string>
+    <string name="reviews_stars_not_enough">Star counts show once there are 20 reviews.</string>
+    <string name="reviews_comments_heading">Recent comments</string>
+    <string name="reviews_no_comments">No comments to show yet.</string>
+    <string name="reviews_not_enough_title">Not enough reviews yet</string>
+    <string name="reviews_not_enough_sub">Ratings show here once at least 5 patients have rated a visit.</string>
+    <string name="reviews_error_title">Could not load reviews</string>
+    <string name="reviews_retry">Try again</string>
+    <string name="reviews_footer">Reviews are anonymous. Comments are checked by clinic staff before they appear. Groups under 5 are shown as &lt;5.</string>
+    <string name="reviews_rating_desc">Rated %1$d out of 5</string>
+    <string name="reports_small">&lt;5</string>
+
+    <!-- Clinic Insights -->
+    <string name="insights_title">Clinic insights</string>
+    <string name="insights_sub">Anonymous figures about our clinic</string>
+    <string name="insights_link">Clinic insights</string>
+    <string name="insights_tile_sub">Visits, ratings and busy times</string>
+    <string name="insights_period_month">This month</string>
+    <string name="insights_period_3_months">3 months</string>
+    <string name="insights_period_year">This year</string>
+    <string name="insights_clinic_heading">About the clinic</string>
+    <string name="insights_doctors">Doctors: %1$d general, %2$d specialist</string>
+    <string name="insights_visits_heading">Completed visits</string>
+    <string name="insights_this_month">This month</string>
+    <string name="insights_last_month">Last month</string>
+    <string name="insights_reasons_heading">Common reasons for visit</string>
+    <string name="insights_reasons_approx">Some older records were grouped by their text, so these figures are approximate.</string>
+    <string name="insights_age_heading">Age groups</string>
+    <string name="insights_gender_heading">Gender</string>
+    <string name="insights_rating_heading">Patient rating</string>
+    <string name="insights_rating_value">%1$.1f out of 5 from %2$d reviews</string>
+    <string name="insights_see_reviews">See reviews</string>
+    <string name="insights_days_heading">Busiest days</string>
+    <string name="insights_hours_heading">Busiest hours</string>
+    <string name="insights_hours_other">Other hours had fewer than 5 visits each.</string>
+    <string name="insights_not_enough">Not enough data yet</string>
+    <string name="insights_not_enough_sub">Figures appear here once enough patients have visited in this period.</string>
+    <string name="insights_section_not_enough">Not enough data for this period yet.</string>
+    <string name="insights_error_title">Could not load clinic insights</string>
+    <string name="insights_footer">Statistics are anonymous and grouped. Groups under 5 are hidden.</string>
+    <string name="insights_pct">%1$.0f%%</string>
+
+    <string name="cat_FEVER">Fever</string>
+    <string name="cat_COUGH_FLU">Cough, sore throat or runny nose</string>
+    <string name="cat_HEADACHE">Headache or dizziness</string>
+    <string name="cat_STOMACH">Stomach problems</string>
+    <string name="cat_CHEST_BREATHING">Chest pain or breathing</string>
+    <string name="cat_MUSCLE_JOINT">Back, joint or muscle pain</string>
+    <string name="cat_SKIN">Skin rash or itch</string>
+    <string name="cat_EYE_EAR">Eye or ear problems</string>
+    <string name="cat_URINARY">Painful urination</string>
+    <string name="cat_INJURY">Injury</string>
+    <string name="cat_CHECKUP">Health check-up</string>
+    <string name="cat_OTHER">Other reasons</string>
+    <string name="age_0_12">0 to 12</string>
+    <string name="age_13_17">13 to 17</string>
+    <string name="age_18_39">18 to 39</string>
+    <string name="age_40_59">40 to 59</string>
+    <string name="age_60">60 and above</string>
+    <string name="age_unknown">Not recorded</string>
+    <string name="ins_gender_female">Female</string>
+    <string name="ins_gender_male">Male</string>
+    <string name="ins_gender_other">Other</string>
+    <string name="ins_gender_not_stated">Not stated</string>
+</resources>
