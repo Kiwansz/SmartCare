@@ -11,7 +11,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AppointmentRepository
 import com.example.smartcare.data.AuthRepository
-import com.example.smartcare.data.AvailableAppointmentSlot
 import com.example.smartcare.data.PatientAppointment
 import com.example.smartcare.ui.ApptKit
 import com.example.smartcare.ui.CardKit
@@ -37,6 +36,11 @@ class MyAppointmentsActivity : BaseActivity() {
 
     private val checkIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         loadAppointments()
+    }
+
+    // The Reschedule screen: reload only when the booking was actually moved.
+    private val rescheduleScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) loadAppointments()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -191,10 +195,9 @@ class MyAppointmentsActivity : BaseActivity() {
                 }
             )))
 
-            lateinit var reschedule: MaterialButton
             lateinit var cancel: MaterialButton
-            reschedule = CardKit.button(this, getString(R.string.mine_reschedule), CardKit.ButtonStyle.OUTLINED) {
-                showRescheduleDialog(a, reschedule)
+            val reschedule = CardKit.button(this, getString(R.string.mine_reschedule), CardKit.ButtonStyle.OUTLINED) {
+                rescheduleScreen.launch(RescheduleActivity.intent(this, a.appointmentId))
             }
             cancel = CardKit.button(this, getString(R.string.mine_cancel), CardKit.ButtonStyle.DANGER) {
                 confirmCancel(a, cancel)
@@ -247,74 +250,6 @@ class MyAppointmentsActivity : BaseActivity() {
                             progress.visibility = View.GONE
                             button.isEnabled = true
                             showErrorDialog(getString(R.string.mine_cancel_failed),
-                                safeErrorMessage(error, getString(R.string.clinic_error_generic)))
-                        }
-                }
-            }
-            .show()
-    }
-
-    // ---------- reschedule ----------
-
-    private fun showRescheduleDialog(a: PatientAppointment, button: View) {
-        button.isEnabled = false
-        progress.visibility = View.VISIBLE
-
-        lifecycleScope.launch {
-            AppointmentRepository.getAvailableSlots()
-                .onSuccess { slots ->
-                    val alternatives = slots.filter { it.slotId != a.slotId }.sortedBy { it.slotStart }
-                    if (alternatives.isEmpty()) {
-                        showErrorDialog(getString(R.string.mine_pick_slot), getString(R.string.mine_no_slots))
-                        return@onSuccess
-                    }
-                    val labels = alternatives.map {
-                        "${it.doctorName}\n${DateText.slotLine(it.slotStart, it.slotEnd)}"
-                    }
-                    AlertDialog.Builder(this@MyAppointmentsActivity)
-                        .setTitle(R.string.mine_pick_slot)
-                        .setItems(labels.toTypedArray()) { _, position ->
-                            confirmReschedule(a, alternatives[position], button)
-                        }
-                        .setNegativeButton(R.string.mine_close, null)
-                        .show()
-                }
-                .onFailure { error ->
-                    showErrorDialog(getString(R.string.mine_resched_failed),
-                        safeErrorMessage(error, getString(R.string.clinic_error_generic)))
-                }
-            progress.visibility = View.GONE
-            button.isEnabled = true
-        }
-    }
-
-    private fun confirmReschedule(a: PatientAppointment, newSlot: AvailableAppointmentSlot, button: View) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.mine_resched_title)
-            .setMessage(getString(R.string.mine_resched_msg, newSlot.doctorName,
-                DateText.slotLine(newSlot.slotStart, newSlot.slotEnd)))
-            .setNegativeButton(R.string.mine_resched_back, null)
-            .setPositiveButton(R.string.mine_resched_yes) { _, _ ->
-                button.isEnabled = false
-                progress.visibility = View.VISIBLE
-                lifecycleScope.launch {
-                    AppointmentRepository.rescheduleAppointment(
-                        appointmentId = a.appointmentId,
-                        newSlotId = newSlot.slotId
-                    )
-                        .onSuccess { confirmation ->
-                            progress.visibility = View.GONE
-                            AlertDialog.Builder(this@MyAppointmentsActivity)
-                                .setTitle(R.string.mine_resched_done_title)
-                                .setMessage(getString(R.string.mine_resched_done_msg, confirmation.checkinCode))
-                                .setPositiveButton(R.string.mine_ok) { _, _ -> loadAppointments() }
-                                .setCancelable(false)
-                                .show()
-                        }
-                        .onFailure { error ->
-                            progress.visibility = View.GONE
-                            button.isEnabled = true
-                            showErrorDialog(getString(R.string.mine_resched_failed),
                                 safeErrorMessage(error, getString(R.string.clinic_error_generic)))
                         }
                 }

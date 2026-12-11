@@ -127,6 +127,10 @@
             android:exported="false"
             android:theme="@style/Theme.SmartCare.Patient" />
         <activity
+            android:name=".RescheduleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCare.Patient" />
+        <activity
             android:name=".StaffBookActivity"
             android:exported="false"
             android:theme="@style/Theme.SmartCare.Staff"
