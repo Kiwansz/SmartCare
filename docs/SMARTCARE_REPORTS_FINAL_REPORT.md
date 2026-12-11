@@ -39,7 +39,8 @@ Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app a
 - The server refuses non-admins: logged out, `/reports` and `/reports/export` redirect to the login page. The report functions also check the ADMIN role inside the database.
 
 ### Part D: consultation form (Android, doctor)
-- One scrolling page with dropdowns for complaint, diagnosis and MC days. It saves through `save_consultation`, which stores the category codes the reports use.
+- One scrolling page with dropdowns for complaint, diagnosis and MC days.
+- **Limit:** the doctor queue that opens this form (from #10) lists fictional patients A to D, and those are saved on the phone only. The form saves to the database through `save_consultation` only when it is opened with a real appointment id, and no screen does that yet. Real consultations reach the reports only through the SQL seeds for now. See open item 9.
 
 ## 2. Checks and tests
 
@@ -63,7 +64,7 @@ Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app a
 **Tested by Kiwansz:**
 - Ran all the SQL in section 3. Stage A, the tests file and stage B reported success, and the demo seed loaded.
 - Logged in to the admin `/reports` page and confirmed it looked fine.
-- Saved a consultation from a real doctor login with **Finish consultation**: it works.
+- Finished a consultation from a real doctor login with **Finish consultation**: it works, but for the fictional queue patient it is saved on the phone only, not in the database.
 
 **Two crashes found during that test, now fixed:**
 - Opening the consultation form crashed: the dropdown boxes needed outline mode for their arrow icon (`view_smart_dropdown.xml`).
@@ -153,6 +154,7 @@ The task said to replace one home tile, but all four existing tiles open working
 5. **Not yet seen on screen:** the role picker link and the patient home tile. The emulator was logged in as a doctor, and that account was not logged out. To check: log out and look under Continue on the role picker, or log in as a patient and scroll the home screen.
 6. **Demo data:** run `reports_demo_remove.sql` when the demo data is no longer wanted.
 7. **Existing lint errors**, not from this task, in `DoctorPrescriptionsActivity.kt` and `PrescriptionRegimenEditor.kt`. They were left alone.
+9. **Doctor queue is fictional:** the doctor dashboard queue and "Patient History" (#10) show fixed sample patients stored on the phone. To finish real visits, the queue must list the doctor's real appointments for today and open the form with each appointment id. That changes #10's dashboard, so agree it with the group first.
 8. **Local `main` is behind:** it does not include #9 and #10. Open the pull request against the remote `main`.
 
 ## 7. Done-when checklist
