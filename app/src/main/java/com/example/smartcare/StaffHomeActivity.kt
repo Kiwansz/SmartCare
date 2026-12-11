@@ -11,6 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.Account
 import com.example.smartcare.data.AuthRepository
 import com.example.smartcare.data.ClinicSettings
+import com.example.smartcare.data.DoctorQueueRepository
+import com.example.smartcare.data.QueueVisit
 import com.example.smartcare.staff.StaffFeature
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.async
@@ -27,6 +29,7 @@ class StaffHomeActivity : BaseActivity() {
     private lateinit var stateError: View
     private lateinit var content: View
     private var isDoctor = false
+    private var doctorName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,6 +81,7 @@ class StaffHomeActivity : BaseActivity() {
             visibility = View.VISIBLE
         }
         isDoctor = acc.role == "DOCTOR"
+        doctorName = acc.fullName
         if (isDoctor) {
             for (id in listOf(R.id.doctorOverview, R.id.doctorUpcoming, R.id.tvDoctorDate, R.id.demoRulesToggle, R.id.demoPrescriptionShortcut)) {
                 findViewById<View>(id).visibility = View.VISIBLE
@@ -147,49 +151,64 @@ class StaffHomeActivity : BaseActivity() {
         val day = java.time.LocalDate.now(DemoConsultationActivity.malaysia)
         findViewById<TextView>(R.id.tvDoctorDate).text =
             day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", java.util.Locale.forLanguageTag("en-MY")))
-        val patients = DemoConsultationActivity.patients
-        val waiting = patients.filterNot { DemoConsultationActivity.isFinished(this, it, day) }
-        val upcoming = DemoConsultationActivity.upcoming
-        val now = java.time.LocalDateTime.now(DemoConsultationActivity.malaysia)
-        val upcomingTimes = upcoming.map { patient ->
-            val time = day.atTime(patient.hour, patient.minute)
-            patient to if (time.isAfter(now)) time else time.plusDays(1)
-        }.sortedBy { it.second }
-        findViewById<TextView>(R.id.demoOverviewTotal).text =
-            (patients.size + upcomingTimes.count { it.second.toLocalDate() == day }).toString()
-        findViewById<TextView>(R.id.demoOverviewWaiting).text = waiting.size.toString()
-        findViewById<TextView>(R.id.demoOverviewCompleted).text = (patients.size - waiting.size).toString()
         val queue = findViewById<LinearLayout>(R.id.demoDashboardQueue)
+        val empty = findViewById<TextView>(R.id.demoQueueEmpty)
+        lifecycleScope.launch {
+            DoctorQueueRepository.schedule(days = 7)
+                .onSuccess { visits -> renderDoctorOverview(day, visits) }
+                .onFailure {
+                    queue.removeAllViews()
+                    empty.text = getString(R.string.queue_load_failed)
+                    empty.visibility = View.VISIBLE
+                }
+        }
+    }
+
+    /** Today's counts, the next two patients still to be seen, and the coming days. */
+    private fun renderDoctorOverview(day: java.time.LocalDate, visits: List<QueueVisit>) {
+        val today = visits.filter { it.start.toLocalDate() == day }
+        findViewById<TextView>(R.id.demoOverviewTotal).text = today.size.toString()
+        findViewById<TextView>(R.id.demoOverviewWaiting).text = today.count { it.waiting }.toString()
+        findViewById<TextView>(R.id.demoOverviewCompleted).text = today.count { it.done }.toString()
+
+        val queue = findViewById<LinearLayout>(R.id.demoDashboardQueue)
+        val empty = findViewById<TextView>(R.id.demoQueueEmpty)
         queue.removeAllViews()
-        findViewById<View>(R.id.demoQueueEmpty).visibility = if (waiting.isEmpty()) View.VISIBLE else View.GONE
-        waiting.take(2).forEachIndexed { index, patient ->
-            val time = day.atTime(patient.hour, patient.minute)
+        // Checked-in patients first, then those still to arrive, each by time.
+        val toSee = today.filterNot { it.done }.sortedWith(compareBy({ !it.checkedIn }, { it.start }))
+        empty.setText(R.string.demo_queue_empty)
+        empty.visibility = if (toSee.isEmpty()) View.VISIBLE else View.GONE
+        toSee.take(2).forEachIndexed { index, visit ->
             val card = layoutInflater.inflate(R.layout.item_demo_consultation_patient, queue, false)
-            card.findViewById<TextView>(R.id.demoPatientName).text = patient.name
-            card.findViewById<TextView>(R.id.demoAppointmentTime).text =
-                time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-            card.findViewById<TextView>(R.id.demoQueueStatus).setText(
-                if (index == 0) R.string.demo_next_patient else R.string.demo_waiting_verified
-            )
-            if (index == 0) card.setBackgroundResource(R.drawable.bg_tile_icon)
-            card.findViewById<View>(R.id.demoStart).setOnClickListener {
-                startActivity(DemoConsultationActivity.consultation(this, patient, time))
-            }
+            DemoConsultationActivity.bindQueueCard(this, card, visit, next = index == 0, doctorName = doctorName)
+            if (index == 0 && visit.checkedIn) card.setBackgroundResource(R.drawable.bg_tile_icon)
             queue.addView(card)
         }
+
         val upcomingRows = findViewById<LinearLayout>(R.id.demoDashboardUpcoming)
         upcomingRows.removeAllViews()
-        upcomingTimes.forEach { (patient, time) ->
+        val later = visits.filter { it.start.toLocalDate().isAfter(day) && !it.done }.take(3)
+        if (later.isEmpty()) {
+            val row = layoutInflater.inflate(R.layout.view_profile_row, upcomingRows, false)
+            row.findViewById<TextView>(R.id.rowLabel).setText(R.string.queue_upcoming_none)
+            row.findViewById<TextView>(R.id.rowValue).text = ""
+            upcomingRows.addView(row)
+        }
+        later.forEach { visit ->
             val row = layoutInflater.inflate(R.layout.view_profile_row, upcomingRows, false)
             row.findViewById<TextView>(R.id.rowLabel).text =
                 getString(R.string.demo_upcoming_status,
-                    time.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm")))
-            row.findViewById<TextView>(R.id.rowValue).text = patient.name
+                    visit.start.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm")))
+            row.findViewById<TextView>(R.id.rowValue).text = visit.patientName
             upcomingRows.addView(row)
         }
     }
 
     private fun openFeature(feature: StaffFeature) {
+        if (isDoctor && feature == StaffFeature.TODAYS_PATIENTS) {
+            startActivity(DemoConsultationActivity.realQueue(this, doctorName))
+            return
+        }
         val destination: Class<*>? = when (feature.title) {
             R.string.feature_attendance -> AttendanceActivity::class.java   // add this line
             R.string.feature_reminders -> RemindersActivity::class.java

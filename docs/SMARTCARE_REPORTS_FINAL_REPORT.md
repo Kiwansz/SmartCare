@@ -40,7 +40,8 @@ Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app a
 
 ### Part D: consultation form (Android, doctor)
 - One scrolling page with dropdowns for complaint, diagnosis and MC days.
-- **Limit:** the doctor queue that opens this form (from #10) lists fictional patients A to D, and those are saved on the phone only. The form saves to the database through `save_consultation` only when it is opened with a real appointment id, and no screen does that yet. Real consultations reach the reports only through the SQL seeds for now. See open item 9.
+- **Real doctor queue:** the doctor dashboard (Today's Overview, Patient Queue, Upcoming Appointments, the "Today's patients" tile and View All) now lists the doctor's real appointments through `get_doctor_schedule` (`supabase/doctor_queue.sql`). Start Consultation is enabled once the patient has checked in. Finish saves through `save_consultation`, then marks the visit completed through `complete_visit`.
+- For real visits the form hides the Prescription section and "View Past Medical Records". Prescriptions are not live yet: `LIVE_PRESCRIPTIONS` is false, and that member's database migration has not been run. The "Patient History" tile still shows fictional samples.
 
 ## 2. Checks and tests
 
@@ -64,7 +65,7 @@ Branch `feature/kiwansz-reports` in both repositories (`SmartCare` Android app a
 **Tested by Kiwansz:**
 - Ran all the SQL in section 3. Stage A, the tests file and stage B reported success, and the demo seed loaded.
 - Logged in to the admin `/reports` page and confirmed it looked fine.
-- Finished a consultation from a real doctor login with **Finish consultation**: it works, but for the fictional queue patient it is saved on the phone only, not in the database.
+- Finished a consultation from a real doctor login with **Finish consultation**: it works. That test used a fictional queue patient, so it saved on the phone only. The queue now uses real appointments.
 
 **Two crashes found during that test, now fixed:**
 - Opening the consultation form crashed: the dropdown boxes needed outline mode for their arrow icon (`view_smart_dropdown.xml`).
@@ -88,6 +89,9 @@ In this order:
    - 3 doctors, 48 patients and 155 appointments
    - matching feedback, history, MCs, follow-ups and chat
    - every row recorded in `reports_demo_rows`
+
+6. `supabase/patient_history_seed.sql`: visit history for the 10 test patient accounts (47 appointments, 33 consultations).
+7. `supabase/doctor_queue.sql`: the read-only `get_doctor_schedule` function for the doctor queue.
 
 **Not run yet:**
 - `supabase/reports_demo_remove.sql`: removes all demo rows. Run it before real use or the final demo with real data.
@@ -118,6 +122,9 @@ The task said to replace one home tile, but all four existing tiles open working
 | `data/FeedbackRepository.kt` | 14–16, 32–36, 40 | 500-character limit and `getSummary()` |
 | `AndroidManifest.xml` | 138–143 | ReviewsActivity and ClinicInsightsActivity (not exported) |
 | `DemoConsultationActivity.kt`, `activity_demo_consultation.xml`, `strings_demo_consultation.xml` | several blocks | Part D one-page form with dropdowns |
+| `StaffHomeActivity.kt` (#10) | `showDoctorOverview` replaced, `renderDoctorOverview` added, `doctorName` field, Today's patients routing in `openFeature` | Real doctor queue |
+| `DemoConsultationActivity.kt`, `activity_demo_consultation.xml` | real-visit mode, `showRealQueue`, `bindQueueCard`, 3 view ids | Real doctor queue and saving |
+| `strings_demo_consultation.xml` | `demo_dashboard_sample` text, new `queue_*` strings | Real doctor queue |
 | `res/values/attrs.xml` | 25–30 | Attributes for the dropdown view |
 | Admin `components/nav-links.tsx` | 1 line | Reports link |
 | Admin `tsconfig.json` | 1 line | `allowImportingTsExtensions` so tests run directly |
@@ -135,6 +142,7 @@ The task said to replace one home tile, but all four existing tiles open working
 - 9dcbd0c Clinic Insights (Part B)
 - 65170b4 fix: consultation form crashed on open
 - d3416e1 fix: crash when picking an MC length
+- (this commit) real doctor queue
 
 **smartcare-admin:**
 - 1adda5b date range, charts, appointments and rates
@@ -155,7 +163,7 @@ The task said to replace one home tile, but all four existing tiles open working
 6. **Demo data:** run `reports_demo_remove.sql` when the demo data is no longer wanted.
 7. **Existing lint errors**, not from this task, in `DoctorPrescriptionsActivity.kt` and `PrescriptionRegimenEditor.kt`. They were left alone.
 8. **Local `main` is behind:** it does not include #9 and #10. Open the pull request against the remote `main`.
-9. **Doctor queue is fictional:** the doctor dashboard queue and "Patient History" (#10) show fixed sample patients stored on the phone. To finish real visits, the queue must list the doctor's real appointments for today and open the form with each appointment id. That changes #10's dashboard, so agree it with the group first.
+9. **Prescriptions not live:** `LIVE_PRESCRIPTIONS` is false and the prescription migration (`prescription_phase2_migration.sql`) has not been run, so patients' "My records" shows MCs only. The consultation form does not save medicines for real visits. Plan this with the prescription module owner.
 
 ## 7. Done-when checklist
 

@@ -9,7 +9,7 @@
             android:paddingTop="9dp" android:paddingBottom="24dp">
             <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="16dp" android:background="@drawable/bg_grab_handle" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_notice" />
+            <TextView android:id="@+id/demoNotice" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/SmartCare.Text.Sub" android:text="@string/demo_notice" />
             <com.example.smartcare.ui.SmartField android:id="@+id/demoSearch" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:inputType="textPersonName" android:importantForAutofill="noExcludeDescendants"
                 app:sfLabel="@string/demo_search" android:visibility="gone" />
@@ -49,9 +49,9 @@
                 <com.google.android.material.button.MaterialButton android:id="@+id/demoOpenHistory"
                     android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_marginTop="12dp" android:text="@string/demo_view_past" />
 
-                <TextView style="@style/SmartCare.Text.SectionHeading" android:layout_width="match_parent"
+                <TextView android:id="@+id/demoRxTitle" style="@style/SmartCare.Text.SectionHeading" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="@string/demo_rx" />
-                <TextView style="@style/SmartCare.Text.Sub" android:layout_width="match_parent"
+                <TextView android:id="@+id/demoRxHelp" style="@style/SmartCare.Text.Sub" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="@string/demo_rx_optional" />
                 <LinearLayout android:id="@+id/demoMedications" android:layout_width="match_parent" android:layout_height="wrap_content" android:saveEnabled="false"
                     android:orientation="vertical" />

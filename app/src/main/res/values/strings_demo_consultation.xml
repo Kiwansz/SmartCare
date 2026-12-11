@@ -41,7 +41,7 @@
     <string name="demo_leave_dates">Issued: %1$s\nStart: %1$s\nEnd: %2$s</string>
     <string name="demo_finished">Consultation finished</string>
     <string name="demo_reception">Demo consultation saved. The patient can proceed to the reception counter.</string>
-    <string name="demo_dashboard_sample">Workshop 2 demo appointments</string>
+    <string name="demo_dashboard_sample">Your appointments, from the clinic system</string>
     <string name="demo_overview">Today’s Overview</string>
     <string name="demo_total">Total Appointments</string>
     <string name="demo_waiting">Waiting</string>
@@ -64,4 +64,20 @@
     <string name="demo_consultation_completed">Consultation completed · Check-in verified</string>
     <string name="demo_open_record">View Consultation</string>
     <string name="demo_patients_history">View Records</string>
+    <!-- Real queue (get_doctor_schedule) -->
+    <string name="queue_subtitle">Your patients today</string>
+    <string name="queue_notice">Real clinic appointments. Patients can be seen once they have checked in.</string>
+    <string name="queue_loading">Loading today\'s patients…</string>
+    <string name="queue_load_failed">Could not load your patients. Check your connection and open this screen again.</string>
+    <string name="queue_none_today">No appointments for you today.</string>
+    <string name="queue_upcoming_none">No upcoming appointments in the next 7 days.</string>
+    <string name="queue_status_next">Next patient · Checked in</string>
+    <string name="queue_status_checked_in">Checked in · Waiting</string>
+    <string name="queue_status_not_checked_in">Booked · Not checked in yet</string>
+    <string name="queue_status_done">Consultation completed</string>
+    <string name="queue_button_wait">Waiting for check-in</string>
+    <string name="queue_button_done">Completed</string>
+    <string name="queue_saved">Consultation saved. The patient can proceed to the reception counter.</string>
+    <string name="queue_complete_failed">The record was saved, but the visit could not be marked completed: %1$s Tap Finish again to retry.</string>
+    <string name="queue_you">You</string>
 </resources>
