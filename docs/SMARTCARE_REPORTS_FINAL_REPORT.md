@@ -154,8 +154,8 @@ The task said to replace one home tile, but all four existing tiles open working
 5. **Not yet seen on screen:** the role picker link and the patient home tile. The emulator was logged in as a doctor, and that account was not logged out. To check: log out and look under Continue on the role picker, or log in as a patient and scroll the home screen.
 6. **Demo data:** run `reports_demo_remove.sql` when the demo data is no longer wanted.
 7. **Existing lint errors**, not from this task, in `DoctorPrescriptionsActivity.kt` and `PrescriptionRegimenEditor.kt`. They were left alone.
-9. **Doctor queue is fictional:** the doctor dashboard queue and "Patient History" (#10) show fixed sample patients stored on the phone. To finish real visits, the queue must list the doctor's real appointments for today and open the form with each appointment id. That changes #10's dashboard, so agree it with the group first.
 8. **Local `main` is behind:** it does not include #9 and #10. Open the pull request against the remote `main`.
+9. **Doctor queue is fictional:** the doctor dashboard queue and "Patient History" (#10) show fixed sample patients stored on the phone. To finish real visits, the queue must list the doctor's real appointments for today and open the form with each appointment id. That changes #10's dashboard, so agree it with the group first.
 
 ## 7. Done-when checklist
 
