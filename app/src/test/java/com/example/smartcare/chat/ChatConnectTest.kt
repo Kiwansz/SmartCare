@@ -80,6 +80,8 @@ class ChatConnectTest {
         override suspend fun myActiveAppointments() = emptyList<ApptOption>()
         override suspend fun book(slotId: Int): Booked = error("must not be called")
         override suspend fun cancel(appointmentId: Int) = error("must not be called")
+        override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions = error("must not be called")
+        override suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked = error("must not be called")
     }
 
     @Test fun actionsOff_bookAndCancelPointToScreens() = runBlocking {

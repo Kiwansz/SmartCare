@@ -29,3 +29,11 @@ tq ye,FALLBACK
 bagi saya nombor ekor,FALLBACK
 zzzzz,FALLBACK
 hari ni hujan ke,FALLBACK
+tukar appointment saya ke hari rabu,RESCHEDULE
+can you move my visit to next monday,RESCHEDULE
+nak anjak masa ke pukul 10,RESCHEDULE
+change my booking to another time,RESCHEDULE
+saya nak cakap dengan orang klinik,HUMAN_HELP
+put me through to a staff member,HUMAN_HELP
+bot ni tak berguna nak staff,HUMAN_HELP
+i would like to talk to a person,HUMAN_HELP

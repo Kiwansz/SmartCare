@@ -2,141 +2,161 @@
   {
     "text": "nak cancel appt esok",
     "intent": "CANCEL",
-    "confidence": 0.99691,
+    "confidence": 0.997913,
     "probs": {
-      "BOOK": 0.001855,
-      "CANCEL": 0.99691,
-      "CLINIC_INFO": 1e-05,
-      "FALLBACK": 1.3e-05,
-      "FAQ": 0.000352,
-      "GREETING": 2.1e-05,
-      "VIEW_APPOINTMENTS": 0.000839
+      "BOOK": 0.000985,
+      "CANCEL": 0.997913,
+      "CLINIC_INFO": 4e-06,
+      "FALLBACK": 6e-06,
+      "FAQ": 0.000233,
+      "GREETING": 6e-06,
+      "HUMAN_HELP": 1.9e-05,
+      "RESCHEDULE": 0.000401,
+      "VIEW_APPOINTMENTS": 0.000433
     }
   },
   {
     "text": "Book Dr Aminah lusa pukul 3 petang!",
     "intent": "BOOK",
-    "confidence": 0.987363,
+    "confidence": 0.98582,
     "probs": {
-      "BOOK": 0.987363,
-      "CANCEL": 0.002868,
-      "CLINIC_INFO": 0.001536,
-      "FALLBACK": 0.001126,
-      "FAQ": 0.001109,
-      "GREETING": 0.001795,
-      "VIEW_APPOINTMENTS": 0.004203
+      "BOOK": 0.98582,
+      "CANCEL": 0.003178,
+      "CLINIC_INFO": 0.001167,
+      "FALLBACK": 0.001118,
+      "FAQ": 0.000846,
+      "GREETING": 0.001366,
+      "HUMAN_HELP": 0.000405,
+      "RESCHEDULE": 0.001434,
+      "VIEW_APPOINTMENTS": 0.004664
     }
   },
   {
     "text": "klinik buka pukul brp?",
     "intent": "CLINIC_INFO",
-    "confidence": 0.999685,
+    "confidence": 0.999736,
     "probs": {
-      "BOOK": 7e-06,
-      "CANCEL": 4e-06,
-      "CLINIC_INFO": 0.999685,
-      "FALLBACK": 2.4e-05,
-      "FAQ": 3.3e-05,
-      "GREETING": 1.5e-05,
-      "VIEW_APPOINTMENTS": 0.000232
+      "BOOK": 3e-06,
+      "CANCEL": 2e-06,
+      "CLINIC_INFO": 0.999736,
+      "FALLBACK": 2.3e-05,
+      "FAQ": 2e-05,
+      "GREETING": 8e-06,
+      "HUMAN_HELP": 1.4e-05,
+      "RESCHEDULE": 3e-06,
+      "VIEW_APPOINTMENTS": 0.000189
     }
   },
   {
     "text": "macam mana nak check in",
     "intent": "FAQ",
-    "confidence": 0.996992,
+    "confidence": 0.997976,
     "probs": {
-      "BOOK": 4e-05,
-      "CANCEL": 1e-05,
-      "CLINIC_INFO": 0.000253,
-      "FALLBACK": 0.000455,
-      "FAQ": 0.996992,
-      "GREETING": 0.00017,
-      "VIEW_APPOINTMENTS": 0.002079
+      "BOOK": 2.2e-05,
+      "CANCEL": 5e-06,
+      "CLINIC_INFO": 0.000118,
+      "FALLBACK": 0.000199,
+      "FAQ": 0.997976,
+      "GREETING": 7.3e-05,
+      "HUMAN_HELP": 0.000275,
+      "RESCHEDULE": 3e-05,
+      "VIEW_APPOINTMENTS": 0.001302
     }
   },
   {
     "text": "Assalamualaikum",
     "intent": "GREETING",
-    "confidence": 0.996656,
+    "confidence": 0.996543,
     "probs": {
-      "BOOK": 0.000197,
-      "CANCEL": 0.000128,
-      "CLINIC_INFO": 0.000524,
-      "FALLBACK": 0.001506,
-      "FAQ": 0.000708,
-      "GREETING": 0.996656,
-      "VIEW_APPOINTMENTS": 0.000281
+      "BOOK": 9.3e-05,
+      "CANCEL": 6.2e-05,
+      "CLINIC_INFO": 0.0004,
+      "FALLBACK": 0.001801,
+      "FAQ": 0.000489,
+      "GREETING": 0.996543,
+      "HUMAN_HELP": 0.000326,
+      "RESCHEDULE": 0.000127,
+      "VIEW_APPOINTMENTS": 0.00016
     }
   },
   {
     "text": "saya demam dan batuk",
     "intent": "FALLBACK",
-    "confidence": 0.97481,
+    "confidence": 0.973149,
     "probs": {
-      "BOOK": 0.002934,
-      "CANCEL": 0.005655,
-      "CLINIC_INFO": 0.002144,
-      "FALLBACK": 0.97481,
-      "FAQ": 0.00243,
-      "GREETING": 0.00389,
-      "VIEW_APPOINTMENTS": 0.008137
+      "BOOK": 0.001813,
+      "CANCEL": 0.004787,
+      "CLINIC_INFO": 0.001541,
+      "FALLBACK": 0.973149,
+      "FAQ": 0.001614,
+      "GREETING": 0.003097,
+      "HUMAN_HELP": 0.00442,
+      "RESCHEDULE": 0.001284,
+      "VIEW_APPOINTMENTS": 0.008296
     }
   },
   {
     "text": "bila appointment saya minggu ni",
     "intent": "VIEW_APPOINTMENTS",
-    "confidence": 0.99572,
+    "confidence": 0.994713,
     "probs": {
-      "BOOK": 0.00304,
-      "CANCEL": 0.000756,
-      "CLINIC_INFO": 2e-05,
-      "FALLBACK": 0.000282,
-      "FAQ": 0.000102,
-      "GREETING": 7.9e-05,
-      "VIEW_APPOINTMENTS": 0.99572
+      "BOOK": 0.003298,
+      "CANCEL": 0.000683,
+      "CLINIC_INFO": 1.1e-05,
+      "FALLBACK": 0.000361,
+      "FAQ": 8.1e-05,
+      "GREETING": 5.1e-05,
+      "HUMAN_HELP": 8.1e-05,
+      "RESCHEDULE": 0.000721,
+      "VIEW_APPOINTMENTS": 0.994713
     }
   },
   {
     "text": "asdkjh qwe",
     "intent": "FALLBACK",
-    "confidence": 0.949587,
+    "confidence": 0.932812,
     "probs": {
-      "BOOK": 0.004475,
-      "CANCEL": 0.002619,
-      "CLINIC_INFO": 0.008163,
-      "FALLBACK": 0.949587,
-      "FAQ": 0.012126,
-      "GREETING": 0.017646,
-      "VIEW_APPOINTMENTS": 0.005384
+      "BOOK": 0.003813,
+      "CANCEL": 0.002362,
+      "CLINIC_INFO": 0.008865,
+      "FALLBACK": 0.932812,
+      "FAQ": 0.010848,
+      "GREETING": 0.019165,
+      "HUMAN_HELP": 0.011175,
+      "RESCHEDULE": 0.00572,
+      "VIEW_APPOINTMENTS": 0.00524
     }
   },
   {
     "text": "",
     "intent": "FALLBACK",
-    "confidence": 0.870538,
+    "confidence": 0.828391,
     "probs": {
-      "BOOK": 0.011229,
-      "CANCEL": 0.00632,
-      "CLINIC_INFO": 0.022971,
-      "FALLBACK": 0.870538,
-      "FAQ": 0.037029,
-      "GREETING": 0.037966,
-      "VIEW_APPOINTMENTS": 0.013948
+      "BOOK": 0.009517,
+      "CANCEL": 0.005758,
+      "CLINIC_INFO": 0.024127,
+      "FALLBACK": 0.828391,
+      "FAQ": 0.034473,
+      "GREETING": 0.040365,
+      "HUMAN_HELP": 0.032277,
+      "RESCHEDULE": 0.01179,
+      "VIEW_APPOINTMENTS": 0.013303
     }
   },
   {
     "text": "i can't come tmrw, pls cancel",
     "intent": "CANCEL",
-    "confidence": 0.980153,
+    "confidence": 0.976841,
     "probs": {
-      "BOOK": 0.008051,
-      "CANCEL": 0.980153,
-      "CLINIC_INFO": 0.005166,
-      "FALLBACK": 0.001324,
-      "FAQ": 0.004766,
-      "GREETING": 0.000292,
-      "VIEW_APPOINTMENTS": 0.000247
+      "BOOK": 0.00835,
+      "CANCEL": 0.976841,
+      "CLINIC_INFO": 0.003713,
+      "FALLBACK": 0.000666,
+      "FAQ": 0.005397,
+      "GREETING": 0.000219,
+      "HUMAN_HELP": 0.004074,
+      "RESCHEDULE": 0.0005,
+      "VIEW_APPOINTMENTS": 0.00024
     }
   }
 ]

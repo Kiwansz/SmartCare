@@ -599,3 +599,136 @@ ok bye,FALLBACK
 tata,FALLBACK
 goodbye,FALLBACK
 night,FALLBACK
+tukar appointment,RESCHEDULE
+nak tukar appointment,RESCHEDULE
+tukar temujanji,RESCHEDULE
+nak tukar temujanji ke hari lain,RESCHEDULE
+tukar ke hari isnin,RESCHEDULE
+tukar ke esok,RESCHEDULE
+tukar masa appointment,RESCHEDULE
+nak tukar masa,RESCHEDULE
+boleh tukar masa temujanji saya,RESCHEDULE
+tukar tarikh appointment,RESCHEDULE
+nak tukar tarikh,RESCHEDULE
+pindah appointment ke minggu depan,RESCHEDULE
+pindahkan temujanji saya,RESCHEDULE
+anjak appointment,RESCHEDULE
+nak anjak temujanji ke petang,RESCHEDULE
+tunda appointment,RESCHEDULE
+tangguh temujanji ke hari jumaat,RESCHEDULE
+nak postpone appointment,RESCHEDULE
+postpone my appointment,RESCHEDULE
+reschedule,RESCHEDULE
+reschedule appointment,RESCHEDULE
+reschedule my appointment,RESCHEDULE
+i want to reschedule,RESCHEDULE
+can i reschedule my booking,RESCHEDULE
+please reschedule my appointment to monday,RESCHEDULE
+change my appointment,RESCHEDULE
+change appointment time,RESCHEDULE
+change my appointment to tomorrow,RESCHEDULE
+change the date of my appointment,RESCHEDULE
+change booking to next week,RESCHEDULE
+i need to change my appointment,RESCHEDULE
+move my appointment,RESCHEDULE
+move my appointment to friday,RESCHEDULE
+move my booking to the afternoon,RESCHEDULE
+can i move my appointment to another day,RESCHEDULE
+postpone my booking,RESCHEDULE
+push my appointment to next week,RESCHEDULE
+i cant make it at that time can we change,RESCHEDULE
+tak dapat datang masa tu boleh tukar,RESCHEDULE
+boleh tukar ke pukul 3,RESCHEDULE
+tukar ke pagi,RESCHEDULE
+tukar ke petang,RESCHEDULE
+nak tukar ke slot lain,RESCHEDULE
+nak tukar doktor dan masa,RESCHEDULE
+tukar slot,RESCHEDULE
+tukar slot appointment,RESCHEDULE
+resched appt,RESCHEDULE
+nak resched,RESCHEDULE
+resched esok,RESCHEDULE
+tukar appt,RESCHEDULE
+tukar appt ke khamis,RESCHEDULE
+change appt,RESCHEDULE
+change appt time pls,RESCHEDULE
+nak ubah appointment,RESCHEDULE
+ubah masa temujanji,RESCHEDULE
+ubah tarikh temujanji,RESCHEDULE
+ubah appointment ke selasa,RESCHEDULE
+boleh ubah masa,RESCHEDULE
+different time for my appointment,RESCHEDULE
+another time please for my booking,RESCHEDULE
+can i come on a different day instead,RESCHEDULE
+later time for my appointment,RESCHEDULE
+earlier time for my appointment,RESCHEDULE
+tukar ke masa yang lebih awal,RESCHEDULE
+lewatkan appointment saya,RESCHEDULE
+awalkan temujanji,RESCHEDULE
+nak awalkan appointment,RESCHEDULE
+nak lewatkan temujanji,RESCHEDULE
+swap my appointment to wednesday,RESCHEDULE
+update my appointment time,RESCHEDULE
+edit appointment,RESCHEDULE
+rebook to another day,RESCHEDULE
+nak cakap dengan staff,HUMAN_HELP
+nak bercakap dengan staff,HUMAN_HELP
+cakap dengan orang,HUMAN_HELP
+nak cakap dengan manusia,HUMAN_HELP
+boleh saya cakap dengan staf,HUMAN_HELP
+saya nak bercakap dengan kakitangan klinik,HUMAN_HELP
+sambung ke staff,HUMAN_HELP
+hubungkan saya dengan staff,HUMAN_HELP
+nak jumpa kaunter,HUMAN_HELP
+nak cakap dengan nurse,HUMAN_HELP
+nak cakap dengan jururawat,HUMAN_HELP
+nak cakap dengan receptionist,HUMAN_HELP
+saya perlukan bantuan staff,HUMAN_HELP
+tolong panggil staff,HUMAN_HELP
+minta staff call saya,HUMAN_HELP
+boleh staff telefon saya,HUMAN_HELP
+talk to a human,HUMAN_HELP
+talk to staff,HUMAN_HELP
+talk to a real person,HUMAN_HELP
+i want to speak to someone,HUMAN_HELP
+speak to a human please,HUMAN_HELP
+connect me to staff,HUMAN_HELP
+can i talk to the receptionist,HUMAN_HELP
+i need a real person,HUMAN_HELP
+i want to speak with a nurse,HUMAN_HELP
+let me talk to the clinic staff,HUMAN_HELP
+human please,HUMAN_HELP
+real person please,HUMAN_HELP
+agent,HUMAN_HELP
+customer service,HUMAN_HELP
+contact staff,HUMAN_HELP
+i need help from staff,HUMAN_HELP
+can someone call me,HUMAN_HELP
+bot tak membantu,HUMAN_HELP
+bot ni tak faham,HUMAN_HELP
+you are not helping,HUMAN_HELP
+this bot is useless,HUMAN_HELP
+i want to complain,HUMAN_HELP
+nak buat aduan,HUMAN_HELP
+saya nak mengadu,HUMAN_HELP
+aduan,HUMAN_HELP
+complaint,HUMAN_HELP
+nak bercakap dengan pengurus,HUMAN_HELP
+speak to manager,HUMAN_HELP
+nak cakap dengan admin,HUMAN_HELP
+contact admin,HUMAN_HELP
+staff please,HUMAN_HELP
+staf tolong,HUMAN_HELP
+nak orang betul,HUMAN_HELP
+bukan bot,HUMAN_HELP
+not a bot,HUMAN_HELP
+i dont want to talk to a bot,HUMAN_HELP
+tak nak cakap dengan bot,HUMAN_HELP
+saya nak cakap dengan seseorang,HUMAN_HELP
+someone help me please,HUMAN_HELP
+need human help,HUMAN_HELP
+live chat with staff,HUMAN_HELP
+chat with staff,HUMAN_HELP
+boleh saya hubungi staff,HUMAN_HELP
+how do i reach a staff member,HUMAN_HELP
+macam mana nak hubungi staff,HUMAN_HELP

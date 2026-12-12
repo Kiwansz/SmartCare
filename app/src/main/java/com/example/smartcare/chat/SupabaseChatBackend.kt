@@ -3,6 +3,7 @@ package com.example.smartcare.chat
 import com.example.smartcare.BuildConfig
 import com.example.smartcare.data.AppointmentRepository
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.data.RescheduleRepository
 import com.example.smartcare.data.SupabaseProvider
 import com.example.smartcare.data.optInt
 import com.example.smartcare.data.optStr
@@ -199,6 +200,32 @@ class SupabaseChatBackend(
     /** Runs only after the patient pressed Confirm. cancel_appointment checks the cut-off again. */
     override suspend fun cancel(appointmentId: Int) = try {
         AppointmentRepository.cancelAppointment(appointmentId, reason = "Cancelled in the SmartCare Assistant").getOrThrow()
+    } finally {
+        forgetSlots()
+    }
+
+    // ---------- reschedule (step 7) ----------
+
+    /** The same data as the Reschedule screen (get_reschedule_slots), read only. */
+    override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions {
+        val o = RescheduleRepository.getOptions(appointmentId).getOrThrow()
+        return ReschedOptions(
+            currentSlotId = o.slotId,
+            doctorId = o.doctorId,
+            doctorName = o.doctorName,
+            changeUntil = parseClinicTime(o.changeUntil),
+            cutoffHours = o.cutoffHours,
+            slots = o.slots.mapNotNull { s ->
+                val start = parseClinicTime(s.slotStart) ?: return@mapNotNull null
+                ReschedSlot(SlotOption(s.slotId, s.doctorId, s.doctorName, start, free = !s.full), s.specialization)
+            },
+        )
+    }
+
+    /** Runs only after the patient pressed Confirm. reschedule_appointment checks everything again. */
+    override suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked = try {
+        val done = AppointmentRepository.rescheduleAppointment(appointmentId, newSlotId).getOrThrow()
+        Booked(done.newAppointmentId, done.checkinCode)
     } finally {
         forgetSlots()
     }

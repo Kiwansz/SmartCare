@@ -47,6 +47,21 @@ data class FaqEntry(val faqId: Int, val category: String, val question: String, 
 
 data class Booked(val appointmentId: Int, val checkinCode: String)
 
+/**
+ * What get_reschedule_slots says about one appointment: its slot and doctor, until when it
+ * can be changed, and the open times of the next 2 weeks (full ones with free = false).
+ */
+data class ReschedOptions(
+    val currentSlotId: Int,
+    val doctorId: Int,
+    val doctorName: String,
+    val changeUntil: LocalDateTime?,
+    val cutoffHours: Int?,
+    val slots: List<ReschedSlot>,
+)
+
+data class ReschedSlot(val slot: SlotOption, val specialty: String?)
+
 // ---------------------------------------------------------------------------------------------
 // What the patient can tap
 // ---------------------------------------------------------------------------------------------

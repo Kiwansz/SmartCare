@@ -23,9 +23,9 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * The conversation: what the bot says and asks next. No Android code, so it is unit tested.
  *
- * State (task section 5): IDLE, COLLECTING (booking details or which appointment to cancel),
- * CONFIRMING (a booking or a cancellation waiting for the patient's Confirm).
- * Nothing is booked or cancelled unless the state is CONFIRMING and the patient confirms.
+ * State (task section 5): IDLE, COLLECTING (booking details, which appointment to cancel, or
+ * the new time for a reschedule), CONFIRMING (waiting for the patient's Confirm).
+ * Nothing is booked, cancelled or changed unless the state is CONFIRMING and the patient confirms.
  * Network errors (IOException) are passed up so the screen can offer Retry; the state is kept.
  *
  * [now] is the clinic's local time (Asia/Kuala_Lumpur).
@@ -34,7 +34,7 @@ class ChatEngine(
     private val backend: ChatBackend,
     private val now: () -> LocalDateTime,
     private val threshold: Double = 0.70,
-    /** Book and cancel inside the chat. Off until step 6: the bot points to the normal screens. */
+    /** Book, cancel and reschedule inside the chat. Off: the bot points to the normal screens. */
     private val actions: Boolean = true,
 ) {
 
@@ -44,6 +44,19 @@ class ChatEngine(
         data object CollectingCancel : State
         data class ConfirmingBook(val slot: SlotOption) : State
         data class ConfirmingCancel(val appointment: ApptOption) : State
+
+        /**
+         * Changing an appointment. [appointment] is null while the patient picks which one;
+         * [date] / [time] / [doctorId] are the wanted new day, time and doctor.
+         */
+        data class CollectingResched(
+            val appointment: ApptOption? = null,
+            val date: LocalDate? = null,
+            val doctorId: Int? = null,
+            val time: String? = null,
+        ) : State
+
+        data class ConfirmingResched(val appointment: ApptOption, val slot: SlotOption) : State
     }
 
     /** One bot answer. intent / confidence / source / outcome are saved with the message later. */
@@ -62,6 +75,7 @@ class ChatEngine(
     private var faqs: List<FaqEntry>? = null
     private var lastSlots: List<SlotOption> = emptyList()
     private var lastAppointments: List<ApptOption> = emptyList()
+    private var resched: ReschedOptions? = null
 
     private val today: LocalDate get() = now().toLocalDate()
 
@@ -98,13 +112,14 @@ class ChatEngine(
 
         // Typed yes / no on a confirm card, or "stop" while collecting.
         when (val s = state) {
-            is State.ConfirmingBook, is State.ConfirmingCancel ->
-                when (ChatWords.answer(text, cancelCard = s is State.ConfirmingCancel)) {
+            is State.ConfirmingBook, is State.ConfirmingCancel, is State.ConfirmingResched ->
+                // "cancel" is unclear on a cancel or change card (cancel what?), so it asks again.
+                when (ChatWords.answer(text, cancelCard = s !is State.ConfirmingBook)) {
                     ChatWords.Answer.YES -> return confirm()
                     ChatWords.Answer.NO -> return decline()
                     ChatWords.Answer.UNCLEAR -> Unit
                 }
-            is State.CollectingBook, State.CollectingCancel ->
+            is State.CollectingBook, State.CollectingCancel, is State.CollectingResched ->
                 if (ChatWords.answer(text, cancelCard = false) == ChatWords.Answer.NO) return stopFlow()
             State.Idle -> Unit
         }
@@ -136,6 +151,18 @@ class ChatEngine(
                 strong && u.intent != "CANCEL" -> interrupt(u, text)
                 else -> Turn(listOf(BotItem("Sorry, I didn't get that. Please tap one of the buttons.")) + confirmCancelItems(s.appointment), "ASKED_CONFIRM")
             }
+            is State.CollectingResched -> when {
+                strong && u.intent != "RESCHEDULE" -> interrupt(u, text)
+                hasDetail -> continueResched(s.merge(u), u.pastDate)
+                strong -> continueResched(s)
+                else -> notUnderstood(continueResched(s))
+            }
+            is State.ConfirmingResched -> when {
+                strong && u.intent != "RESCHEDULE" -> interrupt(u, text)
+                hasDetail -> continueResched(
+                    State.CollectingResched(s.appointment, s.slot.start.toLocalDate(), s.slot.doctorId).merge(u), u.pastDate)
+                else -> Turn(listOf(BotItem("Sorry, I didn't get that. Please tap one of the buttons.")) + confirmReschedItems(s), "ASKED_CONFIRM")
+            }
         }
         return turn.copy(intent = u.intent, confidence = u.confidence, source = u.source)
     }
@@ -151,15 +178,33 @@ class ChatEngine(
                 state = State.Idle
                 handle(Understanding(action.intent, 1.0), null).copy(intent = action.intent, source = null)
             }
-            is PickDate -> if (s is State.CollectingBook) continueBooking(s.copy(date = action.date, time = null)) else expired()
-            is PickDoctor -> if (s is State.CollectingBook) continueBooking(s.copy(doctorId = action.doctorId, time = null)) else expired()
+            is PickDate -> when (s) {
+                is State.CollectingBook -> continueBooking(s.copy(date = action.date, time = null))
+                is State.CollectingResched -> if (s.appointment != null) continueResched(s.copy(date = action.date, time = null)) else expired()
+                else -> expired()
+            }
+            is PickDoctor -> when (s) {
+                is State.CollectingBook -> continueBooking(s.copy(doctorId = action.doctorId, time = null))
+                is State.CollectingResched -> if (s.appointment != null) continueResched(s.copy(doctorId = action.doctorId, time = null)) else expired()
+                else -> expired()
+            }
             is PickSlot -> {
                 val slot = lastSlots.firstOrNull { it.slotId == action.slotId && it.free }
-                if (s is State.CollectingBook && slot != null) showConfirmBook(emptyList(), slot) else expired()
+                when {
+                    slot == null -> expired()
+                    s is State.CollectingBook -> showConfirmBook(emptyList(), slot)
+                    s is State.CollectingResched && s.appointment != null -> showConfirmResched(emptyList(), s.appointment, slot)
+                    else -> expired()
+                }
             }
             is PickAppointment -> {
                 val appointment = lastAppointments.firstOrNull { it.appointmentId == action.appointmentId }
-                if (s == State.CollectingCancel && appointment != null) checkCancel(appointment) else expired()
+                when {
+                    appointment == null -> expired()
+                    s == State.CollectingCancel -> checkCancel(appointment)
+                    s is State.CollectingResched && s.appointment == null -> openResched(appointment, s)
+                    else -> expired()
+                }
             }
             is ShowFaq -> {
                 val entry = faqList().firstOrNull { it.faqId == action.faqId }
@@ -170,16 +215,22 @@ class ChatEngine(
             ChangeTime -> when (s) {
                 is State.ConfirmingBook -> continueBooking(State.CollectingBook(s.slot.start.toLocalDate(), s.slot.doctorId))
                 is State.CollectingBook -> continueBooking(s.copy(time = null))
+                is State.ConfirmingResched -> continueResched(State.CollectingResched(s.appointment, s.slot.start.toLocalDate(), s.slot.doctorId))
+                is State.CollectingResched -> continueResched(s.copy(time = null))
                 else -> expired()
             }
             ChangeDoctor -> when (s) {
                 is State.ConfirmingBook -> continueBooking(State.CollectingBook(s.slot.start.toLocalDate()))
                 is State.CollectingBook -> continueBooking(s.copy(doctorId = null, time = null))
+                is State.ConfirmingResched -> otherDoctors(State.CollectingResched(s.appointment, s.slot.start.toLocalDate()))
+                is State.CollectingResched -> if (s.date != null) otherDoctors(s.copy(time = null)) else continueResched(s)
                 else -> expired()
             }
             ChangeDay -> when (s) {
                 is State.ConfirmingBook -> continueBooking(State.CollectingBook(doctorId = s.slot.doctorId))
                 is State.CollectingBook -> continueBooking(s.copy(date = null, time = null))
+                is State.ConfirmingResched -> continueResched(State.CollectingResched(s.appointment, doctorId = s.slot.doctorId))
+                is State.CollectingResched -> continueResched(s.copy(date = null, time = null))
                 else -> expired()
             }
             ChatAction.OpenMyAppointments, ChatAction.OpenBooking, is ChatAction.Call -> Turn(emptyList(), "NONE")
@@ -207,17 +258,12 @@ class ChatEngine(
                     BotItem("To cancel, open My appointments and tap Cancel on the booking."),
                     ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
                 ), "REDIRECTED")
-            "RESCHEDULE" -> Turn(listOf(
-                BotItem("To change the time of a booking, open My appointments and tap Reschedule."),
-                ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
-            ), "REDIRECTED")
-            "HUMAN_HELP" -> {
-                val phone = clinicInfo().phone
-                Turn(listOfNotNull(
-                    BotItem(if (phone != null) "You can call the clinic at $phone." else "Please contact the clinic."),
-                    phone?.let { ChipsItem(listOf(ChipOption("Call clinic", ChatAction.Call(it)))) },
+            "RESCHEDULE" -> if (actions) startResched(u)
+                else Turn(listOf(
+                    BotItem("To change the time of a booking, open My appointments and tap Reschedule."),
+                    ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
                 ), "REDIRECTED")
-            }
+            "HUMAN_HELP" -> humanHelp()
             else -> fallback()
         }
     }
@@ -225,6 +271,7 @@ class ChatEngine(
     private suspend fun interrupt(u: Understanding, text: String): Turn {
         val stopped = when (state) {
             is State.CollectingBook, is State.ConfirmingBook -> "Okay, I've stopped the booking."
+            is State.CollectingResched, is State.ConfirmingResched -> "Okay, I've left your appointment as it is."
             else -> "Okay, I've left the cancellation."
         }
         state = State.Idle
@@ -516,6 +563,7 @@ class ChatEngine(
     private suspend fun confirm(): Turn = when (val s = state) {
         is State.ConfirmingBook -> book(s.slot)
         is State.ConfirmingCancel -> cancel(s.appointment)
+        is State.ConfirmingResched -> reschedule(s)
         else -> expired()
     }
 
@@ -523,6 +571,7 @@ class ChatEngine(
         val text = when (state) {
             is State.ConfirmingBook -> "Okay, I didn't book anything."
             is State.ConfirmingCancel -> "Okay, your appointment is kept."
+            is State.ConfirmingResched -> "Okay, your appointment stays as it is."
             else -> "Okay."
         }
         state = State.Idle
@@ -591,6 +640,239 @@ class ChatEngine(
             BotItem("Done. Your appointment with ${a.doctorName} on ${dayLong(a.start.toLocalDate())} at ${time(a.start)} is cancelled."),
             ChipsItem(listOf(ChipOption("Book appointment", Menu("BOOK")), ChipOption("My appointments", Menu("VIEW_APPOINTMENTS")))),
         ), "CANCELLED")
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Reschedule: which appointment, cut-off, new day, time (same doctor first), confirm
+    // ---------------------------------------------------------------------------------------
+
+    private fun State.CollectingResched.merge(u: Understanding) = copy(
+        date = u.date ?: date,
+        doctorId = u.doctorId ?: doctorId,
+        time = u.time ?: time,
+    )
+
+    /** A date typed with the request ("tukar ke hari isnin") is the wanted NEW day. */
+    private suspend fun startResched(u: Understanding): Turn {
+        val all = backend.myActiveAppointments()
+        lastAppointments = all
+        val wanted = State.CollectingResched(date = u.date, doctorId = u.doctorId, time = u.time)
+        if (all.isEmpty()) {
+            state = State.Idle
+            return Turn(listOf(
+                BotItem("You have no upcoming appointments to change."),
+                ChipsItem(listOf(ChipOption("Book appointment", Menu("BOOK")))),
+            ), "NO_APPOINTMENTS")
+        }
+        if (all.size == 1) return openResched(all[0], wanted, u.pastDate)
+        state = wanted
+        return Turn(listOf(BotItem("Which appointment do you want to change?"), AppointmentsItem(all)), "ASKED_DETAIL")
+    }
+
+    /** Loads the reschedule data for [appointment], checks the cut-off, then asks for the new time. */
+    private suspend fun openResched(appointment: ApptOption, wanted: State.CollectingResched, pastDate: Boolean = false): Turn {
+        val o = backend.rescheduleOptions(appointment.appointmentId)
+        resched = o
+        val cutoff = o.cutoffHours ?: clinicInfo().cancelCutoffHours
+        val until = o.changeUntil ?: appointment.start.minusHours(cutoff.toLong())
+        if (!now().isBefore(until)) {
+            state = State.Idle
+            val phone = clinicInfo().phone
+            return Turn(listOfNotNull(
+                BotItem("I can't change that one in the app."),
+                NoticeItem(ChatErrors.messageFor(ChatErrors.Code.PAST_CUTOFF, ChatErrors.Action.RESCHEDULE, cutoff)),
+                phone?.let { ChipsItem(listOf(ChipOption("Call clinic", ChatAction.Call(it)))) },
+            ), "PAST_CUTOFF")
+        }
+        val intro = BotItem(
+            "Your appointment: ${o.doctorName}, ${dayShort(appointment.start.toLocalDate())} at ${time(appointment.start)}.",
+        )
+        val next = continueResched(wanted.copy(appointment = appointment, doctorId = wanted.doctorId ?: o.doctorId), pastDate)
+        return next.copy(items = listOf(intro) + next.items)
+    }
+
+    /** Open times that are not the patient's current one. */
+    private fun reschedSlots(): List<ReschedSlot> {
+        val o = resched ?: return emptyList()
+        return o.slots.filter { it.slot.slotId != o.currentSlotId && it.slot.start.isAfter(now()) }
+    }
+
+    private suspend fun continueResched(start: State.CollectingResched, pastDate: Boolean = false): Turn {
+        var s = start
+        val appointment = s.appointment ?: return startResched(Understanding("RESCHEDULE", 1.0, date = s.date))
+        val o = resched ?: return openResched(appointment, s, pastDate)
+        val out = mutableListOf<ChatItem>()
+        if (pastDate || (s.date != null && s.date!!.isBefore(today))) {
+            out += BotItem("That day has already passed.")
+            s = s.copy(date = null, time = null)
+        }
+        val doctorId = s.doctorId ?: o.doctorId
+        s = s.copy(doctorId = doctorId)
+        state = s
+        val all = reschedSlots()
+        val date = s.date ?: return askReschedDay(out, all, doctorId)
+
+        val onDay = all.filter { it.slot.start.toLocalDate() == date }
+        val mine = onDay.filter { it.slot.doctorId == doctorId }.map { it.slot }
+        if (mine.none { it.free }) {
+            if (onDay.none { it.slot.free }) {
+                state = s.copy(date = null, time = null)
+                return askReschedDay(out + BotItem("There are no free times on ${dayShort(date)}."), all, doctorId)
+            }
+            val name = mine.firstOrNull()?.doctorName ?: if (doctorId == o.doctorId) o.doctorName else "That doctor"
+            out += BotItem("$name has no free time on ${dayShort(date)}.")
+            return otherDoctors(s.copy(time = null), out)
+        }
+        lastSlots = mine
+        s.time?.let { wanted ->
+            val match = mine.firstOrNull { it.free && it.start.toLocalTime() == LocalTime.parse(wanted) }
+            if (match != null) return showConfirmResched(out, appointment, match)
+            out += BotItem("${time(LocalTime.parse(wanted))} is not free.")
+            state = s.copy(time = null)
+        }
+        val others = onDay.any { it.slot.doctorId != doctorId && it.slot.free }
+        out += BotItem("Free times with ${mine.first().doctorName} on ${dayShort(date)}:", bold = dayShort(date))
+        out += ChipsItem(mine.map { ChipOption(time(it.start), PickSlot(it.slotId), enabled = it.free) })
+        out += ChipsItem(listOfNotNull(
+            if (others) ChipOption("Other doctors", ChangeDoctor) else null,
+            ChipOption("Change day", ChangeDay),
+        ))
+        return Turn(out, "ASKED_DETAIL")
+    }
+
+    /** Days with a free time; the patient's doctor's days first. */
+    private suspend fun askReschedDay(before: List<ChatItem>, all: List<ReschedSlot>, doctorId: Int): Turn {
+        val free = all.filter { it.slot.free }
+        val doctorDays = free.filter { it.slot.doctorId == doctorId }.map { it.slot.start.toLocalDate() }.distinct()
+        val days = doctorDays.ifEmpty { free.map { it.slot.start.toLocalDate() }.distinct() }.sorted().take(6)
+        val note = if (doctorDays.isEmpty() && days.isNotEmpty()) {
+            val name = resched?.takeIf { it.doctorId == doctorId }?.doctorName ?: "Your doctor"
+            BotItem("$name has no other free times in the next 2 weeks. Other doctors are free on these days:")
+        } else null
+        if (days.isEmpty()) {
+            state = State.Idle
+            val phone = clinicInfo().phone
+            return Turn(before + listOfNotNull(
+                BotItem("There are no free times in the next 2 weeks. Please contact the clinic."),
+                phone?.let { ChipsItem(listOf(ChipOption("Call clinic", ChatAction.Call(it)))) },
+            ), "NO_SLOTS")
+        }
+        return Turn(before + listOfNotNull(
+            note ?: BotItem("Which day would you like instead?"),
+            ChipsItem(days.map { ChipOption(dayChip(it), PickDate(it)) }),
+        ), "ASKED_DETAIL")
+    }
+
+    /** Other doctors with free times on the chosen day. */
+    private suspend fun otherDoctors(s: State.CollectingResched, before: List<ChatItem> = emptyList()): Turn {
+        val date = s.date ?: return continueResched(s)
+        val o = resched ?: return continueResched(s)
+        val onDay = reschedSlots().filter { it.slot.start.toLocalDate() == date }
+        val doctors = onDay.filter { it.slot.doctorId != s.doctorId }
+            .groupBy { it.slot.doctorId }
+            .map { (id, list) -> DoctorOption(id, list.first().slot.doctorName, list.first().specialty, list.count { it.slot.free }) }
+            .filter { it.freeSlots > 0 }
+            .sortedBy { it.name }
+        if (doctors.isEmpty()) {
+            return askReschedDay(before + BotItem("No other doctor has free times on ${dayShort(date)}."), reschedSlots(), s.doctorId ?: o.doctorId)
+        }
+        state = s
+        return Turn(before + listOf(
+            BotItem("These doctors have free times on ${dayShort(date)}:", bold = dayShort(date)),
+            DoctorsItem(doctors),
+            ChipsItem(listOf(ChipOption("Change day", ChangeDay))),
+        ), "ASKED_DETAIL")
+    }
+
+    private fun confirmReschedItems(s: State.ConfirmingResched): List<ChatItem> = listOf(
+        ConfirmItem(
+            title = "Change to this time?",
+            rows = listOf(
+                ConfirmRow(ConfirmRow.Kind.DOCTOR, "Doctor", s.slot.doctorName),
+                ConfirmRow(ConfirmRow.Kind.DATE, "New date", dayLong(s.slot.start.toLocalDate())),
+                ConfirmRow(ConfirmRow.Kind.TIME, "New time", time(s.slot.start)),
+            ),
+            confirmLabel = "Yes, change it",
+            declineLabel = "Keep current",
+        ),
+        ChipsItem(listOf(ChipOption("Change time", ChangeTime), ChipOption("Change day", ChangeDay))),
+    )
+
+    private fun showConfirmResched(before: List<ChatItem>, appointment: ApptOption, slot: SlotOption): Turn {
+        val s = State.ConfirmingResched(appointment, slot)
+        state = s
+        return Turn(
+            before + BotItem(
+                "Your appointment on ${dayShort(appointment.start.toLocalDate())} at ${time(appointment.start)} " +
+                    "will move to the time below. I'll only change it after you confirm.",
+            ) + confirmReschedItems(s),
+            "CONFIRM_SHOWN",
+        )
+    }
+
+    private suspend fun reschedule(s: State.ConfirmingResched): Turn {
+        val done = try {
+            backend.reschedule(s.appointment.appointmentId, s.slot.slotId)
+        } catch (e: Exception) {
+            if (e is IOException || e is CancellationException) throw e
+            return reschedFailed(s, e)
+        }
+        state = State.Idle
+        resched = null
+        return Turn(listOf(
+            BotItem("Done! Your appointment has been changed. Show this code at the clinic.\nTunjukkan kod ini semasa tiba di klinik."),
+            SuccessItem(
+                title = "Appointment changed",
+                detail = "${s.slot.doctorName} · ${dayLong(s.slot.start.toLocalDate())} · ${time(s.slot.start)}",
+                code = done.checkinCode,
+            ),
+            ChipsItem(listOf(ChipOption("My appointments", Menu("VIEW_APPOINTMENTS")), ChipOption("Clinic info", Menu("CLINIC_INFO")))),
+        ), "RESCHEDULED")
+    }
+
+    private suspend fun reschedFailed(s: State.ConfirmingResched, e: Exception): Turn {
+        val err = ChatErrors.from(ChatErrors.Action.RESCHEDULE, e, resched?.cutoffHours ?: clinic?.cancelCutoffHours)
+        val outcome = "ERROR_${err.code.name}"
+        return when (err.code) {
+            ChatErrors.Code.SLOT_UNAVAILABLE, ChatErrors.Code.SAME_SLOT -> {
+                // The times changed: read them again, then show the same day.
+                resched = null
+                val again = openResched(s.appointment, State.CollectingResched(date = s.slot.start.toLocalDate(), doctorId = s.slot.doctorId))
+                Turn(listOf(BotItem(err.message)) + again.items, outcome)
+            }
+            ChatErrors.Code.PAST_CUTOFF -> {
+                state = State.Idle
+                Turn(listOfNotNull(
+                    BotItem("I can't change that one in the app."),
+                    NoticeItem(err.message),
+                    clinic?.phone?.let { ChipsItem(listOf(ChipOption("Call clinic", ChatAction.Call(it)))) },
+                ), outcome)
+            }
+            else -> {
+                state = State.Idle
+                Turn(listOf(BotItem(err.message), ChipsItem(menuChips())), outcome)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Talk to the clinic staff: the chat has no live staff, so it gives the clinic phone
+    // ---------------------------------------------------------------------------------------
+
+    private suspend fun humanHelp(): Turn {
+        val c = clinicInfo()
+        val text = when {
+            c.phone == null -> "Please contact the clinic. Our staff can't reply in this chat."
+            c.hours != null -> "Our staff can't reply in this chat, but you can call the clinic at ${c.phone}.\nHours: ${c.hours}"
+            else -> "Our staff can't reply in this chat, but you can call the clinic at ${c.phone}."
+        }
+        return Turn(listOfNotNull(
+            BotItem(text),
+            ChipsItem(listOfNotNull(
+                c.phone?.let { ChipOption("Call clinic", ChatAction.Call(it)) },
+                ChipOption("Clinic info", Menu("CLINIC_INFO")),
+            )),
+        ), "ANSWERED")
     }
 
     // ---------------------------------------------------------------------------------------

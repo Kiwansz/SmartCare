@@ -26,4 +26,10 @@ interface ChatBackend {
 
     suspend fun book(slotId: Int): Booked
     suspend fun cancel(appointmentId: Int)
+
+    /** get_reschedule_slots for one of the patient's own appointments. */
+    suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions
+
+    /** reschedule_appointment. Returns the new appointment and its check-in code. */
+    suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked
 }

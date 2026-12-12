@@ -48,6 +48,8 @@ class ChatEngineTest {
         override suspend fun myActiveAppointments() = appointments.toList()
         override suspend fun book(slotId: Int): Booked { bookCalls += slotId; bookError?.let { throw it }; return Booked(77, "K7M2QX") }
         override suspend fun cancel(appointmentId: Int) { cancelCalls += appointmentId; cancelError?.let { throw it } }
+        override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions = error("not used here")
+        override suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked = error("not used here")
     }
 
     private val backend = TestBackend(now.toLocalDate())
