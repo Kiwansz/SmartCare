@@ -193,15 +193,46 @@
     <string name="mine_cancel_yes">Cancel appointment</string>
     <string name="mine_cancelled">Your appointment has been cancelled.</string>
     <string name="mine_cancel_failed">Cancellation unsuccessful</string>
-    <string name="mine_pick_slot">Choose a new time</string>
-    <string name="mine_no_slots">No other times are available right now.</string>
-    <string name="mine_resched_title">Move your appointment?</string>
-    <string name="mine_resched_msg">New time:\n%1$s\n%2$s\n\nYou will get a new check-in code.</string>
-    <string name="mine_resched_yes">Confirm</string>
-    <string name="mine_resched_back">Go back</string>
     <string name="mine_resched_done_title">Appointment moved</string>
     <string name="mine_resched_done_msg">Your new check-in code:\n\n%1$s</string>
     <string name="mine_resched_failed">Rescheduling unsuccessful</string>
-    <string name="mine_close">Close</string>
     <string name="mine_ok">OK</string>
+
+    <!-- Reschedule screen (RescheduleActivity) -->
+    <string name="resched_title">Reschedule</string>
+    <string name="resched_subtitle">Pick a new time for your visit</string>
+    <string name="resched_current">Current</string>
+    <string name="resched_reason">Reason: %1$s</string>
+    <string name="resched_change_until">You can change this until %1$s.</string>
+    <string name="resched_too_late">This booking can no longer be changed. Changes closed on %1$s. Please contact the clinic if you need help.</string>
+    <string name="resched_not_active">This booking can no longer be changed.</string>
+    <string name="resched_your_doctor">%1$s (yours)</string>
+    <string name="resched_day_header">%1$s · %2$d free</string>
+    <plurals name="resched_list_title">
+        <item quantity="one">%1$d free time · next 14 days</item>
+        <item quantity="other">%1$d free times · next 14 days</item>
+    </plurals>
+    <string name="resched_left">%1$d left</string>
+    <string name="resched_tag_full">Full</string>
+    <string name="resched_tag_current">Current</string>
+    <string name="resched_empty_all">No free times in the next 14 days</string>
+    <string name="resched_empty_all_sub">Choose All doctors to see more times.</string>
+    <string name="resched_empty_all_sub_single">Please check again later.</string>
+    <string name="resched_pick_prompt">Pick a new time</string>
+    <string name="resched_bar_locked">Changes are closed for this booking</string>
+    <string name="resched_move_to">Move to %1$s</string>
+    <string name="resched_move_to_with">Move to %1$s with %2$s</string>
+    <string name="resched_confirm">Confirm change</string>
+    <string name="resched_confirming">Moving…</string>
+    <string name="resched_loading">Loading times…</string>
+    <string name="resched_load_failed">Couldn\'t load times</string>
+    <string name="resched_retry">Retry</string>
+    <string name="resched_cd_full">full</string>
+    <string name="resched_cd_current">your current time</string>
+    <string name="resched_cd_selected">%1$s, selected</string>
+    <string name="resched_cd_selected_short">selected</string>
+    <plurals name="resched_cd_spots">
+        <item quantity="one">%1$d spot left</item>
+        <item quantity="other">%1$d spots left</item>
+    </plurals>
 </resources>
