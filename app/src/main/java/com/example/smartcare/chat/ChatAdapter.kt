@@ -222,6 +222,9 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
         box.visibility = if (code.isEmpty()) View.GONE else View.VISIBLE
         box.contentDescription = v.context.getString(R.string.chat_code_description, code.toCharArray().joinToString(" "))
         val d = v.resources.displayMetrics.density
+        // Short codes get the large 40dp boxes. Longer ones (book_appointment makes 10
+        // characters) share the card width equally so they never run off the card.
+        val short = code.length <= 6
         for (c in code) {
             box.addView(TextView(v.context).apply {
                 text = c.toString()
@@ -229,11 +232,15 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 setBackgroundResource(R.drawable.bg_chat_code_box)
                 setTextColor(ContextCompat.getColor(context, R.color.sky_header_dark))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (short) 24f else 18f)
                 typeface = ResourcesCompat.getFont(context, R.font.figtree_bold)
-                layoutParams = LinearLayout.LayoutParams((40 * d).toInt(), (52 * d).toInt()).apply {
-                    marginStart = (3 * d).toInt()
-                    marginEnd = (3 * d).toInt()
+                layoutParams = if (short) {
+                    LinearLayout.LayoutParams((40 * d).toInt(), (52 * d).toInt())
+                } else {
+                    LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f)
+                }.apply {
+                    marginStart = ((if (short) 3 else 2) * d).toInt()
+                    marginEnd = ((if (short) 3 else 2) * d).toInt()
                 }
             })
         }
