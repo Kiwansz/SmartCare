@@ -7,7 +7,9 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.view.View
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -17,7 +19,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.smartcare.BaseActivity
 import com.example.smartcare.MyAppointmentsActivity
-import com.example.smartcare.PatientAppointmentsActivity
 import com.example.smartcare.R
 import kotlinx.coroutines.launch
 
@@ -29,6 +30,8 @@ class ChatActivity : BaseActivity(), ChatListener {
     private lateinit var list: RecyclerView
     private lateinit var input: EditText
     private lateinit var send: ImageButton
+    private lateinit var status: TextView
+    private lateinit var statusDot: View
     private var lastShownId: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +42,8 @@ class ChatActivity : BaseActivity(), ChatListener {
         list = findViewById(R.id.chatList)
         input = findViewById(R.id.chatInput)
         send = findViewById(R.id.chatSend)
+        status = findViewById(R.id.chatStatus)
+        statusDot = findViewById(R.id.chatStatusDot)
 
         adapter = ChatAdapter(this)
         list.layoutManager = LinearLayoutManager(this)
@@ -76,6 +81,9 @@ class ChatActivity : BaseActivity(), ChatListener {
             if (moved && items.isNotEmpty()) list.smoothScrollToPosition(items.size - 1)
         }
         input.isEnabled = state.inputEnabled
+        status.setText(if (state.offline) R.string.chat_status_offline else R.string.chat_status)
+        statusDot.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            getColor(if (state.offline) R.color.chat_send_off else R.color.chat_online))
         updateSend()
     }
 
@@ -101,10 +109,6 @@ class ChatActivity : BaseActivity(), ChatListener {
 
     override fun onOpenMyAppointments() {
         startActivity(Intent(this, MyAppointmentsActivity::class.java))
-    }
-
-    override fun onOpenBooking() {
-        startActivity(Intent(this, PatientAppointmentsActivity::class.java))
     }
 
     /** Opens the phone app with the number filled in; the patient presses call themselves. */

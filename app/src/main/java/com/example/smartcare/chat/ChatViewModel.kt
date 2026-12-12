@@ -25,6 +25,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val items: List<ChatItem> = emptyList(),
         val busy: Boolean = false,
         val inputEnabled: Boolean = true,
+        /** The last message failed for lack of connection; the header shows Offline until one works. */
+        val offline: Boolean = false,
     )
 
     private val clinicZone = ZoneId.of("Asia/Kuala_Lumpur")
@@ -135,6 +137,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             is Request.Action -> request.label
         }
         viewModelScope.launch {
+            var offline = false
             val turn: ChatEngine.Turn = try {
                 when (request) {
                     is Request.Text -> engine.onText(request.text)
@@ -143,9 +146,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                offline = e is IOException
                 failedTurn(e)
             }
-            _state.value = _state.value.copy(items = _state.value.items + turn.items, busy = false)
+            _state.value = _state.value.copy(items = _state.value.items + turn.items, busy = false, offline = offline)
             log.turn(userText, turn)
         }
     }

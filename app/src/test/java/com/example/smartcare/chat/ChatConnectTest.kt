@@ -1,6 +1,5 @@
 package com.example.smartcare.chat
 
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -11,7 +10,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** Step 5: reading the Edge Function reply, what is saved in the log, actions still off. */
+/** Reading the Edge Function reply, and what is saved in the chat log. */
 class ChatConnectTest {
 
     private fun parse(text: String) = SupabaseChatBackend.parseUnderstanding(Json.parseToJsonElement(text).jsonObject)
@@ -67,36 +66,5 @@ class ChatConnectTest {
         assertNull(ChatLog.botText(emptyList()))
         assertNull(ChatLog.botText(listOf(ChipsItem(ChatEngine.menuChips()))))
         assertEquals(2000, ChatLog.botText(listOf(BotItem("x".repeat(3000))))!!.length)
-    }
-
-    private class NoActionsBackend : ChatBackend {
-        var next = Understanding("BOOK", 0.95, date = LocalDate.of(2026, 12, 14))
-        override suspend fun understand(text: String) = next
-        override suspend fun clinicInfo() = ClinicInfo("SmartCare Clinic", null, "05-1234567", null, 24)
-        override suspend fun faq() = emptyList<FaqEntry>()
-        override suspend fun freeDays(from: LocalDate, days: Int): List<LocalDate> = error("must not be called")
-        override suspend fun doctorsOn(date: LocalDate): List<DoctorOption> = error("must not be called")
-        override suspend fun slots(date: LocalDate, doctorId: Int): List<SlotOption> = error("must not be called")
-        override suspend fun myActiveAppointments() = emptyList<ApptOption>()
-        override suspend fun book(slotId: Int): Booked = error("must not be called")
-        override suspend fun cancel(appointmentId: Int) = error("must not be called")
-        override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions = error("must not be called")
-        override suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked = error("must not be called")
-    }
-
-    @Test fun actionsOff_bookAndCancelPointToScreens() = runBlocking {
-        val backend = NoActionsBackend()
-        val engine = ChatEngine(backend, now = { LocalDateTime.of(2026, 12, 13, 9, 0) }, actions = false)
-        var t = engine.onText("nak book esok")
-        assertEquals("REDIRECTED", t.outcome)
-        assertEquals(ChatAction.OpenBooking, t.items.filterIsInstance<ChipsItem>().single().chips.single().action)
-        assertEquals(ChatEngine.State.Idle, engine.state)
-
-        backend.next = Understanding("CANCEL", 0.95)
-        t = engine.onText("cancel appointment")
-        assertEquals("REDIRECTED", t.outcome)
-        assertEquals(ChatAction.OpenMyAppointments, t.items.filterIsInstance<ChipsItem>().single().chips.single().action)
-
-        assertEquals("REDIRECTED", engine.onAction(ChatAction.Menu("BOOK")).outcome)
     }
 }

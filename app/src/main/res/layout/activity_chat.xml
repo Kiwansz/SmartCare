@@ -69,6 +69,7 @@
                 android:orientation="horizontal">
 
                 <View
+                    android:id="@+id/chatStatusDot"
                     android:layout_width="8dp"
                     android:layout_height="8dp"
                     android:background="@drawable/bg_chat_online" />

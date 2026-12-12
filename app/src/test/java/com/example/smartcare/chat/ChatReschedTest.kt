@@ -10,7 +10,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** Step 7: changing an appointment in the chat, and the "talk to staff" answer. */
+/** Changing an appointment in the chat, and the "talk to staff" answer. */
 class ChatReschedTest {
 
     /** Monday 14 Dec 2026, 10:00 clinic time. */

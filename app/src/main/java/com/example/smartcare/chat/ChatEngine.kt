@@ -34,8 +34,6 @@ class ChatEngine(
     private val backend: ChatBackend,
     private val now: () -> LocalDateTime,
     private val threshold: Double = 0.70,
-    /** Book, cancel and reschedule inside the chat. Off: the bot points to the normal screens. */
-    private val actions: Boolean = true,
 ) {
 
     sealed interface State {
@@ -233,7 +231,7 @@ class ChatEngine(
                 is State.CollectingResched -> continueResched(s.copy(date = null, time = null))
                 else -> expired()
             }
-            ChatAction.OpenMyAppointments, ChatAction.OpenBooking, is ChatAction.Call -> Turn(emptyList(), "NONE")
+            ChatAction.OpenMyAppointments, is ChatAction.Call -> Turn(emptyList(), "NONE")
         }
     }
 
@@ -248,21 +246,9 @@ class ChatEngine(
             "CLINIC_INFO" -> clinicAnswer()
             "FAQ" -> faqAnswer(text)
             "VIEW_APPOINTMENTS" -> viewAppointments()
-            "BOOK" -> if (actions) startBooking(u)
-                else Turn(listOf(
-                    BotItem("You can book on the booking screen: pick a day, a doctor and a free time."),
-                    ChipsItem(listOf(ChipOption("Open booking", ChatAction.OpenBooking))),
-                ), "REDIRECTED")
-            "CANCEL" -> if (actions) startCancel(u.date)
-                else Turn(listOf(
-                    BotItem("To cancel, open My appointments and tap Cancel on the booking."),
-                    ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
-                ), "REDIRECTED")
-            "RESCHEDULE" -> if (actions) startResched(u)
-                else Turn(listOf(
-                    BotItem("To change the time of a booking, open My appointments and tap Reschedule."),
-                    ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
-                ), "REDIRECTED")
+            "BOOK" -> startBooking(u)
+            "CANCEL" -> startCancel(u.date)
+            "RESCHEDULE" -> startResched(u)
             "HUMAN_HELP" -> humanHelp()
             else -> fallback()
         }
@@ -911,19 +897,54 @@ class ChatEngine(
         private val FAQ_STOP = setOf(
             "how", "what", "when", "where", "can", "the", "and", "for", "you", "your", "with", "does",
             "nak", "macam", "mana", "apa", "boleh", "saya", "yang", "untuk", "ada", "kalau", "ini", "itu",
+            "kena", "perlu", "should", "need", "tak", "tidak", "dan", "dia", "ke", "di",
         )
 
-        private fun words(text: String) =
-            ChatWords.clean(text).trim().split(' ').filter { it.length >= 3 && it !in FAQ_STOP }.toSet()
+        /** Short forms people type, to the word used in the FAQ table. */
+        private val FAQ_SLANG = mapOf(
+            "appt" to "temujanji", "appointment" to "temujanji", "bwk" to "bawa", "bawak" to "bawa",
+            "brp" to "berapa", "pkl" to "pukul", "lmbt" to "lambat", "lewat" to "lambat",
+            "pass" to "password", "katalaluan" to "password", "no" to "nombor", "num" to "nombor",
+            "fon" to "telefon", "phone" to "telefon", "batalkan" to "batal", "cancel" to "batal",
+        )
 
-        /** The FAQ entry sharing at least 2 meaningful words with the message, if one stands out. */
+        /**
+         * The root of a Malay word: dibawa -> bawa, batalkan -> batal, tukarnya -> tukar.
+         * Only strips when at least 4 letters are left, so short words stay as they are.
+         */
+        internal fun root(word: String): String {
+            var w = word
+            for (prefix in listOf("di", "ber", "ter", "meng", "mem", "men")) {
+                if (w.startsWith(prefix) && w.length - prefix.length >= 4) { w = w.removePrefix(prefix); break }
+            }
+            for (suffix in listOf("kan", "nya", "lah")) {
+                if (w.endsWith(suffix) && w.length - suffix.length >= 4) { w = w.removeSuffix(suffix); break }
+            }
+            return w
+        }
+
+        private fun words(text: String) =
+            ChatWords.clean(text).trim().split(' ')
+                .map { FAQ_SLANG[it] ?: it }
+                .filter { it.length >= 3 && it !in FAQ_STOP }
+                .map { FAQ_SLANG[root(it)] ?: root(it) }
+                .toSet()
+
+        /**
+         * The FAQ entry the message is clearly about: it shares at least 2 meaningful words with
+         * that entry (more than with any other), or 1 word that no other entry has.
+         * Null when nothing stands out: the bot then lists the questions to tap.
+         */
         fun bestFaq(text: String?, entries: List<FaqEntry>): FaqEntry? {
             if (text.isNullOrBlank()) return null
             val asked = words(text)
-            val scored = entries.map { it to (words(it.question) intersect asked).size }.sortedByDescending { it.second }
-            val best = scored.firstOrNull() ?: return null
-            val second = scored.getOrNull(1)?.second ?: 0
-            return if (best.second >= 2 && best.second > second) best.first else null
+            val entryWords = entries.associateWith { words(it.question) }
+            val scored = entries.map { it to (entryWords.getValue(it) intersect asked) }.sortedByDescending { it.second.size }
+            val (best, shared) = scored.firstOrNull() ?: return null
+            val second = scored.getOrNull(1)?.second?.size ?: 0
+            if (shared.size >= 2 && shared.size > second) return best
+            val onlyHere = shared.singleOrNull()?.let { w -> entryWords.count { w in it.value } == 1 } == true
+            return if (shared.size == 1 && second == 0 && onlyHere) best else null
         }
     }
 

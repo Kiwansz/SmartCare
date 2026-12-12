@@ -2,6 +2,7 @@
 <resources>
     <string name="chat_title">SmartCare Assistant</string>
     <string name="chat_status">Online · BM &amp; English</string>
+    <string name="chat_status_offline">Offline · check your connection</string>
     <string name="chat_hint">Type a message… / Taip mesej…</string>
     <string name="chat_send">Send</string>
     <string name="chat_check_in_code">Check-in code</string>

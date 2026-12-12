@@ -35,7 +35,6 @@ interface ChatListener {
     fun onConfirmCard(item: ConfirmItem, confirm: Boolean)
     fun onRetry(item: ErrorItem)
     fun onOpenMyAppointments()
-    fun onOpenBooking()
     fun onCall(number: String)
 }
 
@@ -156,7 +155,6 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
                 when (val action = option.action) {
                     is ChatAction.Call -> listener.onCall(action.number)
                     ChatAction.OpenMyAppointments -> listener.onOpenMyAppointments()
-                    ChatAction.OpenBooking -> listener.onOpenBooking()
                     else -> listener.onChip(option)
                 }
             }

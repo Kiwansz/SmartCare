@@ -116,7 +116,7 @@ class SupabaseChatBackend(
             .filter { it.start.isAfter(now()) }
             .sortedBy { it.start }
 
-    // ---------- booking (step 6) ----------
+    // ---------- booking ----------
 
     /** One open slot with how many places are left. */
     private data class OpenSlot(
@@ -204,7 +204,7 @@ class SupabaseChatBackend(
         forgetSlots()
     }
 
-    // ---------- reschedule (step 7) ----------
+    // ---------- reschedule ----------
 
     /** The same data as the Reschedule screen (get_reschedule_slots), read only. */
     override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions {
