@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Chat: tell "no connection" apart from other errors (no prompt, normal permission). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"
@@ -61,6 +63,11 @@
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+        <!-- Module 6: SmartCare Assistant (chatbot), from the home "Ask SmartCare" tile -->
+        <activity
+            android:name=".chat.ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Patient profile -->
         <activity
             android:name=".ProfileActivity"

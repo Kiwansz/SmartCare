@@ -1,0 +1,168 @@
+package com.example.smartcare.chat
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.concurrent.atomic.AtomicLong
+
+// ---------------------------------------------------------------------------------------------
+// What the bot works with (filled by ChatBackend: a fake one now, Supabase in the next step)
+// ---------------------------------------------------------------------------------------------
+
+/** What one message means: the intent from our own model plus the details found in it. */
+data class Understanding(
+    val intent: String,                 // BOOK, CANCEL, VIEW_APPOINTMENTS, CLINIC_INFO, FAQ, GREETING, FALLBACK
+    val confidence: Double,
+    val source: String = "OWN_MODEL",   // OWN_MODEL, AI_API, RULE_FALLBACK
+    val date: LocalDate? = null,
+    val time: String? = null,           // "HH:mm", 24-hour
+    val doctorId: Int? = null,
+    val pastDate: Boolean = false,
+)
+
+data class DoctorOption(val doctorId: Int, val name: String, val specialty: String?, val freeSlots: Int)
+
+/** One appointment slot. [free] is false when it is fully booked (shown crossed out). */
+data class SlotOption(
+    val slotId: Int,
+    val doctorId: Int,
+    val doctorName: String,
+    val start: LocalDateTime,
+    val free: Boolean,
+)
+
+/** One of the patient's own active appointments. */
+data class ApptOption(val appointmentId: Int, val doctorName: String, val start: LocalDateTime)
+
+data class ClinicInfo(
+    val name: String,
+    val address: String?,
+    val phone: String?,
+    val hours: String?,
+    val cancelCutoffHours: Int,
+)
+
+data class FaqEntry(val faqId: Int, val category: String, val question: String, val answer: String)
+
+data class Booked(val appointmentId: Int, val checkinCode: String)
+
+// ---------------------------------------------------------------------------------------------
+// What the patient can tap
+// ---------------------------------------------------------------------------------------------
+
+sealed interface ChatAction {
+    /** A menu chip: same as typing a clear request for [intent]. */
+    data class Menu(val intent: String) : ChatAction
+    data class PickDate(val date: LocalDate) : ChatAction
+    data class PickDoctor(val doctorId: Int) : ChatAction
+    data class PickSlot(val slotId: Int) : ChatAction
+    data class PickAppointment(val appointmentId: Int) : ChatAction
+    data class ShowFaq(val faqId: Int) : ChatAction
+    data object Confirm : ChatAction
+    data object Decline : ChatAction
+    data object ChangeTime : ChatAction
+    data object ChangeDoctor : ChatAction
+    data object ChangeDay : ChatAction
+
+    // Screen-only actions: they open something and are not a chat turn.
+    data object OpenMyAppointments : ChatAction
+    data class Call(val number: String) : ChatAction
+}
+
+data class ChipOption(val label: String, val action: ChatAction, val enabled: Boolean = true)
+
+// ---------------------------------------------------------------------------------------------
+// What the chat list shows
+// ---------------------------------------------------------------------------------------------
+
+object ChatIds {
+    private val next = AtomicLong(1)
+    fun next(): Long = next.getAndIncrement()
+}
+
+sealed interface ChatItem {
+    val id: Long
+
+    /** Items the patient can act on. They are switched off once the chat moves on. */
+    sealed interface Live : ChatItem {
+        val active: Boolean
+        fun off(): ChatItem
+    }
+}
+
+data class DayItem(val label: String, override val id: Long = ChatIds.next()) : ChatItem
+
+data class UserItem(val text: String, val time: String, override val id: Long = ChatIds.next()) : ChatItem
+
+/** A bot bubble. [bold] is a part of [text] shown in bold (for example a date). */
+data class BotItem(val text: String, val bold: String? = null, override val id: Long = ChatIds.next()) : ChatItem
+
+data class ChipsItem(
+    val chips: List<ChipOption>,
+    override val active: Boolean = true,
+    override val id: Long = ChatIds.next(),
+) : ChatItem.Live {
+    override fun off() = copy(active = false)
+}
+
+data class DoctorsItem(
+    val doctors: List<DoctorOption>,
+    override val active: Boolean = true,
+    override val id: Long = ChatIds.next(),
+) : ChatItem.Live {
+    override fun off() = copy(active = false)
+}
+
+data class AppointmentsItem(
+    val appointments: List<ApptOption>,
+    override val active: Boolean = true,
+    override val id: Long = ChatIds.next(),
+) : ChatItem.Live {
+    override fun off() = copy(active = false)
+}
+
+data class ConfirmRow(val kind: Kind, val label: String, val value: String) {
+    enum class Kind { DOCTOR, DATE, TIME }
+}
+
+data class ConfirmItem(
+    val title: String,
+    val rows: List<ConfirmRow>,
+    val confirmLabel: String,
+    val declineLabel: String,
+    override val active: Boolean = true,
+    override val id: Long = ChatIds.next(),
+) : ChatItem.Live {
+    override fun off() = copy(active = false)
+}
+
+data class SuccessItem(
+    val title: String,
+    val detail: String,
+    val code: String?,
+    override val id: Long = ChatIds.next(),
+) : ChatItem
+
+/** Yellow information box, for example the cancellation cut-off. */
+data class NoticeItem(val text: String, override val id: Long = ChatIds.next()) : ChatItem
+
+/** "I can't give medical advice" card. [emergency] adds the call-999 button. */
+data class SafetyItem(
+    val title: String,
+    val text: String,
+    val clinicPhone: String?,
+    val emergency: Boolean,
+    override val id: Long = ChatIds.next(),
+) : ChatItem
+
+data class ErrorItem(
+    val title: String,
+    val text: String,
+    override val active: Boolean = true,
+    override val id: Long = ChatIds.next(),
+) : ChatItem.Live {
+    override fun off() = copy(active = false)
+}
+
+data object TypingItem : ChatItem {
+    override val id: Long = -1
+}

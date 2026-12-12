@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No medical advice: heart icon, message, Call clinic (and Call 999 for emergencies). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/chatCard"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_chat_card_safety"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/safetyTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="12dp"
+        android:fontFamily="@font/figtree_bold"
+        android:gravity="center_vertical"
+        android:textColor="@color/ink"
+        android:textSize="16.5sp"
+        app:drawableStartCompat="@drawable/ic_sc_heart"
+        app:drawableTint="@color/chat_danger"
+        tools:text="I can't give medical advice" />
+
+    <TextView
+        android:id="@+id/safetyText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:lineSpacingMultiplier="1.15"
+        android:textColor="@color/ink"
+        android:textSize="15sp"
+        tools:text="Please see a doctor or call the clinic. In an emergency, call 999." />
+
+    <Button
+        android:id="@+id/safety999"
+        style="@style/SmartCare.Button.Pill"
+        android:layout_width="match_parent"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_chat_danger_pill"
+        android:text="@string/chat_call_999"
+        android:visibility="gone"
+        app:icon="@drawable/ic_sc_phone"
+        app:iconGravity="textStart" />
+
+    <Button
+        android:id="@+id/safetyClinic"
+        style="@style/SmartCare.Button.Pill"
+        android:layout_width="match_parent"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_chat_danger_pill"
+        android:text="@string/chat_call_clinic"
+        app:icon="@drawable/ic_sc_phone"
+        app:iconGravity="textStart" />
+</LinearLayout>
