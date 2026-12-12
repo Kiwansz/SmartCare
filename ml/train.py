@@ -5,7 +5,8 @@ Run from the repository root:
     python ml/train.py
 
 Writes:
-    ml/model.json                    weights for the Edge Function (plain TypeScript)
+    ml/model.json                    weights for the Edge Function (plain TypeScript), also
+                                     copied to supabase/functions/chat-intent/model.json
     ml/export_samples.json           scikit-learn's own answers for a few messages,
                                      used by the Python and TypeScript agreement tests
     ml/eval_report.md                numbers for the workshop report
@@ -34,6 +35,7 @@ from features import SLANG, analyzer, clean  # noqa: E402
 ML = Path(__file__).resolve().parent
 DATASET = ML / "dataset" / "intents.csv"
 HOLDOUT = ML / "dataset" / "intents_holdout.csv"
+FUNCTION_MODEL = ML.parent / "supabase" / "functions" / "chat-intent" / "model.json"
 
 SEED = 42
 TEST_SIZE = 0.20
@@ -47,7 +49,7 @@ DECIMALS = 6
 # Short sample messages saved with scikit-learn's answers (agreement tests).
 SAMPLES = [
     "nak cancel appt esok",
-    "Book Dr Hanani lusa pukul 3 petang!",
+    "Book Dr Aminah lusa pukul 3 petang!",
     "klinik buka pukul brp?",
     "macam mana nak check in",
     "Assalamualaikum",
@@ -188,7 +190,11 @@ def export(pipe, path):
         "coef": [[round(float(v), DECIMALS) for v in row] for row in clf.coef_],
         "intercept": [round(float(v), DECIMALS) for v in clf.intercept_],
     }
-    path.write_text(json.dumps(model, ensure_ascii=True, separators=(",", ":")), encoding="utf-8")
+    text = json.dumps(model, ensure_ascii=True, separators=(",", ":"))
+    path.write_text(text, encoding="utf-8")
+    # The Edge Function bundles its own copy; keep both identical.
+    FUNCTION_MODEL.parent.mkdir(parents=True, exist_ok=True)
+    FUNCTION_MODEL.write_text(text, encoding="utf-8")
     return model
 
 

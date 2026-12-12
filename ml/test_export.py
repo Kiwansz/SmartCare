@@ -73,7 +73,7 @@ class ExportAgreementTest(unittest.TestCase):
         rows = train.read_csv(train.DATASET)
         pipe = train.make_pipeline(self.model["C"]).fit([t for t, _ in rows], [l for _, l in rows])
         messages = ["boleh tolong cancelkan booking saya", "what time u open tmr",
-                    "nak jumpa dr syirah", "lupa password", "hello hello"]
+                    "nak jumpa dr tan", "lupa password", "hello hello"]
         for text, row in zip(messages, pipe.predict_proba(messages)):
             with self.subTest(text=text):
                 intent, _, probs, _ = features.predict(self.model, text)

@@ -1,6 +1,6 @@
 text,intent
 boleh saya dapatkan slot dengan doktor hari khamis,BOOK
-i'd like to see dr syirah next monday,BOOK
+i'd like to see dr tan next monday,BOOK
 nak set appointment utk anak,BOOK
 pls book me in,BOOK
 "x jadi nak jumpa doktor, tolong batalkan",CANCEL

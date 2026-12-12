@@ -13,7 +13,7 @@ saya nak tempah temujanji dengan doktor,BOOK
 can i book a slot for monday,BOOK
 i need an appointment please,BOOK
 nak jumpa doctor petang ni,BOOK
-book dr hanani esok pukul 3,BOOK
+book dr aminah esok pukul 3,BOOK
 saya nak buat temujanji minggu depan,BOOK
 boleh saya buat appointment hari isnin,BOOK
 i would like to book a consultation,BOOK
@@ -35,7 +35,7 @@ ada slot kosong x nak book,BOOK
 book slot petang khamis,BOOK
 i wanna book an appt,BOOK
 bookkan appointment utk sy,BOOK
-nak tempah slot dengan dr ikhwan,BOOK
+nak tempah slot dengan dr farid,BOOK
 want to book next week,BOOK
 nak daftar temujanji,BOOK
 help me make an appointment,BOOK
@@ -63,7 +63,7 @@ saya nak batalkan appointment,CANCEL
 please cancel my booking for friday,CANCEL
 tolong batalkan temujanji esok,CANCEL
 i want to cancel,CANCEL
-cancel appointment with dr hanani,CANCEL
+cancel appointment with dr aminah,CANCEL
 batal appointment hari isnin,CANCEL
 x dapat datang esok cancel ye,CANCEL
 nak batal booking,CANCEL
@@ -97,7 +97,7 @@ cancel the booking i made,CANCEL
 batalkan slot saya,CANCEL
 nak cancel je,CANCEL
 want to cancel the appointment,CANCEL
-batalkan booking dengan doktor ikhwan,CANCEL
+batalkan booking dengan doktor farid,CANCEL
 cancel la appointment saya,CANCEL
 please cancel,CANCEL
 bila appointment saya,VIEW_APPOINTMENTS
@@ -116,7 +116,7 @@ lihat temujanji saya,VIEW_APPOINTMENTS
 do i have any appointment tomorrow,VIEW_APPOINTMENTS
 ada appointment x esok,VIEW_APPOINTMENTS
 check appointment,VIEW_APPOINTMENTS
-when is my appointment with dr hanani,VIEW_APPOINTMENTS
+when is my appointment with dr aminah,VIEW_APPOINTMENTS
 apa temujanji saya,VIEW_APPOINTMENTS
 list my upcoming appointments,VIEW_APPOINTMENTS
 semak tempahan saya,VIEW_APPOINTMENTS
@@ -372,7 +372,7 @@ my baby has a rash,FALLBACK
 tekanan darah tinggi,FALLBACK
 is panadol safe,FALLBACK
 dos ubat berapa,FALLBACK
-saya nak buat appointment dengan doktor syirah,BOOK
+saya nak buat appointment dengan doktor tan,BOOK
 nak book untuk hari khamis pagi,BOOK
 i want an appointment next friday,BOOK
 can i see a doctor tomorrow morning,BOOK
@@ -393,8 +393,8 @@ nak tempah appointment utk mak saya,BOOK
 can i come in on thursday,BOOK
 any free time to see the doctor tomorrow,BOOK
 schedule me for next week,BOOK
-nak jumpa doktor ikhwan petang khamis,BOOK
-book with doctor hanani,BOOK
+nak jumpa doktor farid petang khamis,BOOK
+book with doctor aminah,BOOK
 appointment please,BOOK
 saya nak book,BOOK
 i would like an appointment,BOOK
@@ -405,7 +405,7 @@ dapatkan saya temujanji,BOOK
 nak reserve slot isnin,BOOK
 cancel booking pukul 3 petang,CANCEL
 saya tak jadi datang esok,CANCEL
-batalkan appointment dengan doktor hanani,CANCEL
+batalkan appointment dengan doktor aminah,CANCEL
 i no longer need the appointment,CANCEL
 please cancel tomorrow's booking,CANCEL
 cancel my appointment on friday,CANCEL
@@ -414,7 +414,7 @@ tak payah la appointment tu batal je,CANCEL
 saya nak batal temujanji hari khamis,CANCEL
 i changed my mind cancel the booking,CANCEL
 cancel all my bookings,CANCEL
-i want to cancel my slot with dr ikhwan,CANCEL
+i want to cancel my slot with dr farid,CANCEL
 batalkan appt lusa,CANCEL
 cancel booking minggu depan,CANCEL
 can't make it tomorrow please cancel,CANCEL
