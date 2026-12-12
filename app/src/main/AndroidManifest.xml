@@ -61,6 +61,11 @@
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+        <!-- Module 6: SmartCare Assistant (chatbot), from the home "Ask SmartCare" tile -->
+        <activity
+            android:name=".chat.ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Patient profile -->
         <activity
             android:name=".ProfileActivity"

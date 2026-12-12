@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/chatCard"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_chat_card"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/errorTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/figtree_bold"
+        android:textColor="@color/ink"
+        android:textSize="16.5sp"
+        tools:text="No connection" />
+
+    <TextView
+        android:id="@+id/errorText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingMultiplier="1.15"
+        android:textColor="@color/ink_sub"
+        android:textSize="15sp"
+        tools:text="No internet connection. Please check it and try again." />
+
+    <Button
+        android:id="@+id/errorRetry"
+        style="@style/SmartCare.Button.Pill"
+        android:layout_width="match_parent"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_chat_outline_pill"
+        android:text="@string/chat_retry"
+        android:textColor="@color/chat_chip_text" />
+</LinearLayout>

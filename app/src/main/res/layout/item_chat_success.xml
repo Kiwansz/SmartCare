@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Booked: green tick, details, the check-in code in big letters, My appointments. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/chatCard"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_chat_card"
+    android:elevation="3dp"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_chat_success_dot"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_sc_check"
+            app:tint="@color/white" />
+
+        <TextView
+            android:id="@+id/successTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:fontFamily="@font/figtree_bold"
+            android:textColor="@color/ink"
+            android:textSize="18sp"
+            tools:text="Appointment booked" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/successDetail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="@color/ink_sub"
+        android:textSize="14.5sp"
+        tools:text="Dr. Aminah Yusof · Fri, 4 Dec 2026 · 10:30 AM" />
+
+    <TextView
+        android:id="@+id/successCodeLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/figtree_semibold"
+        android:gravity="center"
+        android:letterSpacing="0.08"
+        android:text="@string/chat_check_in_code"
+        android:textAllCaps="true"
+        android:textColor="@color/ink_sub"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/successCode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal" />
+
+    <Button
+        android:id="@+id/successOpen"
+        style="@style/SmartCare.Button.Pill"
+        android:layout_width="match_parent"
+        android:layout_marginTop="18dp"
+        android:text="@string/chat_my_appointments" />
+</LinearLayout>

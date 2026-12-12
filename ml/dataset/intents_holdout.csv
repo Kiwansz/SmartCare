@@ -1,0 +1,39 @@
+text,intent
+boleh saya dapatkan slot dengan doktor hari khamis,BOOK
+i'd like to see dr tan next monday,BOOK
+nak set appointment utk anak,BOOK
+pls book me in,BOOK
+"x jadi nak jumpa doktor, tolong batalkan",CANCEL
+i need to call off my appointment,CANCEL
+batalkan booking hari jumaat,CANCEL
+cancel la tempahan esok,CANCEL
+ada booking apa je saya,VIEW_APPOINTMENTS
+when am i scheduled to come,VIEW_APPOINTMENTS
+temujanji saya hari apa,VIEW_APPOINTMENTS
+show upcoming visits,VIEW_APPOINTMENTS
+klinik bukak hari sabtu x,CLINIC_INFO
+what's your phone no,CLINIC_INFO
+kat mana lokasi klinik ni,CLINIC_INFO
+until what time are you open,CLINIC_INFO
+camne nak check in nanti,FAQ
+what should i bring to my appointment,FAQ
+kalau terlambat macam mana,FAQ
+lupa password akaun,FAQ
+hai there smartcare,GREETING
+assalamualaikum doktor,GREETING
+good morning there,GREETING
+helo selamat pagi,GREETING
+kepala saya pening sangat,FALLBACK
+what's the time in london,FALLBACK
+tq ye,FALLBACK
+bagi saya nombor ekor,FALLBACK
+zzzzz,FALLBACK
+hari ni hujan ke,FALLBACK
+tukar appointment saya ke hari rabu,RESCHEDULE
+can you move my visit to next monday,RESCHEDULE
+nak anjak masa ke pukul 10,RESCHEDULE
+change my booking to another time,RESCHEDULE
+saya nak cakap dengan orang klinik,HUMAN_HELP
+put me through to a staff member,HUMAN_HELP
+bot ni tak berguna nak staff,HUMAN_HELP
+i would like to talk to a person,HUMAN_HELP

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick-reply chip: white pill with an accent border, at least 44dp tall. -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Material3.Chip.Assist"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/figtree_semibold"
+    android:textColor="@color/chat_chip_text"
+    android:textSize="15sp"
+    app:chipBackgroundColor="@color/white"
+    app:chipCornerRadius="999dp"
+    app:chipMinHeight="46dp"
+    app:chipStartPadding="10dp"
+    app:chipEndPadding="10dp"
+    app:chipStrokeColor="@color/sky_accent"
+    app:chipStrokeWidth="1dp"
+    app:ensureMinTouchTargetSize="true"
+    tools:text="Book appointment" />

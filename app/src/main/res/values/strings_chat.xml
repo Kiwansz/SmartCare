@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">SmartCare Assistant</string>
+    <string name="chat_status">Online · BM &amp; English</string>
+    <string name="chat_status_offline">Offline · check your connection</string>
+    <string name="chat_hint">Type a message… / Taip mesej…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_check_in_code">Check-in code</string>
+    <string name="chat_code_description">Check-in code %1$s</string>
+    <string name="chat_my_appointments">My appointments</string>
+    <string name="chat_call_clinic">Call clinic</string>
+    <string name="chat_call_999">Call 999</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_typing">SmartCare Assistant is typing</string>
+    <string name="chat_no_dialer">No phone app on this device. Please call %1$s.</string>
+    <string name="chat_slots_free">%1$s · %2$d slots free</string>
+    <string name="chat_slot_full">%1$s, fully booked</string>
+    <string name="chat_slot_free_one">%1$s · 1 slot free</string>
+</resources>
