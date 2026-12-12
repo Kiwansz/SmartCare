@@ -1,11 +1,10 @@
 package com.example.smartcare.chat
 
 import android.app.Application
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.data.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,10 +30,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private val clinicZone = ZoneId.of("Asia/Kuala_Lumpur")
     private fun clinicNow(): LocalDateTime = LocalDateTime.now(clinicZone)
 
-    // Step 4: pretend bot. The next step swaps in the Supabase backend here.
+    private val log = ChatLog()
+
+    // Book and cancel by chat are switched on in step 6 (actions = true).
     private val engine = ChatEngine(
-        FakeChatBackend(now = ::clinicNow, isOnline = ::isOnline),
+        SupabaseChatBackend(sessionId = log::session, now = ::clinicNow),
         now = ::clinicNow,
+        actions = false,
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -43,7 +45,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** What to run again when the patient taps Retry. */
     private sealed interface Request {
         data class Text(val text: String) : Request
-        data class Action(val action: ChatAction) : Request
+        data class Action(val action: ChatAction, val label: String) : Request
     }
 
     private var lastRequest: Request? = null
@@ -64,6 +66,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             engine.preload()
+            runCatching { log.session() } // opens the chat record now; retried on first message if offline
             _state.value = _state.value.copy(busy = false)
         }
     }
@@ -82,26 +85,28 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun tap(chip: ChipOption) {
         if (!chip.enabled || !canAct()) return
         addUser(chip.label)
-        run(Request.Action(chip.action))
+        run(Request.Action(chip.action, chip.label))
     }
 
     /** Confirm / decline buttons on a confirm card. */
     fun answerCard(item: ConfirmItem, confirm: Boolean) {
         if (!item.active || !canAct()) return
-        addUser(if (confirm) item.confirmLabel else item.declineLabel)
-        run(Request.Action(if (confirm) ChatAction.Confirm else ChatAction.Decline))
+        val label = if (confirm) item.confirmLabel else item.declineLabel
+        addUser(label)
+        run(Request.Action(if (confirm) ChatAction.Confirm else ChatAction.Decline, label))
     }
 
     fun pickDoctor(item: DoctorsItem, doctor: DoctorOption) {
         if (!item.active || !canAct()) return
         addUser(doctor.name)
-        run(Request.Action(ChatAction.PickDoctor(doctor.doctorId)))
+        run(Request.Action(ChatAction.PickDoctor(doctor.doctorId), doctor.name))
     }
 
     fun pickAppointment(item: AppointmentsItem, appointment: ApptOption) {
         if (!item.active || !canAct()) return
-        addUser("${ChatEngine.dayShort(appointment.start.toLocalDate())}, ${ChatEngine.time(appointment.start)}")
-        run(Request.Action(ChatAction.PickAppointment(appointment.appointmentId)))
+        val label = "${ChatEngine.dayShort(appointment.start.toLocalDate())}, ${ChatEngine.time(appointment.start)}"
+        addUser(label)
+        run(Request.Action(ChatAction.PickAppointment(appointment.appointmentId), label))
     }
 
     fun retry(item: ErrorItem) {
@@ -127,27 +132,39 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun run(request: Request) {
         lastRequest = request
         _state.value = _state.value.copy(busy = true)
+        val userText = when (request) {
+            is Request.Text -> request.text
+            is Request.Action -> request.label
+        }
         viewModelScope.launch {
-            val newItems: List<ChatItem> = try {
-                val turn = when (request) {
+            val turn: ChatEngine.Turn = try {
+                when (request) {
                     is Request.Text -> engine.onText(request.text)
                     is Request.Action -> engine.onAction(request.action)
                 }
-                turn.items
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IOException) {
-                listOf(ErrorItem("No connection", ChatErrors.NO_INTERNET))
             } catch (e: Exception) {
-                listOf(ErrorItem("Something went wrong", ChatErrors.GENERIC))
+                failedTurn(e)
             }
-            _state.value = _state.value.copy(items = _state.value.items + newItems, busy = false)
+            _state.value = _state.value.copy(items = _state.value.items + turn.items, busy = false)
+            log.turn(userText, turn)
         }
     }
 
-    private fun isOnline(): Boolean {
-        val cm = getApplication<Application>().getSystemService(ConnectivityManager::class.java) ?: return true
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    /**
+     * Never the raw error: no connection, too many messages, logged out, or the generic
+     * message, always with the menu chips so the patient can carry on.
+     */
+    private fun failedTurn(e: Exception): ChatEngine.Turn {
+        val (title, text, outcome) = when {
+            e is IOException -> Triple("No connection", ChatErrors.NO_INTERNET, "ERROR_NETWORK")
+            e is ChatServiceException && e.code == "RATE_LIMITED" ->
+                Triple("Too many messages", "Please wait a moment and try again.", "ERROR_RATE_LIMITED")
+            e is ChatServiceException && e.code == "UNAUTHORIZED" ->
+                Triple("Please log in again", "Your login has expired. Log out and log in again.", "ERROR_UNAUTHORIZED")
+            else -> Triple("Something went wrong", e.userMessage(ChatErrors.GENERIC), "ERROR_SERVICE")
+        }
+        return ChatEngine.Turn(listOf(ErrorItem(title, text), ChipsItem(ChatEngine.fallbackChips())), outcome)
     }
 }

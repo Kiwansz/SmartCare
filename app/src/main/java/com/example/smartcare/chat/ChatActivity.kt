@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.smartcare.BaseActivity
 import com.example.smartcare.MyAppointmentsActivity
+import com.example.smartcare.PatientAppointmentsActivity
 import com.example.smartcare.R
 import kotlinx.coroutines.launch
 
@@ -100,6 +101,10 @@ class ChatActivity : BaseActivity(), ChatListener {
 
     override fun onOpenMyAppointments() {
         startActivity(Intent(this, MyAppointmentsActivity::class.java))
+    }
+
+    override fun onOpenBooking() {
+        startActivity(Intent(this, PatientAppointmentsActivity::class.java))
     }
 
     /** Opens the phone app with the number filled in; the patient presses call themselves. */

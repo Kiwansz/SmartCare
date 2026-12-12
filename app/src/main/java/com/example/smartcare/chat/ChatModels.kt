@@ -65,6 +65,7 @@ sealed interface ChatAction {
 
     // Screen-only actions: they open something and are not a chat turn.
     data object OpenMyAppointments : ChatAction
+    data object OpenBooking : ChatAction
     data class Call(val number: String) : ChatAction
 }
 

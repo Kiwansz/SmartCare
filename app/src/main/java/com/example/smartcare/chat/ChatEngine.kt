@@ -34,6 +34,8 @@ class ChatEngine(
     private val backend: ChatBackend,
     private val now: () -> LocalDateTime,
     private val threshold: Double = 0.70,
+    /** Book and cancel inside the chat. Off until step 6: the bot points to the normal screens. */
+    private val actions: Boolean = true,
 ) {
 
     sealed interface State {
@@ -180,7 +182,7 @@ class ChatEngine(
                 is State.CollectingBook -> continueBooking(s.copy(date = null, time = null))
                 else -> expired()
             }
-            ChatAction.OpenMyAppointments, is ChatAction.Call -> Turn(emptyList(), "NONE")
+            ChatAction.OpenMyAppointments, ChatAction.OpenBooking, is ChatAction.Call -> Turn(emptyList(), "NONE")
         }
     }
 
@@ -195,8 +197,16 @@ class ChatEngine(
             "CLINIC_INFO" -> clinicAnswer()
             "FAQ" -> faqAnswer(text)
             "VIEW_APPOINTMENTS" -> viewAppointments()
-            "BOOK" -> continueBooking(State.CollectingBook(u.date, u.doctorId, u.time), u.pastDate)
-            "CANCEL" -> startCancel(u.date)
+            "BOOK" -> if (actions) continueBooking(State.CollectingBook(u.date, u.doctorId, u.time), u.pastDate)
+                else Turn(listOf(
+                    BotItem("You can book on the booking screen: pick a day, a doctor and a free time."),
+                    ChipsItem(listOf(ChipOption("Open booking", ChatAction.OpenBooking))),
+                ), "REDIRECTED")
+            "CANCEL" -> if (actions) startCancel(u.date)
+                else Turn(listOf(
+                    BotItem("To cancel, open My appointments and tap Cancel on the booking."),
+                    ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
+                ), "REDIRECTED")
             "RESCHEDULE" -> Turn(listOf(
                 BotItem("To change the time of a booking, open My appointments and tap Reschedule."),
                 ChipsItem(listOf(ChipOption("My appointments", ChatAction.OpenMyAppointments))),
