@@ -29,7 +29,8 @@ class ChatEngineTest {
         var appointments = mutableListOf<ApptOption>()
 
         override suspend fun understand(text: String): Understanding { understood += text; return next }
-        override suspend fun clinicInfo() = ClinicInfo("SmartCare Clinic", "Melaka", "05-1234567", "Mon to Fri", 24)
+        var maxActive: Int? = 2
+        override suspend fun clinicInfo() = ClinicInfo("SmartCare Clinic", "Melaka", "05-1234567", "Mon to Fri", 24, maxActive)
         override suspend fun faq() = listOf(
             FaqEntry(1, "BOOKING", "How do I book an appointment? / Macam mana nak buat temujanji?", "Tap Book."),
             FaqEntry(2, "WHAT_TO_BRING", "What should I bring to my appointment? / Apa yang perlu dibawa?", "Bring your IC."),
@@ -83,6 +84,28 @@ class ChatEngineTest {
         assertEquals(listOf(1502), backend.bookCalls)
         assertEquals("K7M2QX", t.items.filterIsInstance<SuccessItem>().single().code)
         assertEquals(State.Idle, engine.state)
+    }
+
+    @Test fun book_atLimit_saysSoBeforeAskingAnything() = runBlocking {
+        backend.appointments += ApptOption(5, "Dr. Aminah Yusof", now.plusDays(3))
+        backend.appointments += ApptOption(6, "Dr. Farid Hassan", now.plusDays(4))
+        backend.next = Understanding("BOOK", 0.95, date = tomorrow)
+        val t = engine.onText("nak book esok")
+        assertEquals("ERROR_MAX_ACTIVE_REACHED", t.outcome)
+        assertTrue(t.items.none { it is DoctorsItem })
+        assertEquals(listOf("My appointments", "Cancel appointment"), t.chipLabels())
+        assertEquals(State.Idle, engine.state)
+        assertTrue(backend.bookCalls.isEmpty())
+    }
+
+    @Test fun book_belowLimitOrLimitUnknown_carriesOn() = runBlocking {
+        backend.appointments += ApptOption(5, "Dr. Aminah Yusof", now.plusDays(3))
+        assertEquals("ASKED_DETAIL", engine.onAction(ChatAction.Menu("BOOK")).outcome)
+        // Limit not known: carry on, book_appointment checks it again.
+        backend.maxActive = null
+        backend.appointments += ApptOption(6, "Dr. Farid Hassan", now.plusDays(4))
+        val fresh = ChatEngine(backend, now = { now }) // clinic info is cached per chat
+        assertEquals("ASKED_DETAIL", fresh.onAction(ChatAction.Menu("BOOK")).outcome)
     }
 
     @Test fun book_allDetailsTyped_goesStraightToConfirm() = runBlocking {

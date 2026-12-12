@@ -32,11 +32,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     private val log = ChatLog()
 
-    // Book and cancel by chat are switched on in step 6 (actions = true).
     private val engine = ChatEngine(
         SupabaseChatBackend(sessionId = log::session, now = ::clinicNow),
         now = ::clinicNow,
-        actions = false,
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -157,6 +155,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      * message, always with the menu chips so the patient can carry on.
      */
     private fun failedTurn(e: Exception): ChatEngine.Turn {
+        // Debug builds only: the kind of error, never its text (it can hold URLs and headers).
+        if (com.example.smartcare.BuildConfig.DEBUG) {
+            android.util.Log.w("SmartCareChat", "turn failed: ${e.javaClass.simpleName} ${(e as? ChatServiceException)?.code.orEmpty()}")
+        }
         val (title, text, outcome) = when {
             e is IOException -> Triple("No connection", ChatErrors.NO_INTERNET, "ERROR_NETWORK")
             e is ChatServiceException && e.code == "RATE_LIMITED" ->

@@ -9,6 +9,8 @@ import com.example.smartcare.data.optStr
 import com.example.smartcare.data.rpcCall
 import com.example.smartcare.ui.ApptKit
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.HttpTimeout
@@ -18,6 +20,8 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.content.TextContent
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -36,7 +40,8 @@ class ChatServiceException(val code: String) : Exception(code)
 /**
  * The real chat backend: the chat-intent Edge Function for the intent, and the existing
  * tables and functions for the answers. Only the anon key and the patient's own login token
- * are used. Booking and cancelling are added in the next step.
+ * are used. Book and cancel run only through book_appointment / cancel_appointment, and only
+ * after the patient presses Confirm (the engine makes sure of that).
  */
 class SupabaseChatBackend(
     private val sessionId: suspend () -> Int,
@@ -58,11 +63,13 @@ class SupabaseChatBackend(
             put("session_id", sessionId())
             put("text", text.take(300))
         }
-        val response = http.post("${BuildConfig.SUPABASE_URL}/functions/v1/chat-intent") {
+        suspend fun call() = http.post("${BuildConfig.SUPABASE_URL}/functions/v1/chat-intent") {
             header("Authorization", "Bearer $token")
             header("apikey", BuildConfig.SUPABASE_ANON_KEY)
             setBody(TextContent(body.toString(), ContentType.Application.Json))
         }
+        // A function that has been idle can fail its first start (5xx): try once more.
+        val response = call().let { if (it.status.value >= 500) call() else it }
         val json = runCatching { Json.parseToJsonElement(response.bodyAsText()).jsonObject }.getOrNull()
         if (response.status.value != 200 || json == null) {
             throw ChatServiceException(json?.optStr("error") ?: "HTTP_${response.status.value}")
@@ -81,6 +88,7 @@ class SupabaseChatBackend(
             phone = s?.phone,
             hours = hours,
             cancelCutoffHours = s?.cancelCutoffHours ?: 24,
+            maxActive = s?.maxActiveAppointments,
         )
     }
 
@@ -107,16 +115,98 @@ class SupabaseChatBackend(
             .filter { it.start.isAfter(now()) }
             .sortedBy { it.start }
 
-    // Step 6 (book and cancel by chat). The engine does not call these while actions are off.
-    override suspend fun freeDays(from: LocalDate, days: Int): List<LocalDate> = notYet()
-    override suspend fun doctorsOn(date: LocalDate): List<DoctorOption> = notYet()
-    override suspend fun slots(date: LocalDate, doctorId: Int): List<SlotOption> = notYet()
-    override suspend fun book(slotId: Int): Booked = notYet()
-    override suspend fun cancel(appointmentId: Int): Unit = notYet()
+    // ---------- booking (step 6) ----------
 
-    private fun notYet(): Nothing = throw UnsupportedOperationException("Booking by chat is not switched on yet")
+    /** One open slot with how many places are left. */
+    private data class OpenSlot(
+        val slotId: Int, val doctorId: Int, val doctorName: String, val specialty: String?,
+        val start: LocalDateTime, val placesLeft: Int,
+    )
+
+    private val slotLock = Mutex()
+    private var slotCache: List<OpenSlot>? = null
+    private var slotCacheAt = 0L
+
+    /**
+     * Open future slots for the next [DAYS_AHEAD] days, read the same way as the booking
+     * screen (appointment_slot + get_slot_booked_counts). Kept for 30 seconds so one
+     * booking chat does not reload at every step; cleared after every book or cancel.
+     */
+    private suspend fun openSlots(): List<OpenSlot> = slotLock.withLock {
+        val fresh = slotCache?.takeIf { System.currentTimeMillis() - slotCacheAt < CACHE_MS }
+        if (fresh != null) return@withLock fresh
+        val nowKl = now()
+        val today = nowKl.toLocalDate()
+        val rows = SupabaseProvider.client.postgrest.from("appointment_slot")
+            .select(Columns.raw("slot_id, doctor_id, slot_start, capacity, slot_status, doctor(full_name, specialization)")) {
+                filter {
+                    eq("slot_status", "OPEN")
+                    gte("slot_start", today.atStartOfDay().toString())
+                }
+            }
+            .decodeList<JsonObject>()
+        val booked = AppointmentRepository.getSlotBookedCounts().getOrThrow()
+        val list = rows.mapNotNull { row ->
+            val slotId = row.optInt("slot_id") ?: return@mapNotNull null
+            val doctorId = row.optInt("doctor_id") ?: return@mapNotNull null
+            val start = parseClinicTime(row.optStr("slot_start")) ?: return@mapNotNull null
+            if (!start.isAfter(nowKl) || !start.toLocalDate().isBefore(today.plusDays(DAYS_AHEAD))) return@mapNotNull null
+            val doctor = row["doctor"] as? JsonObject
+            OpenSlot(
+                slotId = slotId,
+                doctorId = doctorId,
+                doctorName = doctor?.optStr("full_name") ?: return@mapNotNull null,
+                specialty = doctor.optStr("specialization"),
+                start = start,
+                placesLeft = (row.optInt("capacity") ?: 1) - (booked[slotId] ?: 0),
+            )
+        }.sortedBy { it.start }
+        slotCache = list
+        slotCacheAt = System.currentTimeMillis()
+        list
+    }
+
+    private suspend fun forgetSlots() = slotLock.withLock { slotCache = null }
+
+    override suspend fun freeDays(from: LocalDate, days: Int): List<LocalDate> {
+        val last = from.plusDays(days.toLong())
+        return openSlots().filter { it.placesLeft > 0 }
+            .map { it.start.toLocalDate() }
+            .filter { !it.isBefore(from) && it.isBefore(last) }
+            .distinct()
+    }
+
+    override suspend fun doctorsOn(date: LocalDate): List<DoctorOption> =
+        openSlots().filter { it.start.toLocalDate() == date }
+            .groupBy { it.doctorId }
+            .map { (id, list) ->
+                DoctorOption(id, list.first().doctorName, list.first().specialty, list.count { it.placesLeft > 0 })
+            }
+            .sortedBy { it.name }
+
+    override suspend fun slots(date: LocalDate, doctorId: Int): List<SlotOption> =
+        openSlots().filter { it.start.toLocalDate() == date && it.doctorId == doctorId }
+            .map { SlotOption(it.slotId, it.doctorId, it.doctorName, it.start, it.placesLeft > 0) }
+
+    /** Runs only after the patient pressed Confirm. book_appointment checks everything again. */
+    override suspend fun book(slotId: Int): Booked = try {
+        val done = AppointmentRepository.bookAppointment(slotId, visitReason = null).getOrThrow()
+        Booked(done.appointmentId, done.checkinCode)
+    } finally {
+        forgetSlots()
+    }
+
+    /** Runs only after the patient pressed Confirm. cancel_appointment checks the cut-off again. */
+    override suspend fun cancel(appointmentId: Int) = try {
+        AppointmentRepository.cancelAppointment(appointmentId, reason = "Cancelled in the SmartCare Assistant").getOrThrow()
+    } finally {
+        forgetSlots()
+    }
 
     companion object {
+        private const val DAYS_AHEAD = 15L
+        private const val CACHE_MS = 30_000L
+
         /** The Edge Function reply (README of chat-intent) as an [Understanding]. */
         fun parseUnderstanding(json: JsonObject): Understanding {
             val slots = json["slots"] as? JsonObject

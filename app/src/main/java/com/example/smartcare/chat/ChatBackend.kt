@@ -3,9 +3,8 @@ package com.example.smartcare.chat
 import java.time.LocalDate
 
 /**
- * Everything the chat needs from outside. Step 4 uses [FakeChatBackend] (no network, no
- * real data). The next step adds a Supabase version that calls the chat-intent Edge Function
- * and the existing appointment functions. Network problems are thrown as java.io.IOException;
+ * Everything the chat needs from outside: [SupabaseChatBackend] in the app, a stand-in in the
+ * unit tests. Network problems are thrown as java.io.IOException;
  * a refused book / cancel is thrown with the database sentence (mapped by [ChatErrors]).
  */
 interface ChatBackend {

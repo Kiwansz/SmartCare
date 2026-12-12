@@ -39,6 +39,8 @@ data class ClinicInfo(
     val phone: String?,
     val hours: String?,
     val cancelCutoffHours: Int,
+    /** Most active appointments a patient may hold (clinic_setting); null = not known. */
+    val maxActive: Int? = null,
 )
 
 data class FaqEntry(val faqId: Int, val category: String, val question: String, val answer: String)

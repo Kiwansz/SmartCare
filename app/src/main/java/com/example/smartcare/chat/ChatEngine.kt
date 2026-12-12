@@ -197,7 +197,7 @@ class ChatEngine(
             "CLINIC_INFO" -> clinicAnswer()
             "FAQ" -> faqAnswer(text)
             "VIEW_APPOINTMENTS" -> viewAppointments()
-            "BOOK" -> if (actions) continueBooking(State.CollectingBook(u.date, u.doctorId, u.time), u.pastDate)
+            "BOOK" -> if (actions) startBooking(u)
                 else Turn(listOf(
                     BotItem("You can book on the booking screen: pick a day, a doctor and a free time."),
                     ChipsItem(listOf(ChipOption("Open booking", ChatAction.OpenBooking))),
@@ -339,6 +339,33 @@ class ChatEngine(
         doctorId = u.doctorId ?: doctorId,
         time = u.time ?: time,
     )
+
+    /**
+     * Says straight away when the patient already holds the most active appointments, instead
+     * of asking for a day, doctor and time first. If the count cannot be read the booking goes
+     * on: book_appointment checks the limit again anyway.
+     */
+    private suspend fun startBooking(u: Understanding): Turn {
+        val full = try {
+            val max = clinicInfo().maxActive
+            max != null && backend.myActiveAppointments().size >= max
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+        if (full) {
+            state = State.Idle
+            return Turn(listOf(
+                BotItem(ChatErrors.messageFor(ChatErrors.Code.MAX_ACTIVE_REACHED, ChatErrors.Action.BOOK, null)),
+                ChipsItem(listOf(
+                    ChipOption("My appointments", Menu("VIEW_APPOINTMENTS")),
+                    ChipOption("Cancel appointment", Menu("CANCEL")),
+                )),
+            ), "ERROR_MAX_ACTIVE_REACHED")
+        }
+        return continueBooking(State.CollectingBook(u.date, u.doctorId, u.time), u.pastDate)
+    }
 
     private suspend fun continueBooking(start: State.CollectingBook, pastDate: Boolean = false): Turn {
         var s = start
