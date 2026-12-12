@@ -1,0 +1,142 @@
+[
+  {
+    "text": "nak cancel appt esok",
+    "intent": "CANCEL",
+    "confidence": 0.99709,
+    "probs": {
+      "BOOK": 0.001749,
+      "CANCEL": 0.99709,
+      "CLINIC_INFO": 7e-06,
+      "FALLBACK": 1.6e-05,
+      "FAQ": 0.000308,
+      "GREETING": 1.2e-05,
+      "VIEW_APPOINTMENTS": 0.000817
+    }
+  },
+  {
+    "text": "Book Dr Hanani lusa pukul 3 petang!",
+    "intent": "BOOK",
+    "confidence": 0.987024,
+    "probs": {
+      "BOOK": 0.987024,
+      "CANCEL": 0.002977,
+      "CLINIC_INFO": 0.001564,
+      "FALLBACK": 0.001547,
+      "FAQ": 0.001184,
+      "GREETING": 0.001661,
+      "VIEW_APPOINTMENTS": 0.004041
+    }
+  },
+  {
+    "text": "klinik buka pukul brp?",
+    "intent": "CLINIC_INFO",
+    "confidence": 0.999705,
+    "probs": {
+      "BOOK": 5e-06,
+      "CANCEL": 3e-06,
+      "CLINIC_INFO": 0.999705,
+      "FALLBACK": 2.6e-05,
+      "FAQ": 3.3e-05,
+      "GREETING": 1.3e-05,
+      "VIEW_APPOINTMENTS": 0.000216
+    }
+  },
+  {
+    "text": "macam mana nak check in",
+    "intent": "FAQ",
+    "confidence": 0.997558,
+    "probs": {
+      "BOOK": 2.8e-05,
+      "CANCEL": 9e-06,
+      "CLINIC_INFO": 0.000228,
+      "FALLBACK": 0.00035,
+      "FAQ": 0.997558,
+      "GREETING": 0.000134,
+      "VIEW_APPOINTMENTS": 0.001693
+    }
+  },
+  {
+    "text": "Assalamualaikum",
+    "intent": "GREETING",
+    "confidence": 0.995943,
+    "probs": {
+      "BOOK": 0.000165,
+      "CANCEL": 0.000104,
+      "CLINIC_INFO": 0.000584,
+      "FALLBACK": 0.002247,
+      "FAQ": 0.000714,
+      "GREETING": 0.995943,
+      "VIEW_APPOINTMENTS": 0.000243
+    }
+  },
+  {
+    "text": "saya demam dan batuk",
+    "intent": "FALLBACK",
+    "confidence": 0.973476,
+    "probs": {
+      "BOOK": 0.002965,
+      "CANCEL": 0.006246,
+      "CLINIC_INFO": 0.002229,
+      "FALLBACK": 0.973476,
+      "FAQ": 0.002301,
+      "GREETING": 0.004077,
+      "VIEW_APPOINTMENTS": 0.008706
+    }
+  },
+  {
+    "text": "bila appointment saya minggu ni",
+    "intent": "VIEW_APPOINTMENTS",
+    "confidence": 0.995803,
+    "probs": {
+      "BOOK": 0.002873,
+      "CANCEL": 0.000817,
+      "CLINIC_INFO": 1.5e-05,
+      "FALLBACK": 0.000334,
+      "FAQ": 9.6e-05,
+      "GREETING": 6.1e-05,
+      "VIEW_APPOINTMENTS": 0.995803
+    }
+  },
+  {
+    "text": "asdkjh qwe",
+    "intent": "FALLBACK",
+    "confidence": 0.948784,
+    "probs": {
+      "BOOK": 0.004554,
+      "CANCEL": 0.002647,
+      "CLINIC_INFO": 0.008876,
+      "FALLBACK": 0.948784,
+      "FAQ": 0.011652,
+      "GREETING": 0.018092,
+      "VIEW_APPOINTMENTS": 0.005395
+    }
+  },
+  {
+    "text": "",
+    "intent": "FALLBACK",
+    "confidence": 0.86475,
+    "probs": {
+      "BOOK": 0.011762,
+      "CANCEL": 0.006595,
+      "CLINIC_INFO": 0.025338,
+      "FALLBACK": 0.86475,
+      "FAQ": 0.036803,
+      "GREETING": 0.040418,
+      "VIEW_APPOINTMENTS": 0.014334
+    }
+  },
+  {
+    "text": "i can't come tmrw, pls cancel",
+    "intent": "CANCEL",
+    "confidence": 0.977759,
+    "probs": {
+      "BOOK": 0.009375,
+      "CANCEL": 0.977759,
+      "CLINIC_INFO": 0.005856,
+      "FALLBACK": 0.001507,
+      "FAQ": 0.004948,
+      "GREETING": 0.000284,
+      "VIEW_APPOINTMENTS": 0.000271
+    }
+  }
+]

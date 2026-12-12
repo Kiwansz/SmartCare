@@ -1,0 +1,601 @@
+text,intent
+nak buat appointment esok,BOOK
+book a doctor for tomorrow,BOOK
+saya nak jumpa doktor,BOOK
+boleh book slot hari jumaat,BOOK
+i want to make an appointment,BOOK
+tempah temujanji,BOOK
+nk book appt lusa pagi,BOOK
+need to see doctor this week,BOOK
+nak book appointment,BOOK
+book appointment,BOOK
+saya nak tempah temujanji dengan doktor,BOOK
+can i book a slot for monday,BOOK
+i need an appointment please,BOOK
+nak jumpa doctor petang ni,BOOK
+book dr hanani esok pukul 3,BOOK
+saya nak buat temujanji minggu depan,BOOK
+boleh saya buat appointment hari isnin,BOOK
+i would like to book a consultation,BOOK
+make appointment for friday morning,BOOK
+nak appointment pukul 10 pagi,BOOK
+tolong bookkan slot untuk saya,BOOK
+nk jumpa dr esk,BOOK
+can you book me in tomorrow afternoon,BOOK
+schedule a visit with the doctor,BOOK
+i want to see a doctor on tuesday,BOOK
+saya perlu temujanji baru,BOOK
+bole x nak book hari selasa,BOOK
+reserve a slot for me,BOOK
+new appointment please,BOOK
+nak buat booking,BOOK
+saya mahu berjumpa doktor esok pagi,BOOK
+any slot available tomorrow i want to book,BOOK
+ada slot kosong x nak book,BOOK
+book slot petang khamis,BOOK
+i wanna book an appt,BOOK
+bookkan appointment utk sy,BOOK
+nak tempah slot dengan dr ikhwan,BOOK
+want to book next week,BOOK
+nak daftar temujanji,BOOK
+help me make an appointment,BOOK
+book for 3pm tomorrow,BOOK
+nak jumpa doktor hari rabu pukul 2 petang,BOOK
+appointment baru untuk esok,BOOK
+"saya nak check up, boleh book?",BOOK
+i need to book a checkup,BOOK
+nak buat appt dgn doktor,BOOK
+boking appointment,BOOK
+booking for sabtu,BOOK
+can i get an appointment today,BOOK
+"nak datang klinik esok, tolong book slot",BOOK
+book me with any doctor,BOOK
+nak buat temujanji hari ini,BOOK
+batalkan temujanji saya,CANCEL
+cancel my appointment,CANCEL
+nak cancel appt esok,CANCEL
+"x jadi datang, batal je",CANCEL
+"i can't come, please cancel",CANCEL
+"tak dapat hadir, cancel booking",CANCEL
+cnsel appt,CANCEL
+cancel booking saya,CANCEL
+saya nak batalkan appointment,CANCEL
+please cancel my booking for friday,CANCEL
+tolong batalkan temujanji esok,CANCEL
+i want to cancel,CANCEL
+cancel appointment with dr hanani,CANCEL
+batal appointment hari isnin,CANCEL
+x dapat datang esok cancel ye,CANCEL
+nak batal booking,CANCEL
+cancel the appointment on tuesday,CANCEL
+i need to cancel my visit,CANCEL
+"tak jadi pergi klinik, batalkan",CANCEL
+"saya tak boleh datang, tolong cancel",CANCEL
+cancle my appt,CANCEL
+can you cancel my slot,CANCEL
+remove my appointment,CANCEL
+delete my booking,CANCEL
+batalkan tempahan saya,CANCEL
+nak cancel temujanji minggu depan,CANCEL
+"i won't make it, cancel please",CANCEL
+cancel tomorrow appointment,CANCEL
+"x jadi la, cancel",CANCEL
+batal je temujanji tu,CANCEL
+please drop my appointment,CANCEL
+cancel my 3pm appointment,CANCEL
+nak cancel booking pukul 10,CANCEL
+i have to cancel my checkup,CANCEL
+tolong cancelkan appointment saya,CANCEL
+cancelkan booking esok,CANCEL
+sy nak batal appt,CANCEL
+cancel appt lusa,CANCEL
+"cannot attend, cancel my booking",CANCEL
+"saya ada hal, batalkan temujanji",CANCEL
+"ada urusan, x dapat datang, cancel",CANCEL
+cancel my next appointment,CANCEL
+cancel the booking i made,CANCEL
+batalkan slot saya,CANCEL
+nak cancel je,CANCEL
+want to cancel the appointment,CANCEL
+batalkan booking dengan doktor ikhwan,CANCEL
+cancel la appointment saya,CANCEL
+please cancel,CANCEL
+bila appointment saya,VIEW_APPOINTMENTS
+show my appointments,VIEW_APPOINTMENTS
+ada temujanji tak minggu ni,VIEW_APPOINTMENTS
+when is my next visit,VIEW_APPOINTMENTS
+senarai temujanji saya,VIEW_APPOINTMENTS
+check my booking,VIEW_APPOINTMENTS
+my appointments,VIEW_APPOINTMENTS
+what appointments do i have,VIEW_APPOINTMENTS
+bila temujanji seterusnya,VIEW_APPOINTMENTS
+appointment saya pukul berapa,VIEW_APPOINTMENTS
+nak tengok appointment saya,VIEW_APPOINTMENTS
+view my bookings,VIEW_APPOINTMENTS
+lihat temujanji saya,VIEW_APPOINTMENTS
+do i have any appointment tomorrow,VIEW_APPOINTMENTS
+ada appointment x esok,VIEW_APPOINTMENTS
+check appointment,VIEW_APPOINTMENTS
+when is my appointment with dr hanani,VIEW_APPOINTMENTS
+apa temujanji saya,VIEW_APPOINTMENTS
+list my upcoming appointments,VIEW_APPOINTMENTS
+semak tempahan saya,VIEW_APPOINTMENTS
+my booking details,VIEW_APPOINTMENTS
+pukul berapa appointment esok,VIEW_APPOINTMENTS
+saya ada booking tak,VIEW_APPOINTMENTS
+tunjuk appointment saya,VIEW_APPOINTMENTS
+which doctor am i seeing,VIEW_APPOINTMENTS
+upcoming appointment,VIEW_APPOINTMENTS
+next appointment bila,VIEW_APPOINTMENTS
+show booking,VIEW_APPOINTMENTS
+nak check booking,VIEW_APPOINTMENTS
+what time is my appointment,VIEW_APPOINTMENTS
+is my appointment still on,VIEW_APPOINTMENTS
+appointment aku bila,VIEW_APPOINTMENTS
+bila kena datang klinik,VIEW_APPOINTMENTS
+when do i need to come in,VIEW_APPOINTMENTS
+ada temujanji hari jumaat tak,VIEW_APPOINTMENTS
+check slot yang saya dah book,VIEW_APPOINTMENTS
+did my booking go through,VIEW_APPOINTMENTS
+dah book ke belum,VIEW_APPOINTMENTS
+my schedule,VIEW_APPOINTMENTS
+jadual temujanji saya,VIEW_APPOINTMENTS
+tarikh appointment saya,VIEW_APPOINTMENTS
+date of my appointment,VIEW_APPOINTMENTS
+how many appointments do i have,VIEW_APPOINTMENTS
+appointment minggu depan ada x,VIEW_APPOINTMENTS
+sy ada appt bila,VIEW_APPOINTMENTS
+show me my booked slots,VIEW_APPOINTMENTS
+nak tau appointment saya,VIEW_APPOINTMENTS
+kod check in saya,VIEW_APPOINTMENTS
+my visits,VIEW_APPOINTMENTS
+appointment saya dengan doktor siapa,VIEW_APPOINTMENTS
+klinik buka pukul berapa,CLINIC_INFO
+what time does the clinic open,CLINIC_INFO
+alamat klinik di mana,CLINIC_INFO
+clinic phone number,CLINIC_INFO
+waktu operasi,CLINIC_INFO
+where is the clinic,CLINIC_INFO
+nombor telefon klinik,CLINIC_INFO
+opening hours,CLINIC_INFO
+clinic hours,CLINIC_INFO
+klinik tutup pukul berapa,CLINIC_INFO
+what time do you close,CLINIC_INFO
+is the clinic open today,CLINIC_INFO
+klinik buka hari ahad tak,CLINIC_INFO
+are you open on sunday,CLINIC_INFO
+location of the clinic,CLINIC_INFO
+klinik kat mana,CLINIC_INFO
+how to get to the clinic,CLINIC_INFO
+nak call klinik,CLINIC_INFO
+contact number,CLINIC_INFO
+no tel klinik,CLINIC_INFO
+waktu buka klinik,CLINIC_INFO
+operating hours,CLINIC_INFO
+klinik buka x hari ni,CLINIC_INFO
+what is the clinic address,CLINIC_INFO
+alamat,CLINIC_INFO
+clinic location,CLINIC_INFO
+phone number please,CLINIC_INFO
+email klinik,CLINIC_INFO
+how can i contact the clinic,CLINIC_INFO
+klinik buka cuti umum tak,CLINIC_INFO
+open on public holiday,CLINIC_INFO
+bukak pukul berapa,CLINIC_INFO
+pkl brp klinik buka,CLINIC_INFO
+when do you open,CLINIC_INFO
+clinic open saturday,CLINIC_INFO
+sabtu buka tak,CLINIC_INFO
+nama klinik apa,CLINIC_INFO
+what is the clinic name,CLINIC_INFO
+info klinik,CLINIC_INFO
+clinic information,CLINIC_INFO
+where are you located,CLINIC_INFO
+tutup hari apa,CLINIC_INFO
+which days are you closed,CLINIC_INFO
+hubungi klinik,CLINIC_INFO
+call the clinic,CLINIC_INFO
+nombor klinik,CLINIC_INFO
+lunch break pukul berapa,CLINIC_INFO
+klinik buka sampai pukul berapa,CLINIC_INFO
+how late are you open,CLINIC_INFO
+address of smartcare clinic,CLINIC_INFO
+macam mana nak check in,FAQ
+how do i check in,FAQ
+apa kena bawa masa datang,FAQ
+what is the cancel policy,FAQ
+berapa lama boleh lambat,FAQ
+how early should i arrive,FAQ
+kalau lupa password macam mana,FAQ
+how do i book an appointment in the app,FAQ
+macam mana nak buat appointment,FAQ
+how do i cancel,FAQ
+macam mana nak cancel temujanji,FAQ
+can i cancel on the same day,FAQ
+berapa jam sebelum boleh cancel,FAQ
+what happens if i dont show up,FAQ
+kalau tak datang apa jadi,FAQ
+what if i am late,FAQ
+lambat 15 minit boleh lagi ke,FAQ
+what documents should i bring,FAQ
+perlu bawa ic ke,FAQ
+do i need to bring my ic,FAQ
+how to change my phone number,FAQ
+macam mana nak tukar nombor telefon,FAQ
+forgot password,FAQ
+lupa kata laluan,FAQ
+how to reset password,FAQ
+what is the check in code,FAQ
+apa itu kod check in,FAQ
+where do i find my check in code,FAQ
+how many appointments can i book,FAQ
+berapa banyak appointment boleh book,FAQ
+is there a limit on bookings,FAQ
+how early must i come,FAQ
+boleh datang awal ke,FAQ
+grace period berapa minit,FAQ
+what is the no show policy,FAQ
+apa polisi pembatalan,FAQ
+how does the queue work,FAQ
+can someone else check in for me,FAQ
+how long is the consultation,FAQ
+berapa lama konsultasi,FAQ
+how to update my profile,FAQ
+macam mana nak tukar profile,FAQ
+kenapa tak boleh book,FAQ
+why can't i book,FAQ
+apa maksud slot penuh,FAQ
+what does full mean on a slot,FAQ
+how do i use the app,FAQ
+cara guna app ni,FAQ
+macam mana nak daftar akaun,FAQ
+how to register,FAQ
+email tak sampai kod reset,FAQ
+i didn't receive the reset code,FAQ
+is walk in allowed,FAQ
+boleh walk in tak,FAQ
+hi,GREETING
+hello,GREETING
+assalamualaikum,GREETING
+selamat pagi,GREETING
+hai,GREETING
+hey there,GREETING
+helo,GREETING
+hello there,GREETING
+good morning,GREETING
+good afternoon,GREETING
+good evening,GREETING
+selamat petang,GREETING
+selamat malam,GREETING
+salam,GREETING
+assalamualaikum wbt,GREETING
+waalaikumsalam,GREETING
+hi smartcare,GREETING
+hello bot,GREETING
+hey,GREETING
+hye,GREETING
+hai bot,GREETING
+salam sejahtera,GREETING
+morning,GREETING
+yo,GREETING
+hi there,GREETING
+hello anyone there,GREETING
+ada orang tak,GREETING
+hi saya nak tanya,GREETING
+selamat tengahari,GREETING
+howdy,GREETING
+greetings,GREETING
+sup,GREETING
+hey smartcare,GREETING
+hallo,GREETING
+hellooo,GREETING
+hiii,GREETING
+slmt pagi,GREETING
+aslmkm,GREETING
+askum,GREETING
+good day,GREETING
+hi admin,GREETING
+hai apa khabar,GREETING
+apa khabar,GREETING
+how are you,GREETING
+hello smartcare assistant,GREETING
+terima kasih,FALLBACK
+asdfgh,FALLBACK
+what is the weather,FALLBACK
+saya demam dan sakit kepala,FALLBACK
+tolong saya,FALLBACK
+cuaca hari ini,FALLBACK
+bagi resepi nasi goreng,FALLBACK
+thank you,FALLBACK
+thanks,FALLBACK
+ok,FALLBACK
+okay,FALLBACK
+qwerty,FALLBACK
+12345,FALLBACK
+lol,FALLBACK
+haha,FALLBACK
+siapa nama kamu,FALLBACK
+who are you,FALLBACK
+tell me a joke,FALLBACK
+what is 2 plus 2,FALLBACK
+sakit perut,FALLBACK
+i have a fever,FALLBACK
+my chest hurts,FALLBACK
+sakit dada,FALLBACK
+batuk dah 3 hari,FALLBACK
+what medicine should i take,FALLBACK
+ubat apa untuk selsema,FALLBACK
+can you diagnose me,FALLBACK
+i feel dizzy,FALLBACK
+anak saya muntah,FALLBACK
+how to lose weight,FALLBACK
+berapa harga emas,FALLBACK
+football score,FALLBACK
+siapa menang bola semalam,FALLBACK
+i love you,FALLBACK
+bosan,FALLBACK
+nothing,FALLBACK
+test,FALLBACK
+testing 123,FALLBACK
+hmm,FALLBACK
+???,FALLBACK
+bye,FALLBACK
+selamat tinggal,FALLBACK
+jumpa lagi,FALLBACK
+kau bodoh,FALLBACK
+what is the capital of malaysia,FALLBACK
+translate this to english,FALLBACK
+nak order makanan,FALLBACK
+kereta saya rosak,FALLBACK
+where to buy a phone,FALLBACK
+recommend a movie,FALLBACK
+lagu best apa,FALLBACK
+i am sad,FALLBACK
+saya stress,FALLBACK
+berapa umur kamu,FALLBACK
+can you write code,FALLBACK
+write an essay for me,FALLBACK
+harga minyak hari ini,FALLBACK
+pinjam duit boleh,FALLBACK
+jkjkjk,FALLBACK
+aaaaa,FALLBACK
+k,FALLBACK
+ya,FALLBACK
+tak,FALLBACK
+no,FALLBACK
+yes,FALLBACK
+entah,FALLBACK
+nvm,FALLBACK
+xde apa,FALLBACK
+susah nak bernafas,FALLBACK
+my baby has a rash,FALLBACK
+tekanan darah tinggi,FALLBACK
+is panadol safe,FALLBACK
+dos ubat berapa,FALLBACK
+saya nak buat appointment dengan doktor syirah,BOOK
+nak book untuk hari khamis pagi,BOOK
+i want an appointment next friday,BOOK
+can i see a doctor tomorrow morning,BOOK
+please book an appointment for me,BOOK
+book a slot at 11am,BOOK
+nak jumpa doctor minggu ni,BOOK
+boleh tak saya book appointment petang esok,BOOK
+i need to see a gp,BOOK
+saya nak consult doktor,BOOK
+nak buat check up minggu depan,BOOK
+set up an appointment,BOOK
+arrange a visit for me tomorrow,BOOK
+i'd like a slot on wednesday afternoon,BOOK
+nak ambil appointment,BOOK
+saya nak ambil slot pukul 9 pagi,BOOK
+booking baru untuk lusa,BOOK
+nak tempah appointment utk mak saya,BOOK
+can i come in on thursday,BOOK
+any free time to see the doctor tomorrow,BOOK
+schedule me for next week,BOOK
+nak jumpa doktor ikhwan petang khamis,BOOK
+book with doctor hanani,BOOK
+appointment please,BOOK
+saya nak book,BOOK
+i would like an appointment,BOOK
+make a booking for me,BOOK
+nak buat appointment baru,BOOK
+tempahkan slot pagi esok,BOOK
+dapatkan saya temujanji,BOOK
+nak reserve slot isnin,BOOK
+cancel booking pukul 3 petang,CANCEL
+saya tak jadi datang esok,CANCEL
+batalkan appointment dengan doktor hanani,CANCEL
+i no longer need the appointment,CANCEL
+please cancel tomorrow's booking,CANCEL
+cancel my appointment on friday,CANCEL
+nak cancel appointment saya,CANCEL
+tak payah la appointment tu batal je,CANCEL
+saya nak batal temujanji hari khamis,CANCEL
+i changed my mind cancel the booking,CANCEL
+cancel all my bookings,CANCEL
+i want to cancel my slot with dr ikhwan,CANCEL
+batalkan appt lusa,CANCEL
+cancel booking minggu depan,CANCEL
+can't make it tomorrow please cancel,CANCEL
+tolong cancel booking saya,CANCEL
+batal booking esok pagi,CANCEL
+i need to cancel tomorrow,CANCEL
+cancel appointment please,CANCEL
+cancel temujanji,CANCEL
+batalkan je,CANCEL
+nak batalkan booking pukul 9,CANCEL
+withdraw my booking,CANCEL
+cancel my reservation,CANCEL
+x nak appointment tu lagi,CANCEL
+tak nak datang dah cancel kan,CANCEL
+sy x dpt dtg cancel,CANCEL
+cancel the 10am slot,CANCEL
+please cancel my visit on monday,CANCEL
+check my appointment status,VIEW_APPOINTMENTS
+apa status booking saya,VIEW_APPOINTMENTS
+when am i seeing the doctor,VIEW_APPOINTMENTS
+pukul berapa saya kena datang esok,VIEW_APPOINTMENTS
+what day is my appointment,VIEW_APPOINTMENTS
+my upcoming bookings,VIEW_APPOINTMENTS
+show my bookings please,VIEW_APPOINTMENTS
+list appointment saya,VIEW_APPOINTMENTS
+ada appointment tak saya,VIEW_APPOINTMENTS
+nak semak temujanji,VIEW_APPOINTMENTS
+saya ada temujanji dengan siapa,VIEW_APPOINTMENTS
+appointment saya bila ye,VIEW_APPOINTMENTS
+bila booking saya,VIEW_APPOINTMENTS
+do i have a booking,VIEW_APPOINTMENTS
+any appointment this week,VIEW_APPOINTMENTS
+tengok booking saya,VIEW_APPOINTMENTS
+view appointments,VIEW_APPOINTMENTS
+my next booking,VIEW_APPOINTMENTS
+booking saya pukul berapa,VIEW_APPOINTMENTS
+which day did i book,VIEW_APPOINTMENTS
+nak tahu tarikh temujanji,VIEW_APPOINTMENTS
+did i book anything,VIEW_APPOINTMENTS
+show my check in code,VIEW_APPOINTMENTS
+apa kod check in appointment saya,VIEW_APPOINTMENTS
+appointment esok pukul berapa ye,VIEW_APPOINTMENTS
+semak appointment,VIEW_APPOINTMENTS
+upcoming visits,VIEW_APPOINTMENTS
+history appointment saya,VIEW_APPOINTMENTS
+clinic opening time,CLINIC_INFO
+waktu klinik,CLINIC_INFO
+jam berapa klinik buka,CLINIC_INFO
+klinik buka hari isnin,CLINIC_INFO
+are you open now,CLINIC_INFO
+klinik dah buka ke,CLINIC_INFO
+open tomorrow,CLINIC_INFO
+klinik buka esok tak,CLINIC_INFO
+address please,CLINIC_INFO
+alamat penuh klinik,CLINIC_INFO
+where can i find the clinic,CLINIC_INFO
+lokasi klinik,CLINIC_INFO
+nak pergi klinik macam mana,CLINIC_INFO
+how do i contact you,CLINIC_INFO
+telefon klinik,CLINIC_INFO
+contact the clinic,CLINIC_INFO
+what is your number,CLINIC_INFO
+office hours,CLINIC_INFO
+klinik tutup hari apa,CLINIC_INFO
+what days are you open,CLINIC_INFO
+hari apa klinik buka,CLINIC_INFO
+pukul berapa tutup,CLINIC_INFO
+closing time,CLINIC_INFO
+klinik buka malam tak,CLINIC_INFO
+clinic email address,CLINIC_INFO
+nama dan alamat klinik,CLINIC_INFO
+where is smartcare,CLINIC_INFO
+clinic details,CLINIC_INFO
+waktu rehat klinik,CLINIC_INFO
+what happens if i miss my appointment,FAQ
+kalau terlepas appointment,FAQ
+how late can i be,FAQ
+berapa minit boleh lewat,FAQ
+cancel policy apa,FAQ
+can i cancel anytime,FAQ
+until when can i cancel,FAQ
+bila last boleh cancel,FAQ
+do i need to come early,FAQ
+perlu datang awal berapa minit,FAQ
+how to check in at the clinic,FAQ
+check in macam mana,FAQ
+where is my check in code shown,FAQ
+check in code tu apa,FAQ
+how to change password,FAQ
+tukar password macam mana,FAQ
+reset password,FAQ
+forgot my password,FAQ
+how to update phone number,FAQ
+tukar no telefon,FAQ
+barang apa perlu dibawa,FAQ
+need to bring anything,FAQ
+how many bookings can i have at once,FAQ
+had booking berapa,FAQ
+why is my booking limited,FAQ
+why cannot book more,FAQ
+apa jadi kalau no show,FAQ
+does the clinic accept walk in,FAQ
+walk in boleh ke,FAQ
+how long does a consultation take,FAQ
+can i book for my family,FAQ
+boleh book untuk orang lain,FAQ
+how to use smartcare,FAQ
+macam mana nak guna chatbot ni,FAQ
+how do i sign up,FAQ
+cara daftar,FAQ
+heyy,GREETING
+hi hi,GREETING
+salam semua,GREETING
+selamat sejahtera,GREETING
+hi assistant,GREETING
+hey bot,GREETING
+oi,GREETING
+helo bot,GREETING
+good evening smartcare,GREETING
+selamat petang smartcare,GREETING
+hey hello,GREETING
+hi good afternoon,GREETING
+salam alaik,GREETING
+evening,GREETING
+afternoon,GREETING
+hai awak,GREETING
+hello how are you,GREETING
+apa khabar smartcare,GREETING
+assalamualaikum smartcare,GREETING
+salam smartcare,GREETING
+hi there friend,GREETING
+thank you so much,FALLBACK
+terima kasih banyak,FALLBACK
+ok terima kasih,FALLBACK
+noted,FALLBACK
+baik,FALLBACK
+alright,FALLBACK
+sure,FALLBACK
+cool,FALLBACK
+nice,FALLBACK
+good job,FALLBACK
+siapa buat app ni,FALLBACK
+are you a robot,FALLBACK
+are you human,FALLBACK
+what is your name,FALLBACK
+sakit gigi,FALLBACK
+gatal gatal kulit,FALLBACK
+my head hurts,FALLBACK
+i cut my finger,FALLBACK
+anak demam panas,FALLBACK
+batuk berdarah,FALLBACK
+sesak nafas,FALLBACK
+emergency,FALLBACK
+kecemasan,FALLBACK
+accident,FALLBACK
+ubat batuk,FALLBACK
+can i take paracetamol,FALLBACK
+how much medicine,FALLBACK
+is my blood test normal,FALLBACK
+result lab saya,FALLBACK
+what is diabetes,FALLBACK
+nak kurus,FALLBACK
+resepi kek,FALLBACK
+where to eat,FALLBACK
+best restaurant nearby,FALLBACK
+cerita lawak,FALLBACK
+what day is today,FALLBACK
+hari ni hari apa,FALLBACK
+weather tomorrow,FALLBACK
+nak tengok wayang,FALLBACK
+saham naik tak,FALLBACK
+bitcoin price,FALLBACK
+who won the election,FALLBACK
+siapa perdana menteri,FALLBACK
+hello world program,FALLBACK
+xyz,FALLBACK
+fdsfsdf,FALLBACK
+lkjhg,FALLBACK
+....,FALLBACK
+:),FALLBACK
+ok bye,FALLBACK
+tata,FALLBACK
+goodbye,FALLBACK
+night,FALLBACK
