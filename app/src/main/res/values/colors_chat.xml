@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chat screen (SmartCare Assistant). Bubble colours from docs/SMARTCARE_CHATBOT_TASK.md section 10. -->
+<resources>
+    <color name="chat_page">#F4F8FC</color>
+    <color name="chat_user_bubble">#0770A0</color>
+    <color name="chat_chip_text">#065F88</color>
+    <color name="chat_send_off">#C3D2E4</color>
+    <color name="chat_online">#4ADE80</color>
+    <color name="chat_day_bg">#E5EBF2</color>
+    <color name="chat_safety_border">#F3C7C2</color>
+    <color name="chat_notice_border">#EED08A</color>
+    <color name="chat_success">#1E8A47</color>
+    <color name="chat_danger">#B42318</color>
+</resources>

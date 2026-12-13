@@ -153,6 +153,16 @@
                 android:layout_width="match_parent"
                 android:text="@string/action_continue"
                 app:icon="@drawable/ic_sc_arrow" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnInsights"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/insights_link" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

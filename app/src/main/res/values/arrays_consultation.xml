@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Doctor consultation dropdowns. Each label list has a code list in the SAME order.
+     The codes go to medical_history.complaint_category / diagnosis_category for reports
+     (docs/SMARTCARE_REPORTS_TASK.md section 5). The last label of each list is "Others". -->
+<resources>
+    <string name="consultation_others">Others</string>
+
+    <string-array name="consultation_complaints">
+        <item>Fever</item>
+        <item>Cough</item>
+        <item>Sore throat</item>
+        <item>Runny or blocked nose</item>
+        <item>Headache</item>
+        <item>Dizziness</item>
+        <item>Abdominal pain</item>
+        <item>Nausea or vomiting</item>
+        <item>Diarrhoea</item>
+        <item>Chest pain</item>
+        <item>Shortness of breath</item>
+        <item>Back pain</item>
+        <item>Joint or muscle pain</item>
+        <item>Skin rash or itch</item>
+        <item>Eye redness or pain</item>
+        <item>Ear pain</item>
+        <item>Painful urination</item>
+        <item>Fatigue</item>
+        <item>Injury</item>
+        <item>Health check-up</item>
+        <item>@string/consultation_others</item>
+    </string-array>
+    <string-array name="consultation_complaint_codes" translatable="false">
+        <item>FEVER</item>
+        <item>COUGH_FLU</item>
+        <item>COUGH_FLU</item>
+        <item>COUGH_FLU</item>
+        <item>HEADACHE</item>
+        <item>HEADACHE</item>
+        <item>STOMACH</item>
+        <item>STOMACH</item>
+        <item>STOMACH</item>
+        <item>CHEST_BREATHING</item>
+        <item>CHEST_BREATHING</item>
+        <item>MUSCLE_JOINT</item>
+        <item>MUSCLE_JOINT</item>
+        <item>SKIN</item>
+        <item>EYE_EAR</item>
+        <item>EYE_EAR</item>
+        <item>URINARY</item>
+        <item>OTHER</item>
+        <item>INJURY</item>
+        <item>CHECKUP</item>
+        <item>OTHER</item>
+    </string-array>
+
+    <string-array name="consultation_diagnoses">
+        <item>Acute upper respiratory tract infection</item>
+        <item>Acute pharyngitis or tonsillitis</item>
+        <item>Influenza-like illness</item>
+        <item>Acute bronchitis</item>
+        <item>Allergic rhinitis</item>
+        <item>Asthma</item>
+        <item>Acute gastroenteritis</item>
+        <item>Gastritis or dyspepsia</item>
+        <item>Urinary tract infection</item>
+        <item>Tension-type headache</item>
+        <item>Migraine</item>
+        <item>Hypertension</item>
+        <item>Type 2 diabetes mellitus</item>
+        <item>Musculoskeletal pain</item>
+        <item>Dermatitis or eczema</item>
+        <item>Acute conjunctivitis</item>
+        <item>Otitis media</item>
+        <item>Viral fever</item>
+        <item>@string/consultation_others</item>
+    </string-array>
+    <string-array name="consultation_diagnosis_codes" translatable="false">
+        <item>URTI</item>
+        <item>PHARYNGITIS_TONSILLITIS</item>
+        <item>ILI</item>
+        <item>BRONCHITIS</item>
+        <item>ALLERGIC_RHINITIS</item>
+        <item>ASTHMA</item>
+        <item>GASTROENTERITIS</item>
+        <item>GASTRITIS_DYSPEPSIA</item>
+        <item>UTI</item>
+        <item>TENSION_HEADACHE</item>
+        <item>MIGRAINE</item>
+        <item>HYPERTENSION</item>
+        <item>T2DM</item>
+        <item>MUSCULOSKELETAL</item>
+        <item>DERMATITIS</item>
+        <item>CONJUNCTIVITIS</item>
+        <item>OTITIS_MEDIA</item>
+        <item>VIRAL_FEVER</item>
+        <item>OTHER</item>
+    </string-array>
+
+    <!-- Index = days for 0 to 7. The last item (index 8) is "Other" (8 to 30 days). -->
+    <string-array name="consultation_mc_options">
+        <item>No MC</item>
+        <item>1 day</item>
+        <item>2 days</item>
+        <item>3 days</item>
+        <item>4 days</item>
+        <item>5 days</item>
+        <item>6 days</item>
+        <item>7 days</item>
+        <item>Other</item>
+    </string-array>
+</resources>

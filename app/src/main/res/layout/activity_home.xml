@@ -305,6 +305,13 @@
                     android:layout_marginStart="5dp"
                     android:layout_weight="1" />
             </LinearLayout>
+
+            <include
+                android:id="@+id/tileInsights"
+                layout="@layout/view_home_tile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
         </LinearLayout>
     </ScrollView>
 

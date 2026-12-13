@@ -61,6 +61,11 @@
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+        <!-- Module 6: SmartCare Assistant (chatbot), from the home "Ask SmartCare" tile -->
+        <activity
+            android:name=".chat.ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Patient profile -->
         <activity
             android:name=".ProfileActivity"
@@ -90,6 +95,10 @@
         <activity
             android:name=".MedicalRecordsActivity"
             android:exported="false" />
+        <activity
+            android:name=".VisitRecordsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCare.Staff" />
         <activity
             android:name=".DemoConsultationActivity"
             android:exported="false"
@@ -123,6 +132,10 @@
             android:exported="false"
             android:theme="@style/Theme.SmartCare.Patient" />
         <activity
+            android:name=".RescheduleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCare.Patient" />
+        <activity
             android:name=".StaffBookActivity"
             android:exported="false"
             android:theme="@style/Theme.SmartCare.Staff"
@@ -130,6 +143,12 @@
 
         <receiver
             android:name=".util.ApptReminderReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".ReviewsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ClinicInsightsActivity"
             android:exported="false" />
 
         <!-- Attendance, Reminder, Follow-up: STAFF screens (navy) -->

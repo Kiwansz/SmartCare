@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Section heading on the doctor's one-page consultation form. -->
+    <style name="SmartCare.Text.SectionHeading" parent="">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+</resources>

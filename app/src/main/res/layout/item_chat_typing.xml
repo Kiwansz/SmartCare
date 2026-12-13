@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="4dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:id="@+id/typingBubble"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_chat_bot"
+        android:contentDescription="@string/chat_typing"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp">
+
+        <View android:id="@+id/dot1" android:layout_width="9dp" android:layout_height="9dp"
+            android:background="@drawable/bg_chat_typing_dot" />
+        <View android:id="@+id/dot2" android:layout_width="9dp" android:layout_height="9dp"
+            android:layout_marginStart="6dp" android:background="@drawable/bg_chat_typing_dot" />
+        <View android:id="@+id/dot3" android:layout_width="9dp" android:layout_height="9dp"
+            android:layout_marginStart="6dp" android:background="@drawable/bg_chat_typing_dot" />
+    </LinearLayout>
+</FrameLayout>

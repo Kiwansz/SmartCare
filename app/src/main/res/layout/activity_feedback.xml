@@ -66,18 +66,27 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:hint="@string/clinic_feedback_comment_hint">
+                android:hint="@string/clinic_feedback_comment_hint"
+                app:counterEnabled="true"
+                app:counterMaxLength="500">
 
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etComment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="500"
+                    android:minLines="4" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etComment"
+            <TextView
+                android:id="@+id/tvCommentNote"
+                style="@style/SmartCare.Text.Sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top|start"
-                android:inputType="textCapSentences|textMultiLine"
-                android:maxLength="500"
-                android:minLines="4" />
+                android:layout_marginTop="6dp"
+                android:text="@string/feedback_comment_note" />
 
             <TextView
                 android:id="@+id/tvInfo"
@@ -110,6 +119,15 @@
                 style="@style/SmartCare.Button.Pill"
                 android:layout_width="match_parent"
                 android:text="@string/clinic_feedback_submit" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSeeReviews"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/feedback_see_reviews" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -11,6 +11,9 @@ data class FeedbackItem(val appointmentId: Int, val rating: Int, val comment: St
 /** Feedback. One feedback per completed appointment. */
 object FeedbackRepository {
 
+    /** Same limit as feedback.comment in the database. */
+    const val MAX_COMMENT = 500
+
     private val db get() = SupabaseProvider.client.postgrest
 
     /** The patient's own feedback for this appointment, or null if none was given yet. */
@@ -26,9 +29,15 @@ object FeedbackRepository {
         }
     }
 
+    /** Public summary: average, star counts and the latest approved comments, without names. */
+    suspend fun getSummary(): Result<FeedbackSummary> = runCatching {
+        PublicReports.parseFeedbackSummary(rpcCall("get_feedback_summary"))
+    }
+
     /** Saves 1 to 5 stars and an optional comment. The database checks the appointment is yours and completed. */
     suspend fun submit(appointmentId: Int, rating: Int, comment: String): Result<Unit> = runCatching {
         if (rating !in 1..5) throw SmartCareUserError("Please choose between 1 and 5 stars.")
+        if (comment.trim().length > MAX_COMMENT) throw SmartCareUserError("Please keep your comment to $MAX_COMMENT characters.")
         rpcCall("submit_feedback", buildJsonObject {
             put("p_appointment_id", appointmentId)
             put("p_rating", rating)

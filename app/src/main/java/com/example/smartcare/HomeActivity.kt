@@ -44,12 +44,17 @@ class HomeActivity : BaseActivity() {
         setupTile(R.id.tileBook, R.drawable.ic_sc_plus, R.string.tile_book, R.string.tile_book_sub) {
             startActivity(Intent(this, PatientAppointmentsActivity::class.java))
         }
-        setupTile(R.id.tileChat, R.drawable.ic_sc_chat, R.string.tile_chat, R.string.tile_chat_sub, chat = true)
+        setupTile(R.id.tileChat, R.drawable.ic_sc_chat, R.string.tile_chat, R.string.tile_chat_sub, chat = true) {
+            startActivity(Intent(this, com.example.smartcare.chat.ChatActivity::class.java))
+        }
         setupTile(R.id.tileFollowups, R.drawable.ic_sc_loop, R.string.tile_followups, R.string.tile_followups_sub) {
             startActivity(Intent(this, PatientFollowUpsActivity::class.java))
         }
         setupTile(R.id.tileRecords, R.drawable.ic_sc_file, R.string.tile_records, R.string.tile_records_sub) {
             startActivity(Intent(this, MedicalRecordsActivity::class.java))
+        }
+        setupTile(R.id.tileInsights, R.drawable.ic_sc_pulse, R.string.insights_title, R.string.insights_tile_sub) {
+            startActivity(Intent(this, ClinicInsightsActivity::class.java))
         }
 
         findViewById<View>(R.id.btnBell).setOnClickListener {

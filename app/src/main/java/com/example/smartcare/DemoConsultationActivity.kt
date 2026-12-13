@@ -8,6 +8,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
+import com.example.smartcare.data.ConsultationRepository
+import com.example.smartcare.data.DoctorQueueRepository
+import com.example.smartcare.data.QueueVisit
+import com.example.smartcare.data.userMessage
+import kotlinx.coroutines.launch
+import com.example.smartcare.ui.SmartDropdown
 import com.example.smartcare.ui.SmartField
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -22,13 +29,20 @@ class DemoConsultationActivity : BaseActivity() {
     private val samples by lazy { getSharedPreferences("fictional_consultations", MODE_PRIVATE) }
     private val format = DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm", Locale.forLanguageTag("en-MY"))
     private val patientView get() = intent.getBooleanExtra(PATIENT_VIEW, false)
+    /** Real appointment id, or 0 for the fictional Workshop 2 patients. */
+    private val appointmentId get() = intent.getIntExtra(APPOINTMENT_ID, 0)
+    private val isReal get() = appointmentId > 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (patientView) setTheme(R.style.Theme_SmartCare_Patient)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_demo_consultation)
         val mode = intent.getStringExtra(MODE)
-        val patient = patients.find { it.key == intent.getStringExtra(PATIENT) }
+        val time0 = intent.getStringExtra(TIME)?.let(LocalDateTime::parse)
+        val patient = if (isReal && time0 != null)
+            Patient("appointment_$appointmentId", intent.getStringExtra(REAL_NAME).orEmpty(), time0.hour, time0.minute)
+        else patients.find { it.key == intent.getStringExtra(PATIENT) }
+        val realQueue = mode == null
         setupHeader(
             when (mode) {
                 FORM -> R.string.demo_consultation
@@ -37,9 +51,14 @@ class DemoConsultationActivity : BaseActivity() {
                 DETAIL -> R.string.medical_details_title
                 else -> R.string.feature_todays_patients
             },
-            R.string.demo_fictional
+            if (isReal || realQueue) R.string.queue_subtitle else R.string.demo_fictional
         )
-        if (mode == null || mode == PATIENTS_HISTORY) {
+        if (isReal || realQueue) findViewById<TextView>(R.id.demoNotice).setText(R.string.queue_notice)
+        if (realQueue) {
+            showRealQueue()
+            return
+        }
+        if (mode == PATIENTS_HISTORY) {
             showQueue()
             return
         }
@@ -101,40 +120,128 @@ class DemoConsultationActivity : BaseActivity() {
         render()
     }
 
-    private var step = 0
+    /** Today's real patients for the logged-in doctor (Today's patients tile and View All). */
+    private fun showRealQueue() {
+        val search = findViewById<SmartField>(R.id.demoSearch)
+        search.isVisible = true
+        val today = LocalDate.now(malaysia)
+        var visits: List<QueueVisit> = emptyList()
+        fun render() {
+            list.removeAllViews()
+            findViewById<View>(R.id.demoEmpty).isVisible = false
+            val results = visits.filter { it.start.toLocalDate() == today && it.patientName.contains(search.text.trim(), ignoreCase = true) }
+                .sortedWith(compareBy({ it.done }, { !it.checkedIn }, { it.start }))
+            if (results.isEmpty()) showEmpty(R.string.queue_none_today)
+            val doctor = intent.getStringExtra(DOCTOR_NAME).orEmpty()
+            for (visit in results) {
+                val card = layoutInflater.inflate(R.layout.item_demo_consultation_patient, list, false)
+                bindQueueCard(this, card, visit, next = false, doctorName = doctor)
+                list.addView(card)
+            }
+        }
+        search.editText.doAfterTextChanged { render() }
+        showEmpty(R.string.queue_loading)
+        lifecycleScope.launch {
+            DoctorQueueRepository.schedule(days = 0)
+                .onSuccess { visits = it; render() }
+                .onFailure { showEmpty(R.string.queue_load_failed) }
+        }
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        // Back from a finished consultation: show the new status.
+        if (intent.getStringExtra(MODE) == null) recreate()
+    }
+
     private val medicationRows by lazy { findViewById<LinearLayout>(R.id.demoMedications) }
-    private val medicationRequired by lazy { findViewById<android.widget.CheckBox>(R.id.demoMedicationRequired) }
-    private val mcRequired by lazy { findViewById<android.widget.CheckBox>(R.id.demoMcRequired) }
+    private val complaintField by lazy { findViewById<SmartDropdown>(R.id.demoComplaint) }
+    private val complaintOther by lazy { findViewById<SmartField>(R.id.demoComplaintOther) }
+    private val diagnosisField by lazy { findViewById<SmartDropdown>(R.id.demoDiagnosis) }
+    private val diagnosisOther by lazy { findViewById<SmartField>(R.id.demoDiagnosisOther) }
+    private val mcField by lazy { findViewById<SmartDropdown>(R.id.demoMcOption) }
+    private val mcOtherDays by lazy { findViewById<SmartField>(R.id.demoMcOtherDays) }
+    private val complaintOptions by lazy { resources.getStringArray(R.array.consultation_complaints).toList() }
+    private val complaintCodes by lazy { resources.getStringArray(R.array.consultation_complaint_codes).toList() }
+    private val diagnosisOptions by lazy { resources.getStringArray(R.array.consultation_diagnoses).toList() }
+    private val diagnosisCodes by lazy { resources.getStringArray(R.array.consultation_diagnosis_codes).toList() }
     private val leaveStart by lazy { LocalDate.now(malaysia) }
-    private var leaveDays = 1
 
     private fun showForm(patient: Patient, time: LocalDateTime, state: Bundle?) {
         showContext(patient, time)
         findViewById<TextView>(R.id.demoCheckIn).isVisible = true
-        findViewById<View>(R.id.demoWizard).isVisible = true
-        val complaint = findViewById<SmartField>(R.id.demoComplaint)
-        val diagnosis = findViewById<SmartField>(R.id.demoDiagnosis)
+        findViewById<View>(R.id.demoForm).isVisible = true
         val notes = findViewById<SmartField>(R.id.demoNotes)
-        val key = "${patient.key}/$time"
-        val existing = samples.getString(key, null)?.let(::JSONObject)
-        existing?.let {
-            complaint.text = it.optString("complaint")
-            diagnosis.text = it.optString("diagnosis")
-            notes.text = it.optString("notes")
-        }
-        state?.let {
-            complaint.text = it.getString("complaint").orEmpty()
-            diagnosis.text = it.getString("diagnosis").orEmpty()
-            notes.text = it.getString("notes").orEmpty()
-        }
-        findViewById<View>(R.id.demoOpenHistory).setOnClickListener { open(HISTORY, patient) }
-        val groups = listOf(R.id.demoForm, R.id.demoPrescriptionStep, R.id.demoMcStep, R.id.demoReviewStep)
-        val back = findViewById<View>(R.id.demoStepBack)
-        val next = findViewById<TextView>(R.id.demoStepNext)
-        val medsBody = findViewById<View>(R.id.demoMedicationBody)
-        val mcBody = findViewById<View>(R.id.demoMcBody)
-        val count = findViewById<TextView>(R.id.demoMcCount)
         val dates = findViewById<TextView>(R.id.demoMcDates)
+        val key = "${patient.key}/$time"
+        val existing = if (isReal) null else samples.getString(key, null)?.let(::JSONObject)
+        if (isReal) {
+            // Past records and prescriptions are not saved by this form for real visits yet.
+            for (id in listOf(R.id.demoOpenHistory, R.id.demoRxTitle, R.id.demoRxHelp, R.id.demoMedications, R.id.demoAddMedication)) {
+                findViewById<View>(id).isVisible = false
+            }
+        }
+
+        complaintField.setOptions(complaintOptions)
+        diagnosisField.setOptions(diagnosisOptions)
+        mcField.setOptions(resources.getStringArray(R.array.consultation_mc_options).toList())
+
+        // Others shows its text box; any other choice hides and clears it.
+        fun bindOthers(dropdown: SmartDropdown, other: SmartField, options: List<String>, focus: Boolean) {
+            val isOthers = dropdown.selected == options.last()
+            if (!isOthers) { other.text = ""; other.error = null }
+            other.isVisible = isOthers
+            if (isOthers && focus) other.editText.requestFocus()
+        }
+        fun renderMc(focus: Boolean) {
+            val isOther = mcField.selectedIndex == MC_OTHER_INDEX
+            // Clear only when needed: setting text fires the watcher below, which calls this again.
+            if (!isOther) {
+                if (mcOtherDays.text.isNotEmpty()) mcOtherDays.text = ""
+                mcOtherDays.error = null
+            }
+            mcOtherDays.isVisible = isOther
+            if (isOther && focus) mcOtherDays.editText.requestFocus()
+            val days = (parseMcDays(mcField.selectedIndex, mcOtherDays.text) as? McDays.Valid)?.days
+            dates.text = when {
+                days == null -> ""
+                days == 0 -> getString(R.string.demo_no_mc)
+                else -> {
+                    val leave = requireNotNull(calculateMedicalLeave(leaveStart, days.toString()))
+                    getString(R.string.demo_leave_dates, leaveStart.format(dayFormat), leave.end.format(dayFormat))
+                }
+            }
+        }
+
+        // Restore: rotation state first, then the saved record, else an empty form.
+        if (state != null) {
+            complaintField.selected = state.getString("complaint_option")
+            complaintOther.text = state.getString("complaint_other").orEmpty()
+            diagnosisField.selected = state.getString("diagnosis_option")
+            diagnosisOther.text = state.getString("diagnosis_other").orEmpty()
+            notes.text = state.getString("notes").orEmpty()
+            mcField.selectedIndex = state.getInt("mc_option", 0)
+            mcOtherDays.text = state.getString("mc_other").orEmpty()
+        } else {
+            val (complaint, complaintText) = resolveOption(existing?.optString("complaint"), complaintOptions)
+            complaintField.selected = complaint
+            complaintOther.text = complaintText
+            val (diagnosis, diagnosisText) = resolveOption(existing?.optString("diagnosis"), diagnosisOptions)
+            diagnosisField.selected = diagnosis
+            diagnosisOther.text = diagnosisText
+            notes.text = existing?.optString("notes").orEmpty()
+            val (mcIndex, mcDays) = resolveMcOption(existing?.optInt("leaveDays", 0) ?: 0)
+            mcField.selectedIndex = mcIndex
+            mcOtherDays.text = mcDays?.toString().orEmpty()
+        }
+        bindOthers(complaintField, complaintOther, complaintOptions, focus = false)
+        bindOthers(diagnosisField, diagnosisOther, diagnosisOptions, focus = false)
+        renderMc(focus = false)
+        complaintField.setOnSelectionChangedListener { bindOthers(complaintField, complaintOther, complaintOptions, focus = true) }
+        diagnosisField.setOnSelectionChangedListener { bindOthers(diagnosisField, diagnosisOther, diagnosisOptions, focus = true) }
+        mcField.setOnSelectionChangedListener { renderMc(focus = true) }
+        mcOtherDays.editText.doAfterTextChanged { renderMc(focus = false) }
+
         medicationRows.isSaveFromParentEnabled = false
         val previousMedications = state?.getStringArrayList("medication_rows")
         val storedMedications = existing?.optJSONArray("medications")
@@ -142,123 +249,134 @@ class DemoConsultationActivity : BaseActivity() {
             previousMedications != null -> previousMedications.forEach { addMedication(JSONObject(it)) }
             storedMedications != null && storedMedications.length() > 0 ->
                 for (index in 0 until storedMedications.length()) addMedication(storedMedications.getJSONObject(index))
-            else -> addMedication()
         }
-        medicationRequired.isChecked = state?.getBoolean("medication_required") ?: ((storedMedications?.length() ?: 0) > 0)
-        leaveDays = state?.getInt("leave_days") ?: existing?.optInt("leaveDays", 1)?.coerceAtLeast(1) ?: 1
-        mcRequired.isChecked = state?.getBoolean("mc_required") ?: ((existing?.optInt("leaveDays") ?: 0) > 0)
-        medsBody.isVisible = medicationRequired.isChecked
-        mcBody.isVisible = mcRequired.isChecked
-        medicationRequired.setOnCheckedChangeListener { _, checked -> medsBody.isVisible = checked }
-        mcRequired.setOnCheckedChangeListener { _, checked -> mcBody.isVisible = checked }
+        if (medicationRows.childCount == 0) addMedication()
         findViewById<View>(R.id.demoAddMedication).setOnClickListener { addMedication() }
-        fun leaveSummary(): String {
-            val leave = requireNotNull(calculateMedicalLeave(leaveStart, leaveDays.toString()))
-            return getString(R.string.demo_leave_dates, leaveStart.format(dayFormat), leave.end.format(dayFormat))
-        }
-        fun renderDays() {
-            count.text = resources.getQuantityString(R.plurals.demo_days, leaveDays, leaveDays)
-            dates.text = leaveSummary()
-            findViewById<View>(R.id.demoMcMinus).isEnabled = leaveDays > 1
-        }
-        findViewById<View>(R.id.demoMcMinus).setOnClickListener {
-            if (leaveDays > 1) leaveDays--
-            renderDays()
-        }
-        findViewById<View>(R.id.demoMcPlus).setOnClickListener { leaveDays++; renderDays() }
-        renderDays()
-        fun validDiagnosis(): Boolean = required(complaint) and required(diagnosis)
-        fun validMedication(): Boolean {
-            if (!medicationRequired.isChecked) return true
-            if (medicationRows.childCount == 0) addMedication()
-            return (0 until medicationRows.childCount).map { index ->
-                val row = medicationRows.getChildAt(index)
-                medicationFields.take(3).map { required(row.findViewById(it)) }.all { it }
-            }.all { it }
-        }
-        fun render(target: Int) {
-            if (target != step) {
-                currentFocus?.let { focus ->
-                    getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-                        ?.hideSoftInputFromWindow(focus.windowToken, 0)
-                    focus.clearFocus()
+        findViewById<View>(R.id.demoOpenHistory).setOnClickListener { open(HISTORY, patient) }
+
+        findViewById<View>(R.id.demoFinish).setOnClickListener {
+            hideKeyboard()
+            val invalid = mutableListOf<View>()
+            fun requireChoice(dropdown: SmartDropdown, other: SmartField, options: List<String>): String? {
+                if (dropdown.selected == null) {
+                    dropdown.error = getString(R.string.demo_required); invalid += dropdown; return null
+                }
+                return chosenText(dropdown.selected, other.text, options) ?: run {
+                    other.error = getString(R.string.demo_required); invalid += other; null
                 }
             }
-            step = target
-            groups.forEachIndexed { index, id -> findViewById<View>(id).isVisible = index == step }
-            back.isVisible = step > 0
-            next.setText(listOf(R.string.demo_next_rx, R.string.demo_next_mc, R.string.demo_next_review, R.string.demo_finish)[step])
-            renderStepper()
-            if (step == 3) {
-                val medication = if (medicationRequired.isChecked) medicationValues().joinToString("\n") {
-                    listOf("medicine", "dose", "frequency", "duration").map(it::optString)
-                        .filter(String::isNotBlank).joinToString(" · ")
-                } else getString(R.string.demo_not_required)
-                findViewById<TextView>(R.id.demoReviewDiagnosis).text = getString(
-                    R.string.demo_review_diagnosis, complaint.text.trim(), diagnosis.text.trim(),
-                    notes.text.trim().ifEmpty { getString(R.string.demo_no_notes) }
-                )
-                findViewById<TextView>(R.id.demoReviewRx).text = medication
-                findViewById<TextView>(R.id.demoReviewMc).text =
-                    if (mcRequired.isChecked) count.text.toString() + "\n" + leaveSummary()
-                    else getString(R.string.demo_not_required)
+            val complaint = requireChoice(complaintField, complaintOther, complaintOptions)
+            val diagnosis = requireChoice(diagnosisField, diagnosisOther, diagnosisOptions)
+            invalid += invalidMedicationFields()
+            val leaveDays = when (val mc = parseMcDays(mcField.selectedIndex, mcOtherDays.text)) {
+                is McDays.Valid -> mc.days
+                McDays.Missing -> { mcOtherDays.error = getString(R.string.demo_required); invalid += mcOtherDays; null }
+                McDays.Invalid -> { mcOtherDays.error = getString(R.string.demo_mc_days_invalid); invalid += mcOtherDays; null }
+                McDays.TooLong -> { mcOtherDays.error = getString(R.string.demo_mc_too_long); invalid += mcOtherDays; null }
             }
-            val scroll = findViewById<View>(R.id.root)
-            scroll.post { scroll.scrollTo(0, 0) }
-        }
-        back.setOnClickListener { render(step - 1) }
-        listOf(R.id.demoEditDiagnosis, R.id.demoEditRx, R.id.demoEditMc).forEachIndexed { index, id ->
-            findViewById<View>(id).setOnClickListener { render(index) }
-        }
-        next.setOnClickListener {
-            when (step) {
-                0 -> if (validDiagnosis()) render(1)
-                1 -> if (validMedication()) render(2)
-                2 -> render(3)
-                else -> {
-                    if (!validDiagnosis()) { render(0); return@setOnClickListener }
-                    if (!validMedication()) { render(1); return@setOnClickListener }
-                    val record = JSONObject().put("complaint", complaint.text.trim())
-                        .put("diagnosis", diagnosis.text.trim()).put("notes", notes.text.trim())
-                        .put("medications", org.json.JSONArray(if (medicationRequired.isChecked) medicationValues() else emptyList<JSONObject>()))
-                        .put("leaveDays", if (mcRequired.isChecked) leaveDays else 0)
-                        .put("issuedDate", if (mcRequired.isChecked) leaveStart.toString() else "")
-                    samples.edit().putString(key, record.toString()).apply()
-                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.demo_finished)
-                        .setMessage(R.string.demo_reception)
-                        .setCancelable(false)
+            if (invalid.isNotEmpty() || complaint == null || diagnosis == null || leaveDays == null) {
+                invalid.firstOrNull()?.let(::scrollTo)
+                return@setOnClickListener
+            }
+            val record = JSONObject().put("complaint", complaint)
+                .put("complaintCategory", categoryCode(complaintField.selected, complaintOptions, complaintCodes))
+                .put("diagnosis", diagnosis)
+                .put("diagnosisCategory", categoryCode(diagnosisField.selected, diagnosisOptions, diagnosisCodes))
+                .put("notes", notes.text.trim())
+                .put("medications", org.json.JSONArray(medicationValues().filter(::hasAnyValue)))
+                .put("leaveDays", leaveDays)
+                .put("issuedDate", if (leaveDays > 0) leaveStart.toString() else "")
+            fun finished() {
+                if (!isReal) samples.edit().putString(key, record.toString()).apply()
+                val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.demo_finished)
+                    .setCancelable(false)
+                if (isReal) {
+                    // Real visit: medicines are written on the prescription screen, opened at this visit.
+                    dialog.setMessage(R.string.queue_saved_rx)
+                        .setPositiveButton(R.string.queue_write_rx) { _, _ ->
+                            startActivity(doctorPrescriptionIntent(this, appointmentId)); finish()
+                        }
+                        .setNegativeButton(android.R.string.ok) { _, _ -> finish() }
+                } else {
+                    dialog.setMessage(R.string.demo_reception)
                         .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-                        .show()
                 }
+                dialog.show()
+            }
+            // Fictional patients stay on this device. A real appointment (when one is opened
+            // with APPOINTMENT_ID) is also saved to the database for the clinic reports.
+            if (!isReal) { finished(); return@setOnClickListener }
+            it.isEnabled = false
+            lifecycleScope.launch {
+                // Save the record, then mark the visit completed. If the record was saved on an
+                // earlier try, only the completion is left to do.
+                val saved = ConsultationRepository.save(
+                    appointmentId, complaint, record.optString("complaintCategory"), diagnosis,
+                    record.optString("diagnosisCategory"), notes.text.trim(), leaveDays
+                )
+                val alreadySaved = saved.exceptionOrNull()?.userMessage()?.contains("already recorded", ignoreCase = true) == true
+                if (saved.isFailure && !alreadySaved) {
+                    it.isEnabled = true
+                    toast(saved.exceptionOrNull()!!.userMessage())
+                    return@launch
+                }
+                DoctorQueueRepository.complete(appointmentId)
+                    .onSuccess { finished() }
+                    .onFailure { error -> it.isEnabled = true; toast(getString(R.string.queue_complete_failed, error.userMessage())) }
             }
         }
-        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (step == 0) finish() else render(step - 1)
-            }
-        })
-        render(state?.getInt("step") ?: 0)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        if (findViewById<View>(R.id.demoWizard).isVisible) {
-            outState.putString("complaint", findViewById<SmartField>(R.id.demoComplaint).text)
-            outState.putString("diagnosis", findViewById<SmartField>(R.id.demoDiagnosis).text)
+        if (findViewById<View>(R.id.demoForm).isVisible) {
+            outState.putString("complaint_option", complaintField.selected)
+            outState.putString("complaint_other", complaintOther.text)
+            outState.putString("diagnosis_option", diagnosisField.selected)
+            outState.putString("diagnosis_other", diagnosisOther.text)
             outState.putString("notes", findViewById<SmartField>(R.id.demoNotes).text)
-            outState.putInt("step", step)
-            outState.putBoolean("medication_required", medicationRequired.isChecked)
-            outState.putBoolean("mc_required", mcRequired.isChecked)
-            outState.putInt("leave_days", leaveDays)
+            outState.putInt("mc_option", mcField.selectedIndex.coerceAtLeast(0))
+            outState.putString("mc_other", mcOtherDays.text)
             outState.putStringArrayList("medication_rows", ArrayList(medicationValues().map { it.toString() }))
         }
         super.onSaveInstanceState(outState)
     }
 
+    /** Fully empty rows mean "no medication". A row with anything typed needs medicine, dose and frequency. */
+    private fun invalidMedicationFields(): List<View> = (0 until medicationRows.childCount).flatMap { index ->
+        val row = medicationRows.getChildAt(index)
+        val fields = medicationFields.map { row.findViewById<SmartField>(it) }
+        if (fields.all { it.text.isBlank() }) {
+            fields.forEach { it.error = null }
+            emptyList()
+        } else fields.take(3).filterNot(::required)
+    }
+
+    private fun hasAnyValue(row: JSONObject): Boolean = medicationKeys.any { row.optString(it).isNotBlank() }
+
     private fun required(field: SmartField): Boolean {
         val valid = field.text.isNotBlank()
         field.error = if (valid) null else getString(R.string.demo_required)
         return valid
+    }
+
+    private fun scrollTo(target: View) {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.root)
+        scroll.post {
+            val rect = android.graphics.Rect()
+            target.getDrawingRect(rect)
+            scroll.offsetDescendantRectToMyCoords(target, rect)
+            scroll.smoothScrollTo(0, (rect.top - dp(24)).coerceAtLeast(0))
+            if (target is SmartField) target.editText.requestFocus()
+        }
+    }
+
+    private fun hideKeyboard() {
+        currentFocus?.let { focus ->
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                ?.hideSoftInputFromWindow(focus.windowToken, 0)
+            focus.clearFocus()
+        }
     }
 
     private fun addMedication(saved: JSONObject? = null) {
@@ -281,39 +399,6 @@ class DemoConsultationActivity : BaseActivity() {
             medicationFields.zip(medicationKeys).forEach { (id, key) ->
                 put(key, row.findViewById<SmartField>(id).text.trim())
             }
-        }
-    }
-
-    private fun renderStepper() {
-        val track = findViewById<LinearLayout>(R.id.demoStepper)
-        track.removeAllViews()
-        val labels = listOf(R.string.demo_diagnosis, R.string.demo_rx, R.string.demo_mc, R.string.demo_review)
-        val navy = androidx.core.content.ContextCompat.getColor(this, R.color.ink)
-        val upcoming = android.graphics.Color.rgb(224, 236, 249)
-        labels.forEachIndexed { index, label ->
-            if (index > 0) track.addView(View(this).apply {
-                setBackgroundColor(if (index <= step) navy else upcoming)
-            }, LinearLayout.LayoutParams(0, dp(2), 1f).apply { bottomMargin = dp(18) })
-            val column = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER
-            }
-            column.addView(TextView(this).apply {
-                text = if (index < step) "✓" else (index + 1).toString()
-                gravity = android.view.Gravity.CENTER
-                setTextColor(if (index <= step) android.graphics.Color.WHITE else navy)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(if (index <= step) navy else upcoming)
-                }
-            }, LinearLayout.LayoutParams(dp(32), dp(32)))
-            column.addView(TextView(this).apply {
-                setText(label)
-                gravity = android.view.Gravity.CENTER
-                textSize = 10f
-                setTextColor(navy)
-            })
-            track.addView(column, LinearLayout.LayoutParams(dp(66), LinearLayout.LayoutParams.WRAP_CONTENT))
         }
     }
 
@@ -342,7 +427,9 @@ class DemoConsultationActivity : BaseActivity() {
     private fun showContext(patient: Patient, time: LocalDateTime) {
         findViewById<View>(R.id.demoContext).isVisible = true
         row(R.id.demoContextPatient, R.string.demo_patient, patient.name)
-        row(R.id.demoContextDoctor, R.string.medical_doctor, getString(R.string.demo_doctor_name))
+        row(R.id.demoContextDoctor, R.string.medical_doctor,
+            if (isReal) intent.getStringExtra(DOCTOR_NAME)?.takeIf { it.isNotBlank() } ?: getString(R.string.queue_you)
+            else getString(R.string.demo_doctor_name))
         row(R.id.demoContextTime, R.string.demo_visit_time, time.format(format))
     }
 
@@ -386,6 +473,8 @@ class DemoConsultationActivity : BaseActivity() {
 
     companion object {
         private const val MODE = "demo_mode"
+        /** Real appointment id (Int). Absent for the fictional Workshop 2 patients. */
+        internal const val APPOINTMENT_ID = "appointment_id"
         private const val PATIENT = "demo_patient"
         private const val TIME = "demo_time"
         private const val PATIENT_VIEW = "demo_patient_view"
@@ -412,6 +501,42 @@ class DemoConsultationActivity : BaseActivity() {
         internal fun consultation(context: Context, patient: Patient, time: LocalDateTime): Intent =
             Intent(context, DemoConsultationActivity::class.java)
                 .putExtra(MODE, FORM).putExtra(PATIENT, patient.key).putExtra(TIME, time.toString())
+
+        private const val REAL_NAME = "real_patient_name"
+        private const val DOCTOR_NAME = "real_doctor_name"
+
+        /** The consultation form for a real appointment. */
+        internal fun realConsultation(context: Context, visit: QueueVisit, doctorName: String): Intent =
+            Intent(context, DemoConsultationActivity::class.java)
+                .putExtra(MODE, FORM).putExtra(APPOINTMENT_ID, visit.appointmentId)
+                .putExtra(REAL_NAME, visit.patientName).putExtra(DOCTOR_NAME, doctorName)
+                .putExtra(TIME, visit.start.toString())
+
+        /** Today's patients list for the doctor, from the database. */
+        internal fun realQueue(context: Context, doctorName: String): Intent =
+            Intent(context, DemoConsultationActivity::class.java).putExtra(DOCTOR_NAME, doctorName)
+
+        /** Fills a queue card: name, time, status, and Start Consultation once checked in. */
+        internal fun bindQueueCard(context: Context, card: View, visit: QueueVisit, next: Boolean, doctorName: String) {
+            card.findViewById<TextView>(R.id.demoPatientName).text = visit.patientName
+            card.findViewById<TextView>(R.id.demoAppointmentTime).text =
+                visit.start.format(DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("en-MY")))
+            card.findViewById<TextView>(R.id.demoQueueStatus).setText(when {
+                visit.done -> R.string.queue_status_done
+                visit.checkedIn && next -> R.string.queue_status_next
+                visit.checkedIn -> R.string.queue_status_checked_in
+                else -> R.string.queue_status_not_checked_in
+            })
+            card.findViewById<TextView>(R.id.demoStart).apply {
+                isEnabled = visit.waiting
+                setText(when {
+                    visit.done -> R.string.queue_button_done
+                    visit.checkedIn -> R.string.demo_start
+                    else -> R.string.queue_button_wait
+                })
+                setOnClickListener { context.startActivity(realConsultation(context, visit, doctorName)) }
+            }
+        }
 
         internal fun doctorHistory(context: Context): Intent =
             Intent(context, DemoConsultationActivity::class.java).putExtra(MODE, PATIENTS_HISTORY)
