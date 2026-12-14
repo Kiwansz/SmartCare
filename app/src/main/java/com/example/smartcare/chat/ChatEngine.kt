@@ -906,6 +906,9 @@ class ChatEngine(
             "brp" to "berapa", "pkl" to "pukul", "lmbt" to "lambat", "lewat" to "lambat",
             "pass" to "password", "katalaluan" to "password", "no" to "nombor", "num" to "nombor",
             "fon" to "telefon", "phone" to "telefon", "batalkan" to "batal", "cancel" to "batal",
+            // For the extra entries in supabase/chatbot_faq_more.sql ("mc" alone is too short to match).
+            "mc" to "sijil", "followup" to "follow", "record" to "rekod", "records" to "rekod",
+            "emel" to "email", "reminders" to "reminder", "medicines" to "medicine",
         )
 
         /**
