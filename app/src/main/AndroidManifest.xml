@@ -151,7 +151,16 @@
             android:name=".ClinicInsightsActivity"
             android:exported="false" />
 
-        <!-- Attendance, Reminder, Follow-up: STAFF screens (navy) -->
+        <!-- Attendance, Reminder, Follow-up, Patients: STAFF screens (navy) -->
+        <activity
+            android:name=".StaffPatientsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCare.Staff"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".StaffPatientActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartCare.Staff" />
         <activity
             android:name=".AttendanceActivity"
             android:exported="false"

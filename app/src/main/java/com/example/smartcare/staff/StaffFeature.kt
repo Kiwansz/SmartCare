@@ -8,6 +8,7 @@ import com.example.smartcare.DoctorMedicalRecordsActivity
 import com.example.smartcare.DoctorPrescriptionsActivity
 import com.example.smartcare.R
 import com.example.smartcare.AppointmentsActivity
+import com.example.smartcare.StaffPatientsActivity
 
 /**
  * The one registry of staff home tiles. Each entry says who sees it and which screen it
@@ -36,7 +37,7 @@ enum class StaffFeature(
         screen = AppointmentsActivity::class.java
     ),
     ATTENDANCE(R.string.feature_attendance, R.string.feature_attendance_sub, R.drawable.ic_sc_check, setOf(STAFF)),
-    PATIENTS(R.string.feature_patients, R.string.feature_patients_sub, R.drawable.ic_sc_user, setOf(STAFF)),
+    PATIENTS(R.string.feature_patients, R.string.feature_patients_sub, R.drawable.ic_sc_user, setOf(STAFF), screen = StaffPatientsActivity::class.java),
     TODAYS_PATIENTS(R.string.feature_todays_patients, R.string.feature_todays_patients_sub, R.drawable.ic_sc_clock, setOf(DOCTOR), screen = DemoConsultationActivity::class.java),
     FOLLOW_UPS(R.string.feature_follow_ups, R.string.feature_follow_ups_sub, R.drawable.ic_sc_loop, setOf(STAFF, DOCTOR)),
     MEDICAL_RECORDS(R.string.feature_medical_records, R.string.feature_medical_records_sub, R.drawable.ic_sc_file, setOf(DOCTOR), screen = DoctorMedicalRecordsActivity::class.java),

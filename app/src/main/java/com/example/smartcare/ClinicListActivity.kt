@@ -2,6 +2,7 @@ package com.example.smartcare
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -74,6 +75,14 @@ abstract class ClinicListActivity : BaseActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { if (index > 0) marginStart = dp(8) })
         }
+    }
+
+    /** Puts [view] above the filter chips, e.g. a search box that must stay when the list reloads. */
+    protected fun addTopView(view: View) {
+        val column = filterScroll.parent as ViewGroup
+        column.addView(view, column.indexOfChild(filterScroll), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(12) })
     }
 
     protected fun setPrimaryButton(text: String, onClick: () -> Unit) {
