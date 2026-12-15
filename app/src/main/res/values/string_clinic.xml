@@ -191,7 +191,7 @@
     <string name="clinic_home_followups_none">Nothing due</string>
     <!-- Staff (receptionist) Patients: contact details, bookings, follow-ups. Nothing clinical. -->
     <string name="staff_patients_title">Patients</string>
-    <string name="staff_patients_sub">Find a patient to see their bookings and follow-ups.</string>
+    <string name="staff_patients_sub">Find a patient to see their details and visit history.</string>
     <string name="staff_patients_search_label">Name, IC or phone</string>
     <string name="staff_patients_search_hint">e.g. Aisyah or 0412</string>
     <string name="staff_patients_search">Search</string>
@@ -200,7 +200,7 @@
     <string name="staff_patients_empty">No patient found. Check the spelling, or try the IC or phone number.</string>
     <string name="staff_patients_view">View patient</string>
     <string name="staff_patient_title">Patient</string>
-    <string name="staff_patient_sub">Bookings and follow-ups. Medical notes stay with the doctor.</string>
+    <string name="staff_patient_sub">Contact details and visit history. Medical notes stay with the doctor.</string>
     <string name="staff_patient_ic">IC</string>
     <string name="staff_patient_age">Age</string>
     <string name="staff_patient_gender">Gender</string>
