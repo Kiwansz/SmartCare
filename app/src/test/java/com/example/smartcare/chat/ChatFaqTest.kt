@@ -41,6 +41,26 @@ class ChatFaqTest {
         assertEquals("What should I bring to my appointment?", match("what should i bring"))
     }
 
+    /** "appointment" is in 6 questions; a word only one question has still picks it. */
+    @Test fun commonWordsBesideARareWord_stillFindTheQuestion() {
+        val late = "What if I am late?"
+        for ((text, want) in listOf(
+            "Kalau lambat appointment" to late, "kalau lambat temujanji" to late,
+            "saya lewat untuk appt" to late, "late for my appointment" to late,
+            "lupa password appointment" to "I forgot my password. What do I do?",
+        )) {
+            assertEquals(text, want, match(text))
+            assertEquals(text, want, matchAll(text))
+        }
+    }
+
+    /** Two rare words from two different questions: the bot can't tell, so it lists them. */
+    @Test fun rareWordsFromTwoQuestions_listTheQuestions() {
+        assertNull(match("lambat nasihat"))
+        assertNull(match("lambat nasihat appointment"))
+        assertNull(match("appointment temujanji"))
+    }
+
     @Test fun vagueMessages_listTheQuestionsInstead() {
         assertNull(match("faq"))
         assertNull(match("soalan"))
