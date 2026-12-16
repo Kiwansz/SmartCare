@@ -32,7 +32,7 @@
     <string name="insights_title">Clinic insights</string>
     <string name="insights_sub">Anonymous figures about our clinic</string>
     <string name="insights_link">Clinic insights</string>
-    <string name="insights_tile_sub">Visits, ratings and busy times</string>
+    <string name="insights_tile_sub">What is common now and the best time to come</string>
     <string name="insights_period_month">This month</string>
     <string name="insights_period_3_months">3 months</string>
     <string name="insights_period_year">This year</string>
@@ -57,6 +57,41 @@
     <string name="insights_error_title">Could not load clinic insights</string>
     <string name="insights_footer">Statistics are anonymous and grouped. Groups under 5 are hidden.</string>
     <string name="insights_pct">%1$.0f%%</string>
+
+    <!-- Clinic Insights: "Most common right now" and "Best time to come" -->
+    <string name="insights_now_heading">Most common right now</string>
+    <string name="insights_now_window">Reasons for visit in the last %1$d days</string>
+    <string name="insights_now_top">%1$s: %2$s of visits</string>
+    <string name="insights_now_hidden">Other reasons had fewer than 5 visits each.</string>
+    <string name="insights_now_not_enough">Not enough recent visits to show this yet.</string>
+    <string name="insights_now_note">Based on why patients came in, not on a diagnosis. It is not an outbreak warning.</string>
+    <string name="insights_trend_up">Up</string>
+    <string name="insights_trend_down">Down</string>
+    <string name="insights_trend_same">Steady</string>
+    <string name="insights_trend_desc_up">%1$s, %2$s of visits, up from the %3$d days before</string>
+    <string name="insights_trend_desc_down">%1$s, %2$s of visits, down from the %3$d days before</string>
+    <string name="insights_trend_desc_same">%1$s, %2$s of visits, about the same as the %3$d days before</string>
+    <string name="insights_tip_heading">Tip</string>
+    <string name="insights_quiet_heading">Best time to come</string>
+    <string name="insights_quiet_days">Quieter days: %1$s</string>
+    <string name="insights_quiet_hours">Quieter hours: %1$s</string>
+    <string name="insights_quiet_sub">Fewer patients usually come at these times, so you may wait less.</string>
+    <string name="insights_quiet_book">Book an appointment</string>
+    <string name="insights_more_heading">More about our patients</string>
+
+    <!-- General tips for the top reason. Plain, safe advice only; always says when to see a doctor. -->
+    <string name="tip_FEVER">Rest and drink plenty of water. See a doctor if the fever lasts more than 3 days, is very high, or comes with a rash, stiff neck or trouble breathing.</string>
+    <string name="tip_COUGH_FLU">Rest, drink warm fluids and wear a mask around others. See a doctor if it lasts more than a week or you find it hard to breathe.</string>
+    <string name="tip_HEADACHE">Rest, drink water and take breaks from screens. Get help quickly for a sudden, very bad headache or one with weakness, confusion or a stiff neck.</string>
+    <string name="tip_STOMACH">Take small sips of water or oral rehydration salts and eat plain food. See a doctor if you cannot keep fluids down, see blood, or the pain is severe.</string>
+    <string name="tip_CHEST_BREATHING">Chest pain or trouble breathing can be serious. If it is sudden or severe, call 999 or go to the nearest emergency department.</string>
+    <string name="tip_MUSCLE_JOINT">Rest the area and avoid heavy lifting. See a doctor if the pain is severe, follows a fall, or comes with numbness or weakness.</string>
+    <string name="tip_SKIN">Keep the skin clean and dry and avoid scratching. See a doctor if the rash spreads fast, blisters, or comes with fever.</string>
+    <string name="tip_EYE_EAR">Avoid rubbing your eyes and wash your hands often. See a doctor for eye pain, changes in vision, or ear pain with fever.</string>
+    <string name="tip_URINARY">Drink plenty of water. See a doctor if it burns to pass urine, especially with fever or back pain.</string>
+    <string name="tip_INJURY">Clean small wounds with clean water and cover them. Get help quickly for deep cuts, heavy bleeding or a possible broken bone.</string>
+    <string name="tip_CHECKUP">A regular check-up helps find problems early. You can book one from the app.</string>
+    <string name="tip_OTHER">If you are not sure whether you need to come in, ask the SmartCare Assistant or call the clinic.</string>
 
     <string name="cat_FEVER">Fever</string>
     <string name="cat_COUGH_FLU">Cough, sore throat or runny nose</string>
