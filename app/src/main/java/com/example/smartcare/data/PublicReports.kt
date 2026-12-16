@@ -59,6 +59,23 @@ data class ClinicStats(
             !ratingEnough && visitsThisMonth.n == null && visitsLastMonth.n == null
 }
 
+/** How a reason's share changed against the window before. Null when it cannot be said. */
+enum class Trend { UP, DOWN, SAME }
+
+/** One reason for visit in the "Most common right now" card. [pct] is null when hidden. */
+data class TrendReason(val key: String, val pct: Double?, val hidden: Boolean, val trend: Trend?)
+
+/** get_public_reason_trend(): the last [windowDays] days (30, or 60/90 when quiet), ranked. */
+data class ReasonTrend(val enough: Boolean, val windowDays: Int, val items: List<TrendReason>) {
+    /** The reasons that may be shown, most common first. */
+    val shown: List<TrendReason> get() = items.filter { !it.hidden && it.pct != null }.sortedByDescending { it.pct }
+    val anyHidden: Boolean get() = items.any { it.hidden }
+
+    companion object {
+        val EMPTY = ReasonTrend(false, 30, emptyList())
+    }
+}
+
 object PublicReports {
 
     /** The periods Clinic Insights offers, as get_public_clinic_stats expects them. */
@@ -106,6 +123,44 @@ object PublicReports {
     private fun small(element: JsonElement?): SmallCount {
         val o = element.obj() ?: return SmallCount(null)
         return SmallCount(if (o.bool("hidden")) null else o.optInt("n"))
+    }
+
+    fun parseReasonTrend(element: JsonElement?): ReasonTrend {
+        val o = element.obj() ?: return ReasonTrend.EMPTY
+        val days = o.optInt("window_days") ?: 30
+        if (!o.bool("enough")) return ReasonTrend(false, days, emptyList())
+        val items = (o["items"] as? JsonArray).orEmpty().mapNotNull { it.obj() }.map { item ->
+            val hidden = item.bool("hidden")
+            TrendReason(
+                key = item.optStr("key").orEmpty(),
+                pct = if (hidden) null else item.dbl("pct"),
+                hidden = hidden,
+                trend = if (hidden) null else when (item.optStr("trend")) {
+                    "UP" -> Trend.UP
+                    "DOWN" -> Trend.DOWN
+                    "SAME" -> Trend.SAME
+                    else -> null
+                }
+            )
+        }
+        return ReasonTrend(items.any { !it.hidden && it.pct != null }, days, items)
+    }
+
+    /**
+     * The quietest [limit] keys of a busiest-days or busiest-hours breakdown, in their
+     * natural order (Monday first, morning first). Only shown groups count: a hidden one
+     * (under 5) is often an hour the clinic seldom opens, such as a one-off test slot at
+     * 3 AM, so suggesting it would send patients to a closed clinic. Empty when there is
+     * not enough data, or when every shown group would be "quiet" (nothing to choose).
+     */
+    fun quietest(b: SafeBreakdown, limit: Int): List<String> {
+        val shown = b.items.filter { !it.hidden && it.pct != null }
+        if (!b.enough || shown.size <= limit) return emptyList()
+        return shown
+            .sortedWith(compareBy({ it.pct }, { it.key.toIntOrNull() ?: 0 }))
+            .take(limit)
+            .map { it.key }
+            .sortedBy { it.toIntOrNull() ?: 0 }
     }
 
     fun parseClinicStats(element: JsonElement?): ClinicStats {

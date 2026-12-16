@@ -54,7 +54,8 @@ class HomeActivity : BaseActivity() {
             startActivity(Intent(this, MedicalRecordsActivity::class.java))
         }
         setupTile(R.id.tileInsights, R.drawable.ic_sc_pulse, R.string.insights_title, R.string.insights_tile_sub) {
-            startActivity(Intent(this, ClinicInsightsActivity::class.java))
+            startActivity(Intent(this, ClinicInsightsActivity::class.java)
+                .putExtra(ClinicInsightsActivity.EXTRA_CAN_BOOK, true))
         }
 
         findViewById<View>(R.id.btnBell).setOnClickListener {

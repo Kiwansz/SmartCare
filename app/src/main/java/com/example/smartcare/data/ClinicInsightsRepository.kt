@@ -12,4 +12,9 @@ object ClinicInsightsRepository {
             rpcCall("get_public_clinic_stats", buildJsonObject { put("p_period", period) })
         )
     }
+
+    /** Reasons for visit in the last 30 days and whether each is going up or down. */
+    suspend fun getReasonTrend(): Result<ReasonTrend> = runCatching {
+        PublicReports.parseReasonTrend(rpcCall("get_public_reason_trend"))
+    }
 }

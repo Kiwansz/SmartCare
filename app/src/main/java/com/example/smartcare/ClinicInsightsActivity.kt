@@ -13,12 +13,15 @@ import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.ClinicInsightsRepository
 import com.example.smartcare.data.ClinicStats
 import com.example.smartcare.data.PublicReports
+import com.example.smartcare.data.ReasonTrend
 import com.example.smartcare.data.SafeBreakdown
+import com.example.smartcare.data.Trend
 import com.example.smartcare.ui.ApptKit
 import com.example.smartcare.ui.BarListView
 import com.example.smartcare.ui.CardKit
 import com.example.smartcare.ui.DonutView
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
@@ -26,14 +29,22 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * Clinic Insights (Part B): anonymous, grouped clinic figures from get_public_clinic_stats().
- * Opens before login (role picker link) and from the patient home tile.
- * Diagnosis (illness) data is not shown here.
+ * Clinic Insights (Part B): anonymous, grouped clinic figures from get_public_clinic_stats()
+ * and get_public_reason_trend(). Opens before login (role picker link) and from the patient
+ * home tile. Diagnosis (illness) data is not shown here.
+ *
+ * Patient-first order: what is common right now (with a tip), the best time to come, then
+ * the figures for the chosen period. Age and gender are last.
  */
 class ClinicInsightsActivity : BaseActivity() {
 
-    private companion object {
-        const val STATE_PERIOD = "period"
+    companion object {
+        /** True when opened by a logged-in patient (home tile): shows the Book button. */
+        const val EXTRA_CAN_BOOK = "can_book"
+        private const val STATE_PERIOD = "period"
+        private const val TOP_REASONS = 3
+        private const val QUIET_DAYS = 2
+        private const val QUIET_HOURS = 2
         val PERIODS = listOf(
             PublicReports.PERIOD_MONTH to R.string.insights_period_month,
             PublicReports.PERIOD_3_MONTHS to R.string.insights_period_3_months,
@@ -44,7 +55,8 @@ class ClinicInsightsActivity : BaseActivity() {
     private lateinit var filterRow: LinearLayout
     private lateinit var progress: View
     private lateinit var list: LinearLayout
-    private var period = PublicReports.PERIOD_MONTH
+    private var period = PublicReports.PERIOD_3_MONTHS
+    private var trend: ReasonTrend? = null   // fetched once; it does not depend on the period
     private var loading: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,7 +67,7 @@ class ClinicInsightsActivity : BaseActivity() {
         progress = findViewById(R.id.progress)
         list = findViewById(R.id.listContainer)
         period = savedInstanceState?.getString(STATE_PERIOD)?.takeIf { p -> PERIODS.any { it.first == p } }
-            ?: PublicReports.PERIOD_MONTH
+            ?: PublicReports.PERIOD_3_MONTHS
         drawChips()
         load()
     }
@@ -87,9 +99,13 @@ class ClinicInsightsActivity : BaseActivity() {
         progress.visibility = View.VISIBLE
         val asked = period
         loading = lifecycleScope.launch {
-            ClinicInsightsRepository.getStats(asked)
-                .onSuccess { if (asked == period) show(it) }
-                .onFailure { if (asked == period) showError() }
+            // A failed trend only hides its card; it is tried again on the next load.
+            val trendCall = if (trend == null) async { ClinicInsightsRepository.getReasonTrend().getOrNull() } else null
+            val stats = ClinicInsightsRepository.getStats(asked)
+            trendCall?.await()?.let { trend = it }
+            if (asked == period) {
+                stats.onSuccess { show(it) }.onFailure { showError() }
+            }
             progress.visibility = View.GONE
         }
     }
@@ -97,31 +113,21 @@ class ClinicInsightsActivity : BaseActivity() {
     private fun show(s: ClinicStats) {
         list.removeAllViews()
 
-        // 1. Clinic facts
-        addCard(card(R.string.insights_clinic_heading).apply {
-            s.clinicName?.let { addView(body(it, bold = true)) }
-            s.address?.let { addView(sub(it)) }
-            s.phone?.let { addView(sub(it)) }
-            addView(sub(getString(R.string.insights_doctors, s.generalDoctors, s.specialistDoctors)))
-        })
+        // 1. Most common right now (last 30 days, its own window)
+        trend?.let { addCard(trendCard(it)) }
 
         if (s.isEmpty) {
             list.addView(ApptKit.emptyState(this, R.drawable.ic_sc_pulse,
                 getString(R.string.insights_not_enough), getString(R.string.insights_not_enough_sub)))
+            addCard(clinicCard(s))
             footer()
             return
         }
 
-        // 2. Visits this month vs last month
-        addCard(card(R.string.insights_visits_heading).apply {
-            addView(LinearLayout(this@ClinicInsightsActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                addView(stat(s.visitsThisMonth.n, R.string.insights_this_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(stat(s.visitsLastMonth.n, R.string.insights_last_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            })
-        })
+        // 2. Best time to come
+        quietCard(s)?.let { addCard(it) }
 
-        // 3. Common reasons (ranked)
+        // 3. Common reasons for the chosen period (ranked)
         addCard(card(R.string.insights_reasons_heading).apply {
             if (!s.complaints.enough) addView(sub(getString(R.string.insights_section_not_enough)))
             else {
@@ -134,23 +140,7 @@ class ClinicInsightsActivity : BaseActivity() {
             }
         })
 
-        // 4 and 5. Age and gender donuts (percentages only)
-        addCard(card(R.string.insights_age_heading).apply { addView(donut(s.ageGroups, R.string.insights_age_heading, ::ageLabel)) })
-        addCard(card(R.string.insights_gender_heading).apply { addView(donut(s.gender, R.string.insights_gender_heading, ::genderLabel)) })
-
-        // 6. Rating
-        addCard(card(R.string.insights_rating_heading).apply {
-            if (s.ratingEnough && s.ratingAverage != null && s.reviewCount != null) {
-                addView(body(getString(R.string.insights_rating_value, s.ratingAverage, s.reviewCount)))
-            } else {
-                addView(sub(getString(R.string.reviews_not_enough_title)))
-            }
-            addView(CardKit.button(this@ClinicInsightsActivity, getString(R.string.insights_see_reviews), CardKit.ButtonStyle.OUTLINED) {
-                startActivity(Intent(this@ClinicInsightsActivity, ReviewsActivity::class.java))
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
-        })
-
-        // 7. Busiest days and hours
+        // 4. Busiest days and hours
         addCard(card(R.string.insights_days_heading).apply {
             if (!s.busiestDays.enough) addView(sub(getString(R.string.insights_section_not_enough)))
             else {
@@ -170,7 +160,120 @@ class ClinicInsightsActivity : BaseActivity() {
             }
         })
 
+        // 5. Visits this month vs last month
+        addCard(card(R.string.insights_visits_heading).apply {
+            addView(LinearLayout(this@ClinicInsightsActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                addView(stat(s.visitsThisMonth.n, R.string.insights_this_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(stat(s.visitsLastMonth.n, R.string.insights_last_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            })
+        })
+
+        // 6. Rating
+        addCard(card(R.string.insights_rating_heading).apply {
+            if (s.ratingEnough && s.ratingAverage != null && s.reviewCount != null) {
+                addView(body(getString(R.string.insights_rating_value, s.ratingAverage, s.reviewCount)))
+            } else {
+                addView(sub(getString(R.string.reviews_not_enough_title)))
+            }
+            addView(CardKit.button(this@ClinicInsightsActivity, getString(R.string.insights_see_reviews), CardKit.ButtonStyle.OUTLINED) {
+                startActivity(Intent(this@ClinicInsightsActivity, ReviewsActivity::class.java))
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
+        })
+
+        // 7. Clinic facts
+        addCard(clinicCard(s))
+
+        // 8. Age and gender (percentages only), last: useful to the clinic more than to a patient
+        addCard(card(R.string.insights_more_heading).apply {
+            addView(sub(getString(R.string.insights_age_heading)).apply { setPadding(0, 0, 0, dp(4)) })
+            addView(donut(s.ageGroups, R.string.insights_age_heading, ::ageLabel))
+            addView(sub(getString(R.string.insights_gender_heading)).apply { setPadding(0, dp(12), 0, dp(4)) })
+            addView(donut(s.gender, R.string.insights_gender_heading, ::genderLabel))
+        })
+
         footer()
+    }
+
+    private fun clinicCard(s: ClinicStats) = card(R.string.insights_clinic_heading).apply {
+        s.clinicName?.let { addView(body(it, bold = true)) }
+        s.address?.let { addView(sub(it)) }
+        s.phone?.let { addView(sub(it)) }
+        addView(sub(getString(R.string.insights_doctors, s.generalDoctors, s.specialistDoctors)))
+    }
+
+    /** Top reasons of the last 30 days with Up / Down / Steady, and a tip for the first one. */
+    private fun trendCard(t: ReasonTrend) = card(R.string.insights_now_heading).apply {
+        addView(sub(getString(R.string.insights_now_window, t.windowDays)).apply { setPadding(0, 0, 0, dp(6)) })
+        val shown = t.shown.take(TOP_REASONS)
+        if (!t.enough || shown.isEmpty()) {
+            addView(sub(getString(R.string.insights_now_not_enough)))
+            return@apply
+        }
+        shown.forEachIndexed { i, r ->
+            val label = complaintLabel(r.key)
+            val pct = pctText(r.pct)
+            addView(LinearLayout(this@ClinicInsightsActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(5), 0, dp(5))
+                addView(body(label, bold = i == 0).apply { if (i == 0) textSize = 16f },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(body(pct, bold = true).apply { setPadding(dp(8), 0, dp(8), 0) })
+                r.trend?.let { addView(trendBadge(it)) }
+                contentDescription = when (r.trend) {
+                    Trend.UP -> getString(R.string.insights_trend_desc_up, label, pct, t.windowDays)
+                    Trend.DOWN -> getString(R.string.insights_trend_desc_down, label, pct, t.windowDays)
+                    Trend.SAME -> getString(R.string.insights_trend_desc_same, label, pct, t.windowDays)
+                    null -> getString(R.string.insights_now_top, label, pct)
+                }
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                for (c in 0 until childCount) getChildAt(c).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+        }
+        if (t.anyHidden) addView(sub(getString(R.string.insights_now_hidden)))
+
+        // Tip for the most common reason.
+        addView(LinearLayout(this@ClinicInsightsActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = ContextCompat.getDrawable(this@ClinicInsightsActivity, R.drawable.bg_chat_notice)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            addView(body(getString(R.string.insights_tip_heading) + ": " + complaintLabel(shown.first().key), bold = true))
+            addView(body(getString(tipFor(shown.first().key))).apply { setPadding(0, dp(4), 0, 0); textSize = 13f })
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
+
+        addView(sub(getString(R.string.insights_now_note)).apply { setPadding(0, dp(8), 0, 0) })
+    }
+
+    private fun trendBadge(t: Trend) = TextView(this).apply {
+        text = when (t) {
+            Trend.UP -> "\u25B2 " + getString(R.string.insights_trend_up)
+            Trend.DOWN -> "\u25BC " + getString(R.string.insights_trend_down)
+            Trend.SAME -> "\u2013 " + getString(R.string.insights_trend_same)
+        }
+        textSize = 12f
+        typeface = ResourcesCompat.getFont(this@ClinicInsightsActivity, R.font.figtree_semibold)
+        setTextColor(if (t == Trend.UP) themeColor(R.attr.scMain) ?: ContextCompat.getColor(this@ClinicInsightsActivity, R.color.sky_main)
+            else ContextCompat.getColor(this@ClinicInsightsActivity, R.color.ink_sub))
+        minWidth = dp(64)
+        gravity = Gravity.END
+    }
+
+    /** Quieter days and hours of the chosen period, with Book when a patient is logged in. Null when there is nothing to say. */
+    private fun quietCard(s: ClinicStats): View? {
+        val days = PublicReports.quietest(s.busiestDays, QUIET_DAYS)
+        val hours = PublicReports.quietest(s.busiestHours, QUIET_HOURS)
+        if (days.isEmpty() && hours.isEmpty()) return null
+        return card(R.string.insights_quiet_heading).apply {
+            if (days.isNotEmpty()) addView(body(getString(R.string.insights_quiet_days, days.joinToString(", ") { dayLabel(it) })))
+            if (hours.isNotEmpty()) addView(body(getString(R.string.insights_quiet_hours, hours.joinToString(", ") { hourLabel(it) })))
+            addView(sub(getString(R.string.insights_quiet_sub)).apply { setPadding(0, dp(4), 0, 0) })
+            if (intent.getBooleanExtra(EXTRA_CAN_BOOK, false)) {
+                addView(CardKit.button(this@ClinicInsightsActivity, getString(R.string.insights_quiet_book)) {
+                    startActivity(Intent(this@ClinicInsightsActivity, PatientAppointmentsActivity::class.java))
+                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
+            }
+        }
     }
 
     private fun showError() {
@@ -203,6 +306,21 @@ class ClinicInsightsActivity : BaseActivity() {
         "CHECKUP" -> R.string.cat_CHECKUP
         else -> R.string.cat_OTHER
     })
+
+    private fun tipFor(code: String) = when (code) {
+        "FEVER" -> R.string.tip_FEVER
+        "COUGH_FLU" -> R.string.tip_COUGH_FLU
+        "HEADACHE" -> R.string.tip_HEADACHE
+        "STOMACH" -> R.string.tip_STOMACH
+        "CHEST_BREATHING" -> R.string.tip_CHEST_BREATHING
+        "MUSCLE_JOINT" -> R.string.tip_MUSCLE_JOINT
+        "SKIN" -> R.string.tip_SKIN
+        "EYE_EAR" -> R.string.tip_EYE_EAR
+        "URINARY" -> R.string.tip_URINARY
+        "INJURY" -> R.string.tip_INJURY
+        "CHECKUP" -> R.string.tip_CHECKUP
+        else -> R.string.tip_OTHER
+    }
 
     private fun ageLabel(key: String) = getString(when (key) {
         "0-12" -> R.string.age_0_12

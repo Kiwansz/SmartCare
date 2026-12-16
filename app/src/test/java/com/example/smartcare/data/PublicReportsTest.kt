@@ -77,4 +77,78 @@ class PublicReportsTest {
         assertEquals(0, s.generalDoctors)
         assertFalse(PublicReports.parseBreakdown(json("""[]""")).enough)
     }
+
+    // ---------- Most common right now ----------
+
+    @Test
+    fun `trend shows only visible reasons, most common first, with their direction`() {
+        val t = PublicReports.parseReasonTrend(json("""
+            {"enough": true, "window_days": 30, "items": [
+               {"key": "COUGH_FLU", "pct": 21.7, "trend": "DOWN", "hidden": false},
+               {"key": "FEVER", "pct": 43.5, "trend": "UP", "hidden": false},
+               {"key": "SKIN", "pct": null, "trend": null, "hidden": true},
+               {"key": "STOMACH", "pct": 25.0, "trend": "SAME", "hidden": false},
+               {"key": "INJURY", "pct": null, "trend": null, "hidden": true}]}
+        """))
+        assertTrue(t.enough)
+        assertEquals(30, t.windowDays)
+        assertEquals(listOf("FEVER", "STOMACH", "COUGH_FLU"), t.shown.map { it.key })
+        assertEquals(listOf(Trend.UP, Trend.SAME, Trend.DOWN), t.shown.map { it.trend })
+        assertTrue(t.anyHidden)
+    }
+
+    @Test
+    fun `a hidden reason never carries a number or a direction`() {
+        val t = PublicReports.parseReasonTrend(json("""
+            {"enough": true, "window_days": 60, "items": [
+               {"key": "FEVER", "pct": 50.0, "trend": "UP", "hidden": false},
+               {"key": "SKIN", "pct": 4.0, "trend": "UP", "hidden": true}]}
+        """))
+        val skin = t.items.first { it.key == "SKIN" }
+        assertNull(skin.pct)
+        assertNull(skin.trend)
+        assertEquals(listOf("FEVER"), t.shown.map { it.key })
+        assertEquals(60, t.windowDays)
+    }
+
+    @Test
+    fun `no trend when the earlier window was too small, and not-enough states`() {
+        val noTrend = PublicReports.parseReasonTrend(json("""
+            {"enough": true, "window_days": 90, "items": [{"key": "FEVER", "pct": 40.0, "trend": null, "hidden": false}]}
+        """))
+        assertNull(noTrend.shown.single().trend)
+
+        assertFalse(PublicReports.parseReasonTrend(json("""{"enough": false, "window_days": 90}""")).enough)
+        assertFalse(PublicReports.parseReasonTrend(null).enough)
+        // Everything hidden: nothing to show, so treated as not enough.
+        assertFalse(PublicReports.parseReasonTrend(json("""
+            {"enough": true, "window_days": 30, "items": [{"key": "FEVER", "pct": null, "hidden": true}]}
+        """)).enough)
+    }
+
+    // ---------- Best time to come ----------
+
+    private fun breakdown(vararg items: SafeGroup) = SafeBreakdown(true, items.toList())
+    private fun g(key: String, pct: Double?) = SafeGroup(key, if (pct == null) null else 1, pct, pct == null)
+
+    @Test
+    fun `quietest picks the smallest shown groups, in day order`() {
+        val days = breakdown(g("1", 25.0), g("2", 12.0), g("3", 20.0), g("4", 19.0), g("5", 14.0), g("6", 13.0))
+        // Tuesday (12%) and Saturday (13%), listed Monday first.
+        assertEquals(listOf("2", "6"), PublicReports.quietest(days, 2))
+    }
+
+    @Test
+    fun `quietest never suggests a hidden hour such as a one-off 3 AM slot`() {
+        val hours = breakdown(g("3", null), g("9", 18.6), g("10", 35.7), g("11", 20.2), g("12", null),
+            g("14", 11.6), g("15", 8.5), g("16", 4.7), g("17", null))
+        assertEquals(listOf("15", "16"), PublicReports.quietest(hours, 2))
+    }
+
+    @Test
+    fun `quietest says nothing without enough data or without a real choice`() {
+        assertTrue(PublicReports.quietest(SafeBreakdown.EMPTY, 2).isEmpty())
+        assertTrue(PublicReports.quietest(breakdown(g("9", 60.0), g("10", 40.0)), 2).isEmpty())
+        assertTrue(PublicReports.quietest(breakdown(g("9", 60.0), g("10", 40.0), g("11", null)), 2).isEmpty())
+    }
 }
