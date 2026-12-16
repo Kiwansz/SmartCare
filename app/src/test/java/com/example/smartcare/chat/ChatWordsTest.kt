@@ -29,6 +29,18 @@ class ChatWordsTest {
         assertEquals(Safety.NONE, ChatWords.safety(null))
     }
 
+    @Test fun askingAboutAnMc_isNotASymptom() {
+        for (text in listOf(
+            "Macam mana nak dapat MC / sijil cuti sakit?", "nak sijil cuti sakit", "cuti sakit cuti sakit",
+            "how do I get sick leave", "can I download my sick note",
+        )) assertEquals(text, Safety.NONE, ChatWords.safety(text))
+        // A real symptom next to it still gets the safety reply, and emergencies still win.
+        assertEquals(Safety.SYMPTOM, ChatWords.safety("saya demam, nak cuti sakit"))
+        assertEquals(Safety.SYMPTOM, ChatWords.safety("saya sakit, nak cuti sakit"))
+        assertEquals(Safety.SYMPTOM, ChatWords.safety("I am sick and need sick leave"))
+        assertEquals(Safety.EMERGENCY, ChatWords.safety("sakit dada, nak cuti sakit"))
+    }
+
     @Test fun wholeWordsOnly() {
         // "pain" inside "spain", "sakit" inside a longer word, "ill" in "I'll" / "bill".
         assertEquals(Safety.NONE, ChatWords.safety("holiday in spain"))

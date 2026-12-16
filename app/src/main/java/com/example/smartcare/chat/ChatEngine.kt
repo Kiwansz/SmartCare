@@ -906,6 +906,9 @@ class ChatEngine(
             "brp" to "berapa", "pkl" to "pukul", "lmbt" to "lambat", "lewat" to "lambat",
             "pass" to "password", "katalaluan" to "password", "no" to "nombor", "num" to "nombor",
             "fon" to "telefon", "phone" to "telefon", "batalkan" to "batal", "cancel" to "batal",
+            // For the extra entries in supabase/chatbot_faq_more.sql ("mc" alone is too short to match).
+            "mc" to "sijil", "followup" to "follow", "record" to "rekod", "records" to "rekod",
+            "emel" to "email", "reminders" to "reminder", "medicines" to "medicine",
         )
 
         /**
@@ -932,7 +935,9 @@ class ChatEngine(
 
         /**
          * The FAQ entry the message is clearly about: it shares at least 2 meaningful words with
-         * that entry (more than with any other), or 1 word that no other entry has.
+         * that entry (more than with any other), or it is the only entry that shares a word no
+         * other entry has. So "kalau lambat appointment" finds the late question: "lambat" is
+         * only there, and "appointment" (in many questions) does not make it a tie.
          * Null when nothing stands out: the bot then lists the questions to tap.
          */
         fun bestFaq(text: String?, entries: List<FaqEntry>): FaqEntry? {
@@ -943,8 +948,8 @@ class ChatEngine(
             val (best, shared) = scored.firstOrNull() ?: return null
             val second = scored.getOrNull(1)?.second?.size ?: 0
             if (shared.size >= 2 && shared.size > second) return best
-            val onlyHere = shared.singleOrNull()?.let { w -> entryWords.count { w in it.value } == 1 } == true
-            return if (shared.size == 1 && second == 0 && onlyHere) best else null
+            fun onlyHere(word: String) = entryWords.count { word in it.value } == 1
+            return scored.filter { (_, words) -> words.any(::onlyHere) }.singleOrNull()?.first
         }
     }
 

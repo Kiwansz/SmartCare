@@ -42,14 +42,22 @@ object ChatWords {
         "dosage", "dose", "blood pressure", "diabetes",
     )
 
+    /**
+     * Names of the MC itself, not symptoms: "sijil cuti sakit", "sick leave". They are taken
+     * out before the symptom check so "macam mana nak dapat cuti sakit" reaches the FAQ.
+     * A real symptom in the same message ("saya sakit, nak cuti sakit") still counts.
+     */
+    private val NOT_SYMPTOM = listOf("cuti sakit", "sijil sakit", "surat sakit", "sick leave", "sick note")
+
     /** EMERGENCY wins over SYMPTOM. */
     fun safety(text: String?): Safety {
         val t = clean(text)
-        return when {
-            EMERGENCY.any { t.contains(" $it ") } -> Safety.EMERGENCY
-            SYMPTOM.any { t.contains(" $it ") } -> Safety.SYMPTOM
-            else -> Safety.NONE
+        if (EMERGENCY.any { t.contains(" $it ") }) return Safety.EMERGENCY
+        var rest = t
+        for (phrase in NOT_SYMPTOM) {
+            while (rest.contains(" $phrase ")) rest = rest.replace(" $phrase ", " ")
         }
+        return if (SYMPTOM.any { rest.contains(" $it ") }) Safety.SYMPTOM else Safety.NONE
     }
 
     enum class Answer { YES, NO, UNCLEAR }

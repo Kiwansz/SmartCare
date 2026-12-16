@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search box at the top of the staff Patients screen (StaffPatientsActivity). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.example.smartcare.ui.SmartField
+        android:id="@+id/fieldPatientSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        app:sfIcon="@drawable/ic_sc_user"
+        app:sfLabel="@string/staff_patients_search_label"
+        app:sfPlaceholder="@string/staff_patients_search_hint" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPatientSearch"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="48dp"
+        android:text="@string/staff_patients_search"
+        android:textColor="?attr/scMain"
+        app:strokeColor="?attr/scMain" />
+</LinearLayout>

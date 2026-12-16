@@ -107,6 +107,29 @@
     <string name="clinic_link_no_patient">The patient for this follow-up could not be found.</string>
     <string name="clinic_link_saved">Appointment linked.</string>
 
+    <!-- Follow-ups: Mine filter, call / SMS, edit, delete, change result -->
+    <string name="clinic_filter_mine">Mine</string>
+    <string name="clinic_followups_mine_empty">No follow-ups are assigned to you.</string>
+    <string name="clinic_followups_not_staff">Mine shows follow-ups assigned to you. Your account is not on the staff list, so nothing is assigned to you.</string>
+    <string name="clinic_assigned_you">%1$s (you)</string>
+    <string name="clinic_phone_none">Not on file</string>
+    <string name="clinic_action_call">Call</string>
+    <string name="clinic_action_sms">SMS</string>
+    <string name="clinic_action_edit">Edit</string>
+    <string name="clinic_action_delete">Delete</string>
+    <string name="clinic_action_change_result">Change result</string>
+    <string name="clinic_sms_body">Hello %1$s, this is %2$s following up on your recent visit. Please reply to this message or call us if you have any questions.</string>
+    <string name="clinic_sms_clinic_fallback">the clinic</string>
+    <string name="clinic_no_phone_app">No phone or messaging app was found on this device.</string>
+    <string name="clinic_change_result_title">Change the result</string>
+    <string name="clinic_result_reopen">Reopen</string>
+    <string name="clinic_reopen_title">Reopen follow-up?</string>
+    <string name="clinic_reopen_message">The follow-up for %1$s goes back to Pending and its result note is cleared.</string>
+    <string name="clinic_reopened">Follow-up reopened.</string>
+    <string name="clinic_delete_title">Delete follow-up?</string>
+    <string name="clinic_delete_message">The follow-up for %1$s will be removed. This cannot be undone.</string>
+    <string name="clinic_deleted">Follow-up deleted.</string>
+
     <!-- Create follow-up form -->
     <string name="clinic_form_title">New follow-up</string>
     <string name="clinic_form_sub">Choose the visit, how to follow up and who does it.</string>
@@ -121,6 +144,13 @@
     <string name="clinic_form_no_visits">There are no completed visits or no-shows yet. Mark a visit as completed or no-show in Attendance first.</string>
     <string name="clinic_form_no_staff">No staff members were found to assign this to.</string>
     <string name="clinic_form_created">Follow-up created.</string>
+
+    <!-- Edit follow-up form (same screen as create) -->
+    <string name="clinic_edit_title">Edit follow-up</string>
+    <string name="clinic_edit_sub">Change how, by whom or by when it is done.</string>
+    <string name="clinic_edit_save">Save changes</string>
+    <string name="clinic_edit_saved">Follow-up updated.</string>
+    <string name="clinic_edit_linked_note">This revisit is already linked to an appointment, so it stays a revisit.</string>
 
     <!-- Feedback (patient) -->
     <string name="clinic_feedback_title">Rate your visit</string>
@@ -159,6 +189,43 @@
     <string name="clinic_pf_msg_revisit_booked">Your return visit is booked.</string>
     <string name="clinic_pf_book">Book a return visit</string>
     <string name="clinic_home_followups_none">Nothing due</string>
+    <!-- Staff (receptionist) Patients: contact details, bookings, follow-ups. Nothing clinical. -->
+    <string name="staff_patients_title">Patients</string>
+    <string name="staff_patients_sub">Find a patient to see their details and visit history.</string>
+    <string name="staff_patients_search_label">Name, IC or phone</string>
+    <string name="staff_patients_search_hint">e.g. Aisyah or 0412</string>
+    <string name="staff_patients_search">Search</string>
+    <string name="staff_patients_all">Patients by name. Search by name, IC or phone to find someone else.</string>
+    <string name="staff_patients_results">Results for \"%1$s\"</string>
+    <string name="staff_patients_empty">No patient found. Check the spelling, or try the IC or phone number.</string>
+    <string name="staff_patients_view">View patient</string>
+    <string name="staff_patient_title">Patient</string>
+    <string name="staff_patient_sub">Contact details and visit history. Medical notes stay with the doctor.</string>
+    <string name="staff_patient_ic">IC</string>
+    <string name="staff_patient_age">Age</string>
+    <string name="staff_patient_gender">Gender</string>
+    <string name="staff_patient_phone">Phone</string>
+    <string name="staff_patient_email">Email</string>
+    <string name="staff_patient_no_phone">No phone number saved.</string>
+    <string name="staff_patient_attendance">Attendance</string>
+    <string name="staff_patient_attended">Attended</string>
+    <string name="staff_patient_no_show">No-show</string>
+    <string name="staff_patient_cancelled">Cancelled</string>
+    <string name="staff_patient_missed_before">Has missed visits before</string>
+    <string name="staff_patient_no_visits_yet">No visits yet</string>
+    <string name="staff_patient_upcoming">Upcoming appointments</string>
+    <string name="staff_patient_no_upcoming">No upcoming appointment.</string>
+    <string name="staff_patient_past">Past visits</string>
+    <string name="staff_patient_no_past">No past visits yet.</string>
+    <string name="staff_patient_past_latest">Showing the 10 latest visits.</string>
+    <string name="staff_patient_private">Diagnosis, doctor\'s notes, medicine and MCs are shown to doctors only.</string>
+    <string name="staff_patient_follow_ups">Open follow-ups</string>
+    <string name="staff_patient_no_follow_ups">No open follow-ups.</string>
+    <string name="staff_patient_follow_ups_failed">Follow-ups could not be loaded.</string>
+    <string name="staff_patient_go_follow_ups">Go to Follow-ups</string>
+    <string name="staff_patient_due">Due</string>
+    <string name="staff_patient_assigned">Assigned to</string>
+
     <plurals name="clinic_home_followups_due">
         <item quantity="one">%d due this week</item>
         <item quantity="other">%d due this week</item>

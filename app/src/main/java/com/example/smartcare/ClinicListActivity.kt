@@ -2,6 +2,7 @@ package com.example.smartcare
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -76,6 +77,14 @@ abstract class ClinicListActivity : BaseActivity() {
         }
     }
 
+    /** Puts [view] above the filter chips, e.g. a search box that must stay when the list reloads. */
+    protected fun addTopView(view: View) {
+        val column = filterScroll.parent as ViewGroup
+        column.addView(view, column.indexOfChild(filterScroll), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(12) })
+    }
+
     protected fun setPrimaryButton(text: String, onClick: () -> Unit) {
         btnPrimary.text = text
         btnPrimary.visibility = View.VISIBLE
@@ -111,6 +120,8 @@ abstract class ClinicListActivity : BaseActivity() {
 
     /** A failed load: clears the list and shows a friendly message. */
     protected fun showLoadError(error: Throwable) {
+        // The screen only shows a friendly message; the real reason goes to Logcat (tag: SmartCareLoad).
+        android.util.Log.e("SmartCareLoad", "Load failed in ${javaClass.simpleName}", error)
         showLoading(false)
         clearCards()
         showMessage(error.userMessage(getString(R.string.clinic_error_generic)))

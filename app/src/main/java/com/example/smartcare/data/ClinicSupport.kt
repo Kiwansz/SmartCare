@@ -57,6 +57,15 @@ object ClinicDb {
     const val STAFF = "staff"
     const val ST_ID = "staff_id"
     const val ST_NAME = "full_name"
+    const val ST_USER = "user_id"
+
+    // patient + user_account (read only, for the patient's phone number on a follow-up)
+    const val PATIENT = "patient"
+    const val PT_ID = "patient_id"
+    const val PT_USER = "user_id"
+    const val ACCOUNT = "user_account"
+    const val AC_ID = "user_id"
+    const val AC_PHONE = "phone_number"
 }
 
 /**
