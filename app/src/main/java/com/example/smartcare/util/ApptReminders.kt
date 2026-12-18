@@ -38,7 +38,7 @@ import kotlinx.serialization.json.put
  * cancelling and rescheduling are picked up the next time the app is opened. While the app is
  * closed, [ReminderSync] calls it from the background. The list of reminders is also saved on
  * the phone, so [restore] can set them again after a restart without internet or a login. The
- * alarms are "inexact" (Android may deliver a few minutes late) so no special permission is needed.
+ * alarms are exact, so they go off on time even while the phone sleeps (see [setAlarm]).
  */
 object ApptReminders {
 
@@ -114,7 +114,7 @@ object ApptReminders {
                 putExtra(EXTRA_TIME, r.time)
                 putExtra(EXTRA_CODE, r.checkinCode)
             }
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, r.at, pendingIntent(app, r.requestCode, extras))
+            setAlarm(alarms, r.at, pendingIntent(app, r.requestCode, extras))
         }
         prefs.edit()
             .putStringSet(KEY_SCHEDULED, reminders.map { it.requestCode.toString() }.toSet())
@@ -164,6 +164,24 @@ object ApptReminders {
         if (prefs.getBoolean(KEY_ASKED, false)) return false
         prefs.edit().putBoolean(KEY_ASKED, true).apply()
         return true
+    }
+
+    /**
+     * An exact alarm, so "Appointment in 1 hour" really comes an hour before. On Android 12+ an
+     * inexact alarm set many hours ahead may be delivered up to an hour late, which is the
+     * appointment time itself. If exact alarms are not allowed (only possible on Android 12, where
+     * the user can turn them off), it falls back to an inexact one.
+     */
+    private fun setAlarm(alarms: AlarmManager, at: Long, operation: PendingIntent) {
+        if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+            try {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+                return
+            } catch (_: SecurityException) {
+                // Permission taken away just now: fall back below.
+            }
+        }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
     }
 
     private fun pendingIntent(context: Context, code: Int, extras: Intent?): PendingIntent {

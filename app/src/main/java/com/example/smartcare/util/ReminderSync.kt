@@ -83,11 +83,14 @@ class ReminderSyncWorker(context: Context, params: WorkerParameters) : Coroutine
 
 /**
  * Android removes every alarm when the phone restarts. On boot the saved reminders are set again
- * straight away (no internet needed), then refreshed from the clinic.
+ * straight away (no internet needed), then refreshed from the clinic. The same happens after an
+ * app update, so reminders set by the old version follow the new version's rules.
  */
 class ReminderBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) return
         ApptReminders.restore(context)
         ReminderSync.runOnce(context)
     }
