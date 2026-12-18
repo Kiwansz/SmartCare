@@ -18,6 +18,7 @@ import com.example.smartcare.data.PatientFollowUpRepository
 import com.example.smartcare.ui.ApptKit
 import com.example.smartcare.util.ApptReminders
 import com.example.smartcare.util.DateText
+import com.example.smartcare.util.ReminderSync
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -97,8 +98,10 @@ class HomeActivity : BaseActivity() {
                         .minByOrNull { it.slotStart }
                     showNextAppointment(next)
 
-                    // Phone reminders (day before, one hour before) follow the real bookings.
+                    // Phone reminders (day before, one hour before) follow the real bookings,
+                    // and a background job keeps them up to date while the app is closed.
                     ApptReminders.sync(this@HomeActivity, list)
+                    ReminderSync.start(this@HomeActivity)
                     if (next != null && ApptReminders.shouldAskPermission(this@HomeActivity)) {
                         notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                     }

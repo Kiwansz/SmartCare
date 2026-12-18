@@ -17,6 +17,17 @@ import com.example.smartcare.MyAppointmentsActivity
 import com.example.smartcare.R
 import com.example.smartcare.data.PatientAppointment
 import com.example.smartcare.ui.ApptKit
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
 
 /**
  * Appointment reminders on the patient's own phone: one the day before and one an hour
@@ -24,14 +35,17 @@ import com.example.smartcare.ui.ApptKit
  *
  * They are local alarms, so no server is needed. [sync] is called whenever the app loads the
  * patient's appointments, and replaces everything it scheduled before, so booking,
- * cancelling and rescheduling are picked up the next time the app is opened. The alarms are
- * "inexact" (Android may deliver a few minutes late) so no special permission is needed.
+ * cancelling and rescheduling are picked up the next time the app is opened. While the app is
+ * closed, [ReminderSync] calls it from the background. The list of reminders is also saved on
+ * the phone, so [restore] can set them again after a restart without internet or a login. The
+ * alarms are "inexact" (Android may deliver a few minutes late) so no special permission is needed.
  */
 object ApptReminders {
 
     const val CHANNEL_ID = "appointment_reminders"
     private const val PREFS = "appt_reminders"
     private const val KEY_SCHEDULED = "scheduled_codes"
+    private const val KEY_SAVED = "saved_reminders"
     private const val KEY_ASKED = "asked_permission"
 
     private const val DAY_MS = 24 * 60 * 60 * 1000L
@@ -44,8 +58,46 @@ object ApptReminders {
     internal const val EXTRA_CODE = "code"
     internal const val EXTRA_ID = "id"
 
+    /** One reminder notification: when it goes off and what it says. */
+    internal data class Reminder(
+        val at: Long,
+        val appointmentId: Int,
+        val kind: Int,
+        val doctor: String,
+        val time: String,
+        val checkinCode: String
+    ) {
+        val requestCode get() = appointmentId * 2 + kind
+    }
+
+    /** The reminders still to come for [appointments]: the day before and an hour before each active one. */
+    internal fun reminders(appointments: List<PatientAppointment>, now: Long): List<Reminder> =
+        appointments
+            .filter { it.bookingStatus in ApptKit.ACTIVE_BOOKING }
+            .flatMap { a ->
+                val start = DateText.millis(a.slotStart) ?: return@flatMap emptyList()
+                listOf(KIND_DAY to DAY_MS, KIND_HOUR to HOUR_MS).map { (kind, before) ->
+                    Reminder(start - before, a.appointmentId, kind, a.doctorName, DateText.time(a.slotStart), a.checkinCode)
+                }
+            }
+            .filter { it.at > now }
+
     /** Replaces every reminder with the ones for [appointments] (only active, future ones count). */
-    fun sync(context: Context, appointments: List<PatientAppointment>) {
+    fun sync(context: Context, appointments: List<PatientAppointment>) =
+        schedule(context, reminders(appointments, System.currentTimeMillis()))
+
+    /** Sets the saved reminders again (after a restart, or when the app was force-stopped). */
+    fun restore(context: Context) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val saved = decode(prefs.getString(KEY_SAVED, null))
+        schedule(context, saved.filter { it.at > System.currentTimeMillis() })
+    }
+
+    /** Removes every reminder (used on logout so the next person on this phone gets none). */
+    fun clear(context: Context) = schedule(context, emptyList())
+
+    @Synchronized // a screen and the background job can both get here
+    private fun schedule(context: Context, reminders: List<Reminder>) {
         val app = context.applicationContext
         val alarms = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -54,32 +106,51 @@ object ApptReminders {
             code.toIntOrNull()?.let { alarms.cancel(pendingIntent(app, it, null)) }
         }
 
-        val now = System.currentTimeMillis()
-        val scheduled = mutableSetOf<String>()
-        appointments
-            .filter { it.bookingStatus in ApptKit.ACTIVE_BOOKING }
-            .forEach { a ->
-                val start = DateText.millis(a.slotStart) ?: return@forEach
-                listOf(KIND_DAY to DAY_MS, KIND_HOUR to HOUR_MS).forEach { (kind, before) ->
-                    val at = start - before
-                    if (at <= now) return@forEach
-                    val code = a.appointmentId * 2 + kind
-                    val extras = Intent().apply {
-                        putExtra(EXTRA_KIND, kind)
-                        putExtra(EXTRA_ID, a.appointmentId)
-                        putExtra(EXTRA_DOCTOR, a.doctorName)
-                        putExtra(EXTRA_TIME, DateText.time(a.slotStart))
-                        putExtra(EXTRA_CODE, a.checkinCode)
-                    }
-                    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(app, code, extras))
-                    scheduled += code.toString()
-                }
+        reminders.forEach { r ->
+            val extras = Intent().apply {
+                putExtra(EXTRA_KIND, r.kind)
+                putExtra(EXTRA_ID, r.appointmentId)
+                putExtra(EXTRA_DOCTOR, r.doctor)
+                putExtra(EXTRA_TIME, r.time)
+                putExtra(EXTRA_CODE, r.checkinCode)
             }
-        prefs.edit().putStringSet(KEY_SCHEDULED, scheduled).apply()
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, r.at, pendingIntent(app, r.requestCode, extras))
+        }
+        prefs.edit()
+            .putStringSet(KEY_SCHEDULED, reminders.map { it.requestCode.toString() }.toSet())
+            .putString(KEY_SAVED, encode(reminders))
+            .apply()
     }
 
-    /** Removes every reminder (used on logout so the next person on this phone gets none). */
-    fun clear(context: Context) = sync(context, emptyList())
+    internal fun encode(reminders: List<Reminder>): String = buildJsonArray {
+        reminders.forEach { r ->
+            add(buildJsonObject {
+                put("at", r.at)
+                put("id", r.appointmentId)
+                put("kind", r.kind)
+                put("doctor", r.doctor)
+                put("time", r.time)
+                put("code", r.checkinCode)
+            })
+        }
+    }.toString()
+
+    /** The saved list; anything unreadable is skipped. */
+    internal fun decode(text: String?): List<Reminder> {
+        if (text.isNullOrBlank()) return emptyList()
+        val array = runCatching { Json.parseToJsonElement(text).jsonArray }.getOrNull() ?: return emptyList()
+        return array.mapNotNull { element ->
+            val o = element as? JsonObject ?: return@mapNotNull null
+            Reminder(
+                at = o["at"]?.jsonPrimitive?.longOrNull ?: return@mapNotNull null,
+                appointmentId = o["id"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null,
+                kind = o["kind"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null,
+                doctor = o["doctor"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                time = o["time"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                checkinCode = o["code"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            )
+        }
+    }
 
     /** True when Android 13+ still needs the user to allow notifications. */
     fun needsPermission(context: Context): Boolean =
