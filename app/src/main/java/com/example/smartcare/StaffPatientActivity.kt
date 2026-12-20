@@ -13,6 +13,7 @@ import com.example.smartcare.data.StaffPatientFile
 import com.example.smartcare.data.StaffPatientRepository
 import com.example.smartcare.data.StaffPatients
 import com.example.smartcare.ui.CardKit
+import com.example.smartcare.ui.PatientAvatar
 import com.example.smartcare.util.DateText
 import com.example.smartcare.util.maskIc
 import kotlinx.coroutines.launch
@@ -61,10 +62,16 @@ class StaffPatientActivity : ClinicListActivity() {
 
     private fun profileCard(file: StaffPatientFile) = CardKit.card(this).apply {
         val p = file.patient
-        addView(CardKit.title(this@StaffPatientActivity, p.fullName))
-        CardKit.addLine(this, getString(R.string.staff_patient_ic), p.icNumber?.let { maskIc(it) })
-        CardKit.addLine(this, getString(R.string.staff_patient_age), StaffPatients.age(p.dateOfBirth, LocalDate.now())?.toString())
-        CardKit.addLine(this, getString(R.string.staff_patient_gender), p.gender?.lowercase()?.replaceFirstChar { it.uppercase() })
+        val details = LinearLayout(this@StaffPatientActivity).apply { orientation = LinearLayout.VERTICAL }
+        details.addView(CardKit.title(this@StaffPatientActivity, p.fullName))
+        CardKit.addLine(details, getString(R.string.staff_patient_ic), p.icNumber?.let { maskIc(it) })
+        CardKit.addLine(details, getString(R.string.staff_patient_age), StaffPatients.age(p.dateOfBirth, LocalDate.now())?.toString())
+        CardKit.addLine(details, getString(R.string.staff_patient_gender), p.gender?.lowercase()?.replaceFirstChar { it.uppercase() })
+        addView(
+            PatientAvatar.row(this@StaffPatientActivity, p.gender, p.patientId, 72, details),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = (8 * resources.displayMetrics.density).toInt() } // room before Phone
+        )
         CardKit.addLine(this, getString(R.string.staff_patient_phone), p.phone ?: getString(R.string.staff_patient_no_phone))
         CardKit.addLine(this, getString(R.string.staff_patient_email), p.email)
 

@@ -3,11 +3,13 @@ package com.example.smartcare
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.StaffPatient
 import com.example.smartcare.data.StaffPatientRepository
 import com.example.smartcare.data.StaffPatients
 import com.example.smartcare.ui.CardKit
+import com.example.smartcare.ui.PatientAvatar
 import com.example.smartcare.ui.SmartField
 import com.example.smartcare.util.maskIc
 import kotlinx.coroutines.launch
@@ -64,14 +66,16 @@ class StaffPatientsActivity : ClinicListActivity() {
     }
 
     private fun patientCard(p: StaffPatient, today: LocalDate) = CardKit.card(this).apply {
-        addView(CardKit.title(this@StaffPatientsActivity, p.fullName))
-        CardKit.addLine(this, getString(R.string.staff_patient_ic), p.icNumber?.let { maskIc(it) })
+        val details = LinearLayout(this@StaffPatientsActivity).apply { orientation = LinearLayout.VERTICAL }
+        details.addView(CardKit.title(this@StaffPatientsActivity, p.fullName))
+        CardKit.addLine(details, getString(R.string.staff_patient_ic), p.icNumber?.let { maskIc(it) })
         val ageAndGender = listOfNotNull(
             StaffPatients.age(p.dateOfBirth, today)?.toString(),
             p.gender?.lowercase()?.replaceFirstChar { it.uppercase() },
         ).joinToString(" · ")
-        CardKit.addLine(this, getString(R.string.staff_patient_age), ageAndGender)
-        CardKit.addLine(this, getString(R.string.staff_patient_phone), p.phone)
+        CardKit.addLine(details, getString(R.string.staff_patient_age), ageAndGender)
+        CardKit.addLine(details, getString(R.string.staff_patient_phone), p.phone)
+        addView(PatientAvatar.row(this@StaffPatientsActivity, p.gender, p.patientId, 56, details))
         addView(CardKit.buttonRow(this@StaffPatientsActivity, listOf(
             CardKit.button(this@StaffPatientsActivity, getString(R.string.staff_patients_view)) {
                 startActivity(StaffPatientActivity.intent(this@StaffPatientsActivity, p.patientId))
