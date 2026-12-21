@@ -98,19 +98,33 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvInitials"
+                    <!-- Initials, covered by the doctor's profile photo when they have one -->
+                    <FrameLayout
                         android:layout_width="58dp"
-                        android:layout_height="58dp"
-                        android:background="@drawable/bg_avatar"
-                        android:fontFamily="@font/figtree_bold"
-                        android:gravity="center"
-                        android:textColor="@color/white"
-                        android:textSize="19sp"
-                        tools:text="SA" />
+                        android:layout_height="58dp">
+
+                        <TextView
+                            android:id="@+id/tvInitials"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_avatar"
+                            android:fontFamily="@font/figtree_bold"
+                            android:gravity="center"
+                            android:textColor="@color/white"
+                            android:textSize="19sp"
+                            tools:text="SA" />
+
+                        <ImageView
+                            android:id="@+id/ivPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/photo_your_photo"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -149,6 +163,8 @@
                     android:orientation="vertical"
                     android:showDividers="middle">
 
+                    <!-- Doctors only: patients see this photo on their next appointment -->
+                    <include android:id="@+id/rowPhoto" android:visibility="gone" layout="@layout/view_profile_row" />
                     <include android:id="@+id/rowRole" layout="@layout/view_profile_row" />
                     <include android:id="@+id/rowLastLogin" layout="@layout/view_profile_row" />
                     <include android:id="@+id/rowPassword" layout="@layout/view_profile_row" />

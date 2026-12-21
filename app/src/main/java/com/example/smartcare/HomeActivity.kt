@@ -13,9 +13,12 @@ import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.Account
 import com.example.smartcare.data.AppointmentRepository
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.data.DoctorPhotos
 import com.example.smartcare.data.PatientAppointment
 import com.example.smartcare.data.PatientFollowUpRepository
 import com.example.smartcare.ui.ApptKit
+import com.example.smartcare.ui.PatientAvatar
+import com.example.smartcare.ui.PhotoViews
 import com.example.smartcare.util.ApptReminders
 import com.example.smartcare.util.DateText
 import com.example.smartcare.util.ReminderSync
@@ -135,6 +138,7 @@ class HomeActivity : BaseActivity() {
         findViewById<View>(R.id.apptDivider).visibility = View.VISIBLE
         findViewById<View>(R.id.apptDoctorRow).visibility = View.VISIBLE
         findViewById<TextView>(R.id.apptDocInitials).text = initials(a.doctorName.removePrefix("Dr.").removePrefix("Dr "))
+        showDoctorPhoto(a.doctorId)
         findViewById<TextView>(R.id.apptDoctor).text = a.doctorName
         findViewById<TextView>(R.id.apptDoctorRole).apply {
             text = a.specialization
@@ -175,7 +179,35 @@ class HomeActivity : BaseActivity() {
             }
             account = acc
             showName(acc.fullName)
+            showPicture(acc)
         }
+    }
+
+    private var photoDoctorId: Int? = null
+
+    /** The doctor's profile photo over their initials, if they have added one (DoctorPhotos). */
+    private fun showDoctorPhoto(doctorId: Int?) {
+        val image = findViewById<ImageView>(R.id.apptDocPhoto)
+        val initials = findViewById<View>(R.id.apptDocInitials)
+        // Another doctor than last time: don't leave the old doctor's photo up while loading.
+        if (doctorId != photoDoctorId) PhotoViews.hide(image, initials)
+        photoDoctorId = doctorId
+        if (doctorId == null) return
+        lifecycleScope.launch {
+            val version = DoctorPhotos.version(doctorId)
+            if (photoDoctorId == doctorId) {
+                PhotoViews.showOverInitials(image, initials, lifecycleScope, DoctorPhotos, doctorId, version)
+            }
+        }
+    }
+
+    /** Same picture as on Profile and the staff screens: the drawing, or the patient's photo. */
+    private fun showPicture(acc: Account) {
+        val patientId = acc.patientId ?: return // keeps the initials
+        val image = findViewById<ImageView>(R.id.ivPhoto)
+        PatientAvatar.show(image, lifecycleScope, acc.gender, patientId, acc.photoVersion)
+        image.visibility = View.VISIBLE
+        findViewById<View>(R.id.tvInitials).visibility = View.INVISIBLE // its square would show round the circle
     }
 
     private fun refreshFollowUpSubtitle() {

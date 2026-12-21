@@ -75,7 +75,7 @@ class StaffPatientsActivity : ClinicListActivity() {
         ).joinToString(" · ")
         CardKit.addLine(details, getString(R.string.staff_patient_age), ageAndGender)
         CardKit.addLine(details, getString(R.string.staff_patient_phone), p.phone)
-        addView(PatientAvatar.row(this@StaffPatientsActivity, p.gender, p.patientId, 56, details))
+        addView(PatientAvatar.row(this@StaffPatientsActivity, lifecycleScope, p.gender, p.patientId, p.photoVersion, 56, details))
         addView(CardKit.buttonRow(this@StaffPatientsActivity, listOf(
             CardKit.button(this@StaffPatientsActivity, getString(R.string.staff_patients_view)) {
                 startActivity(StaffPatientActivity.intent(this@StaffPatientsActivity, p.patientId))

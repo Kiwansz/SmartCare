@@ -48,7 +48,8 @@ data class PatientAppointment(
     val doctorName: String,
     val specialization: String?,
     val slotStart: String,
-    val slotEnd: String
+    val slotEnd: String,
+    val doctorId: Int? = null // for the doctor's profile photo (DoctorPhotos)
 )
 data class StaffAppointment(
     val appointmentId: Int,
@@ -266,7 +267,7 @@ object AppointmentRepository {
                             slot_id,
                             slot_start,
                             slot_end,
-                            doctor(full_name, specialization)
+                            doctor(doctor_id, full_name, specialization)
                         )
                         """.trimIndent()
                     )
@@ -303,7 +304,9 @@ object AppointmentRepository {
                         slotStart = slot["slot_start"]
                             ?.jsonPrimitive?.contentOrNull ?: "",
                         slotEnd = slot["slot_end"]
-                            ?.jsonPrimitive?.contentOrNull ?: ""
+                            ?.jsonPrimitive?.contentOrNull ?: "",
+                        doctorId = doctor?.get("doctor_id")
+                            ?.jsonPrimitive?.intOrNull
                     )
                 }
                 .sortedBy { it.slotStart }

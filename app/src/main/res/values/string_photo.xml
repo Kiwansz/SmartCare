@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile photos. Patients: staff see it on the Patients screens. Doctors: patients see it
+     on their Home "Next appointment" card. -->
+<resources>
+    <string name="photo_row">Profile photo</string>
+    <string name="photo_added">Added</string>
+    <string name="photo_add">Add</string>
+    <string name="photo_your_photo">Your profile photo</string>
+    <string name="photo_dialog_title">Profile photo</string>
+    <string name="photo_dialog_msg">Clinic staff and doctors see your photo, so they can recognise you at the counter. Nobody else can see it. You can remove it at any time.</string>
+    <string name="photo_dialog_msg_doctor">Patients see your photo beside your name on their upcoming appointment, so they know who they will see. You can remove it at any time.</string>
+    <string name="photo_none">No photo</string>
+    <string name="photo_doctor">Doctor\'s photo</string>
+    <string name="photo_choose">Choose photo</string>
+    <string name="photo_choose_new">Choose new photo</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="photo_saving">Saving your photo…</string>
+    <string name="photo_saved">Photo saved</string>
+    <string name="photo_removed">Photo removed</string>
+</resources>

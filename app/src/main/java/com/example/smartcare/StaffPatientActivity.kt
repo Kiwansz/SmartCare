@@ -68,7 +68,7 @@ class StaffPatientActivity : ClinicListActivity() {
         CardKit.addLine(details, getString(R.string.staff_patient_age), StaffPatients.age(p.dateOfBirth, LocalDate.now())?.toString())
         CardKit.addLine(details, getString(R.string.staff_patient_gender), p.gender?.lowercase()?.replaceFirstChar { it.uppercase() })
         addView(
-            PatientAvatar.row(this@StaffPatientActivity, p.gender, p.patientId, 72, details),
+            PatientAvatar.row(this@StaffPatientActivity, lifecycleScope, p.gender, p.patientId, p.photoVersion, 72, details),
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { bottomMargin = (8 * resources.displayMetrics.density).toInt() } // room before Phone
         )
