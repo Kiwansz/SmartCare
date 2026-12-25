@@ -65,7 +65,8 @@ class ChatLog {
         private val OUTCOME = Regex("^[A-Z_]{1,40}$")
 
         /**
-         * The bot's words for the log: bubble and card text, never a check-in code.
+         * The bot's words for the log: bubble and card text, never a check-in code, and never
+         * the contents of a record card (diagnosis, medicine, MC): only its title.
          * Null when the turn said nothing.
          */
         fun botText(items: List<ChatItem>): String? {
@@ -77,6 +78,7 @@ class ChatLog {
                     is ConfirmItem -> it.title + " " + it.rows.joinToString(", ") { r -> "${r.label}: ${r.value}" }
                     is SuccessItem -> "${it.title}: ${it.detail}"
                     is ErrorItem -> it.title
+                    is RecordItem -> "[${it.title}]"
                     else -> null
                 }
             }

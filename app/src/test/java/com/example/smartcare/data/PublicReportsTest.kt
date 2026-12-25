@@ -71,6 +71,29 @@ class PublicReportsTest {
     }
 
     @Test
+    fun `completed visits per month are read for the whole period`() {
+        val s = PublicReports.parseClinicStats(json("""
+            {"period": "YEAR",
+             "visits": {"this_month": {"n": 14, "hidden": false}, "last_month": {"n": 36, "hidden": false},
+                "period_total": {"n": 142, "hidden": false},
+                "by_month": [{"month": "2026-01", "n": 0, "hidden": false},
+                             {"month": "2026-02", "n": null, "hidden": true},
+                             {"month": "bad", "n": 3, "hidden": false},
+                             {"month": "2026-12", "n": 14, "hidden": false}]}}
+        """))
+        assertEquals(listOf(MonthCount("2026-01", 0), MonthCount("2026-02", null), MonthCount("2026-12", 14)), s.visitsByMonth)
+        assertEquals(142, s.visitsInPeriod.n)
+    }
+
+    @Test
+    fun `an older server without the monthly figures still works`() {
+        val s = PublicReports.parseClinicStats(json("""{"period": "YEAR", "visits": {"this_month": {"n": 9, "hidden": false}}}"""))
+        assertTrue(s.visitsByMonth.isEmpty())
+        assertNull(s.visitsInPeriod.n)
+        assertEquals(9, s.visitsThisMonth.n)
+    }
+
+    @Test
     fun `missing or broken data gives empty stats`() {
         val s = PublicReports.parseClinicStats(json("""{"unexpected": 1}"""))
         assertTrue(s.isEmpty)

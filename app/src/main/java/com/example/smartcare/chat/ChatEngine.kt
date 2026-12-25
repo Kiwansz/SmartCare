@@ -1,5 +1,6 @@
 package com.example.smartcare.chat
 
+import com.example.smartcare.chat.ChatAction.BookFor
 import com.example.smartcare.chat.ChatAction.ChangeDay
 import com.example.smartcare.chat.ChatAction.ChangeDoctor
 import com.example.smartcare.chat.ChatAction.ChangeTime
@@ -38,9 +39,15 @@ class ChatEngine(
 
     sealed interface State {
         data object Idle : State
-        data class CollectingBook(val date: LocalDate? = null, val doctorId: Int? = null, val time: String? = null) : State
+        /** [reason] is the visit reason sent with the booking ("Fever", "Follow-up"), or null. */
+        data class CollectingBook(
+            val date: LocalDate? = null,
+            val doctorId: Int? = null,
+            val time: String? = null,
+            val reason: String? = null,
+        ) : State
         data object CollectingCancel : State
-        data class ConfirmingBook(val slot: SlotOption) : State
+        data class ConfirmingBook(val slot: SlotOption, val reason: String? = null) : State
         data class ConfirmingCancel(val appointment: ApptOption) : State
 
         /**
@@ -81,12 +88,71 @@ class ChatEngine(
     // Start
     // ---------------------------------------------------------------------------------------
 
+    /** Shown at once, while [welcome] loads. */
     fun opening(): List<ChatItem> = listOf(
         DayItem("Today"),
         BotItem("Assalamualaikum! I'm the SmartCare Assistant.\nSaya boleh bantu anda tempah, tukar atau batalkan temujanji."),
-        BotItem("What would you like to do?"),
-        ChipsItem(menuChips()),
     )
+
+    /**
+     * The bot speaks first: the patient's name, their next appointment, and what the clinic
+     * asked them to do (an open follow-up). Each part that cannot be read is left out, so
+     * this never fails; with nothing to say it just asks what the patient would like to do.
+     */
+    suspend fun welcome(): List<ChatItem> {
+        val name = quietly { backend.patientName() }?.trim()?.takeIf { it.isNotEmpty() }
+        val next = quietly { backend.myActiveAppointments() }?.minByOrNull { it.start }
+        val followUps = quietly { backend.openFollowUps() }.orEmpty()
+        val revisit = followUps.firstOrNull { it.type == "REVISIT" && !it.linked }
+        val contact = followUps.firstOrNull { it.type == "CALL" || it.type == "SMS" }
+
+        val lines = mutableListOf<String>()
+        var bold: String? = null
+        val chips = mutableListOf<ChipOption>()
+        if (next != null) {
+            val whenText = "${dayChip(next.start.toLocalDate())}, ${time(next.start)}"
+            lines += "Your next appointment is $whenText with ${next.doctorName}."
+            bold = whenText
+        }
+        if (revisit != null) {
+            val due = revisit.dueDate?.let { d ->
+                if (d.isBefore(today)) " (it was due on ${dayShort(d)})" else " by ${dayShort(d)}"
+            }.orEmpty()
+            val who = revisit.doctorName.takeIf { it.isNotBlank() }?.let { " after your visit with $it" }.orEmpty()
+            lines += "The clinic asked you to come back for a follow-up visit$who$due. I can book it for you."
+            chips += ChipOption("Book follow-up visit", BookFor(FOLLOW_UP_REASON))
+        }
+        if (contact != null) {
+            val how = if (contact.type == "SMS") "send you an SMS" else "call you"
+            val due = contact.dueDate?.takeIf { !it.isBefore(today) }?.let { " by ${dayShort(it)}" }.orEmpty()
+            lines += "The clinic will $how about your recent visit$due."
+        }
+        if (next != null) {
+            chips += ChipOption("Reschedule", Menu("RESCHEDULE"))
+            chips += ChipOption("Cancel appointment", Menu("CANCEL"))
+        }
+        val menu = menuChips().filter { m -> chips.none { it.label == m.label } }
+
+        val hello = if (name != null) "Hi $name!" else "Hi!"
+        return if (lines.isEmpty()) {
+            listOf(BotItem("$hello What would you like to do?"), ChipsItem(menu))
+        } else {
+            listOf(
+                BotItem(hello + "\n" + lines.joinToString("\n"), bold = bold),
+                BotItem("What would you like to do?"),
+                ChipsItem(chips + menu),
+            )
+        }
+    }
+
+    /** Runs [block]; null when it fails for any reason other than being cancelled. */
+    private suspend fun <T> quietly(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
 
     /** Loads the clinic phone early so the safety card can show it even if the network drops later. */
     suspend fun preload() {
@@ -102,11 +168,14 @@ class ChatEngine(
         if (text.isEmpty()) return Turn(emptyList(), "EMPTY")
 
         // Safety first, on the phone: no model, no network, never medical advice.
-        when (ChatWords.safety(text)) {
-            ChatWords.Safety.EMERGENCY -> { state = State.Idle; return emergency() }
-            ChatWords.Safety.SYMPTOM -> return symptom()
-            ChatWords.Safety.NONE -> Unit
-        }
+        val safety = ChatWords.safety(text)
+        if (safety == ChatWords.Safety.EMERGENCY) { state = State.Idle; return emergency() }
+
+        // "ubat apa doktor bagi hari tu" asks for the patient's own record, not for advice:
+        // answer it from their visits before the symptom check sees "ubat apa".
+        if (state == State.Idle) ChatWords.record(text)?.let { return records(it) }
+
+        if (safety == ChatWords.Safety.SYMPTOM) return symptom(text)
 
         // Typed yes / no on a confirm card, or "stop" while collecting.
         when (val s = state) {
@@ -121,6 +190,9 @@ class ChatEngine(
                 if (ChatWords.answer(text, cancelCard = false) == ChatWords.Answer.NO) return stopFlow()
             State.Idle -> Unit
         }
+
+        // "terima kasih", "bye", "siapa awak": a short reply, no model call.
+        if (state == State.Idle) ChatWords.smallTalk(text)?.let { return smallTalk(it) }
 
         val u = backend.understand(text)
         val strong = u.confidence >= threshold && u.intent != "FALLBACK"
@@ -142,8 +214,8 @@ class ChatEngine(
             is State.ConfirmingBook -> when {
                 strong && u.intent != "BOOK" -> interrupt(u, text)
                 hasDetail -> continueBooking(
-                    State.CollectingBook(s.slot.start.toLocalDate(), s.slot.doctorId).merge(u), u.pastDate)
-                else -> Turn(listOf(BotItem("Sorry, I didn't get that. Please tap Confirm or Cancel.")) + confirmBookItems(s.slot), "ASKED_CONFIRM")
+                    State.CollectingBook(s.slot.start.toLocalDate(), s.slot.doctorId, reason = s.reason).merge(u), u.pastDate)
+                else -> Turn(listOf(BotItem("Sorry, I didn't get that. Please tap Confirm or Cancel.")) + confirmBookItems(s.slot, s.reason), "ASKED_CONFIRM")
             }
             is State.ConfirmingCancel -> when {
                 strong && u.intent != "CANCEL" -> interrupt(u, text)
@@ -190,7 +262,7 @@ class ChatEngine(
                 val slot = lastSlots.firstOrNull { it.slotId == action.slotId && it.free }
                 when {
                     slot == null -> expired()
-                    s is State.CollectingBook -> showConfirmBook(emptyList(), slot)
+                    s is State.CollectingBook -> showConfirmBook(emptyList(), slot, s.reason)
                     s is State.CollectingResched && s.appointment != null -> showConfirmResched(emptyList(), s.appointment, slot)
                     else -> expired()
                 }
@@ -204,6 +276,14 @@ class ChatEngine(
                     else -> expired()
                 }
             }
+            is ChatAction.RescheduleTo -> {
+                state = State.Idle
+                startResched(Understanding("RESCHEDULE", 1.0, date = action.date)).copy(intent = "RESCHEDULE", source = null)
+            }
+            is BookFor -> {
+                state = State.Idle
+                startBooking(Understanding("BOOK", 1.0), action.reason).copy(intent = "BOOK", source = null)
+            }
             is ShowFaq -> {
                 val entry = faqList().firstOrNull { it.faqId == action.faqId }
                 if (entry != null) answerFaq(entry) else expired()
@@ -211,27 +291,27 @@ class ChatEngine(
             Confirm -> confirm()
             Decline -> decline()
             ChangeTime -> when (s) {
-                is State.ConfirmingBook -> continueBooking(State.CollectingBook(s.slot.start.toLocalDate(), s.slot.doctorId))
+                is State.ConfirmingBook -> continueBooking(State.CollectingBook(s.slot.start.toLocalDate(), s.slot.doctorId, reason = s.reason))
                 is State.CollectingBook -> continueBooking(s.copy(time = null))
                 is State.ConfirmingResched -> continueResched(State.CollectingResched(s.appointment, s.slot.start.toLocalDate(), s.slot.doctorId))
                 is State.CollectingResched -> continueResched(s.copy(time = null))
                 else -> expired()
             }
             ChangeDoctor -> when (s) {
-                is State.ConfirmingBook -> continueBooking(State.CollectingBook(s.slot.start.toLocalDate()))
+                is State.ConfirmingBook -> continueBooking(State.CollectingBook(s.slot.start.toLocalDate(), reason = s.reason))
                 is State.CollectingBook -> continueBooking(s.copy(doctorId = null, time = null))
                 is State.ConfirmingResched -> otherDoctors(State.CollectingResched(s.appointment, s.slot.start.toLocalDate()))
                 is State.CollectingResched -> if (s.date != null) otherDoctors(s.copy(time = null)) else continueResched(s)
                 else -> expired()
             }
             ChangeDay -> when (s) {
-                is State.ConfirmingBook -> continueBooking(State.CollectingBook(doctorId = s.slot.doctorId))
+                is State.ConfirmingBook -> continueBooking(State.CollectingBook(doctorId = s.slot.doctorId, reason = s.reason))
                 is State.CollectingBook -> continueBooking(s.copy(date = null, time = null))
                 is State.ConfirmingResched -> continueResched(State.CollectingResched(s.appointment, doctorId = s.slot.doctorId))
                 is State.CollectingResched -> continueResched(s.copy(date = null, time = null))
                 else -> expired()
             }
-            ChatAction.OpenMyAppointments, is ChatAction.Call -> Turn(emptyList(), "NONE")
+            ChatAction.OpenMyAppointments, ChatAction.OpenMyRecords, is ChatAction.Call -> Turn(emptyList(), "NONE")
         }
     }
 
@@ -265,6 +345,24 @@ class ChatEngine(
         return next.copy(items = listOf(BotItem(stopped)) + next.items)
     }
 
+    private fun smallTalk(kind: ChatWords.SmallTalk) = when (kind) {
+        ChatWords.SmallTalk.THANKS -> Turn(listOf(
+            BotItem("You're welcome! Anything else I can help with?"),
+            ChipsItem(menuChips()),
+        ), "SMALL_TALK")
+        ChatWords.SmallTalk.BYE -> Turn(listOf(
+            BotItem("Take care! If you feel unwell, you can book a visit here any time."),
+        ), "SMALL_TALK")
+        ChatWords.SmallTalk.WHO -> Turn(listOf(
+            BotItem(
+                "I'm the SmartCare Assistant, the clinic's chat helper. I can book, change or cancel " +
+                    "your appointment, show your appointments, medicine and MC, and answer questions " +
+                    "about the clinic. I can't give medical advice.",
+            ),
+            ChipsItem(menuChips()),
+        ), "SMALL_TALK")
+    }
+
     private fun fallback() = Turn(listOf(BotItem("Sorry, I didn't get that. Pick one:"), ChipsItem(fallbackChips())), "FALLBACK")
 
     private fun notUnderstood(next: Turn) = next.copy(items = listOf(BotItem("Sorry, I didn't get that.")) + next.items)
@@ -283,16 +381,79 @@ class ChatEngine(
     // Safety
     // ---------------------------------------------------------------------------------------
 
-    private fun symptom() = Turn(listOf(
-        BotItem("I'm sorry you're unwell."),
-        SafetyItem(
-            title = "I can't give medical advice",
-            text = "Please see a doctor or call the clinic. In an emergency, call 999.",
-            clinicPhone = clinic?.phone,
-            emergency = false,
-        ),
-        ChipsItem(listOf(ChipOption("Book appointment", Menu("BOOK")))),
-    ), "SAFETY_SYMPTOM")
+    /**
+     * Still no medical advice. When the chat is free (not in the middle of something), it then
+     * offers the earliest free time, with the visit reason taken from the message, so seeing a
+     * doctor is one tap away. Any problem reading the slots (offline too) leaves just the
+     * safety card and the Book chip, as before.
+     */
+    private suspend fun symptom(text: String): Turn {
+        val safety = listOf(
+            BotItem("I'm sorry you're unwell."),
+            SafetyItem(
+                title = "I can't give medical advice",
+                text = "Please see a doctor or call the clinic. In an emergency, call 999.",
+                clinicPhone = clinic?.phone,
+                emergency = false,
+            ),
+        )
+        val reason = ChatWords.reason(text)
+        val offer = if (state == State.Idle) quietly { earliestOffer(reason) } else null
+        return Turn(
+            safety + (offer ?: listOf(ChipsItem(listOf(ChipOption("Book appointment", reason?.let(::BookFor) ?: Menu("BOOK")))))),
+            "SAFETY_SYMPTOM",
+        )
+    }
+
+    /**
+     * The earliest free time over the next 2 weeks, as a one-tap offer. When the patient already
+     * holds the most appointments allowed, it offers to move their next one to an earlier free
+     * day instead, and says so honestly when there is none. Null when there is nothing to offer.
+     */
+    private suspend fun earliestOffer(reason: String?): List<ChatItem>? {
+        val c = clinicInfo()
+        val mine = backend.myActiveAppointments()
+        if (c.maxActive != null && mine.size >= c.maxActive) {
+            val next = mine.minByOrNull { it.start } ?: return null
+            val whenText = "${dayChip(next.start.toLocalDate())}, ${time(next.start)}"
+            val earlier = backend.freeDays(today, 14).filter { it.isBefore(next.start.toLocalDate()) }.minOrNull()
+            val call = c.phone?.let { ChipOption("Call clinic", ChatAction.Call(it)) }
+            if (earlier == null) {
+                return listOf(
+                    BotItem(
+                        "You already have an appointment on $whenText with ${next.doctorName}. " +
+                            "There are no earlier free times right now. If you feel worse, please call the clinic.",
+                        bold = whenText,
+                    ),
+                    ChipsItem(listOfNotNull(call, ChipOption("My appointments", Menu("VIEW_APPOINTMENTS")))),
+                )
+            }
+            return listOf(
+                BotItem(
+                    "You already have an appointment on $whenText with ${next.doctorName}. " +
+                        "If you'd like to be seen sooner, ${dayChip(earlier)} has free times. I can move it for you.",
+                    bold = whenText,
+                ),
+                ChipsItem(listOfNotNull(ChipOption("Move it to ${dayChip(earlier)}", ChatAction.RescheduleTo(earlier)), call)),
+            )
+        }
+        val day = backend.freeDays(today, 14).minOrNull() ?: return null
+        val slot = backend.doctorsOn(day).filter { it.freeSlots > 0 }
+            .mapNotNull { d -> backend.slots(day, d.doctorId).filter { it.free }.minByOrNull { it.start } }
+            .minWithOrNull(compareBy({ it.start }, { it.doctorName }))
+            ?: return null
+        state = State.CollectingBook(day, slot.doctorId, reason = reason)
+        lastSlots = listOf(slot)
+        val whenText = "${dayChip(day)}, ${time(slot.start)}"
+        return listOf(
+            BotItem("If you'd like to see a doctor, the earliest free time is $whenText with ${slot.doctorName}.", bold = whenText),
+            ChipsItem(listOf(
+                ChipOption("Book ${time(slot.start)}", PickSlot(slot.slotId)),
+                ChipOption("Other times", ChangeTime),
+                ChipOption("Other day", ChangeDay),
+            )),
+        )
+    }
 
     private fun emergency() = Turn(listOf(
         BotItem("This may be an emergency."),
@@ -329,7 +490,11 @@ class ChatEngine(
     private suspend fun faqAnswer(text: String?): Turn {
         val entries = faqList()
         if (entries.isEmpty()) return Turn(listOf(BotItem("There are no questions saved yet. Please contact the clinic.")), "NO_FAQ")
-        bestFaq(text, entries)?.let { return answerFaq(it) }
+        bestFaq(text, entries)?.let { entry ->
+            // "Where can I see my MC?" is best answered with the MC itself.
+            RECORD_FAQ[entry.category]?.let { return records(it, howTo = entry) }
+            return answerFaq(entry)
+        }
         return Turn(listOf(
             BotItem("Here are some common questions. Tap one:"),
             ChipsItem(entries.take(10).map { ChipOption(englishPart(it.question), ShowFaq(it.faqId)) }),
@@ -340,6 +505,85 @@ class ChatEngine(
         BotItem(entry.answer),
         ChipsItem(listOf(ChipOption("More questions", Menu("FAQ")), ChipOption("Book appointment", Menu("BOOK")))),
     ), "ANSWERED")
+
+    // ---------------------------------------------------------------------------------------
+    // The patient's own record: last visit, medicine, MC (get_visit_records, own rows only).
+    // Details go in a RecordItem, which the chat log never stores.
+    // ---------------------------------------------------------------------------------------
+
+    private suspend fun records(kind: ChatWords.Record, howTo: FaqEntry? = null): Turn {
+        val visits = backend.myVisits()
+        val chips = listOfNotNull(
+            ChipOption("Open My records", ChatAction.OpenMyRecords),
+            howTo?.let { ChipOption("How it works", ShowFaq(it.faqId)) },
+            ChipOption("Book appointment", Menu("BOOK")),
+        )
+        if (visits.isEmpty()) {
+            return Turn(listOf(
+                BotItem("I can't find any finished visits in your records yet. After a visit, the doctor's notes, medicine and MC show up here."),
+                ChipsItem(chips),
+            ), "NO_RECORDS")
+        }
+        val latest = visits.maxBy { it.start }
+        return when (kind) {
+            ChatWords.Record.LAST_VISIT -> {
+                val ago = Duration.between(latest.start.toLocalDate().atStartOfDay(), today.atStartOfDay()).toDays()
+                val agoText = when {
+                    ago <= 0L -> "today"
+                    ago == 1L -> "yesterday"
+                    else -> "$ago days ago"
+                }
+                Turn(listOf(
+                    BotItem("Your last visit was $agoText."),
+                    RecordItem(
+                        title = "Your last visit",
+                        rows = visitRows(latest) + listOfNotNull(
+                            latest.complaint.takeIf { it.isNotBlank() }?.let { ConfirmRow(ConfirmRow.Kind.REASON, "Reason", it) },
+                            latest.diagnosis.takeIf { it.isNotBlank() }?.let { ConfirmRow(ConfirmRow.Kind.DIAGNOSIS, "Diagnosis", it) },
+                        ),
+                        note = if (visits.size > 1) "You have ${visits.size} visits in your records." else null,
+                    ),
+                    ChipsItem(chips),
+                ), "RECORD_SHOWN")
+            }
+            ChatWords.Record.MEDICINE -> {
+                val v = visits.filter { it.medicines.isNotEmpty() }.maxByOrNull { it.start }
+                    ?: return Turn(listOf(BotItem("There is no medicine recorded for your visits."), ChipsItem(chips)), "NO_RECORDS")
+                Turn(listOf(
+                    BotItem("Here is the medicine from your visit on ${dayShort(v.start.toLocalDate())}."),
+                    RecordItem(
+                        title = "Your medicine",
+                        rows = visitRows(v) + v.medicines.map { ConfirmRow(ConfirmRow.Kind.MEDICINE, "Medicine", it) },
+                        note = "Take it as the label says. If you are not sure, ask the doctor or pharmacist.",
+                    ),
+                    ChipsItem(chips),
+                ), "RECORD_SHOWN")
+            }
+            ChatWords.Record.MC -> {
+                val v = visits.filter { it.mcStart != null }.maxByOrNull { it.start }
+                    ?: return Turn(listOf(BotItem("You have no MC in your records."), ChipsItem(chips)), "NO_RECORDS")
+                val start = v.mcStart!!
+                val end = v.mcEnd ?: start
+                val days = Duration.between(start.atStartOfDay(), end.atStartOfDay()).toDays() + 1
+                val range = if (end == start) dayLong(start) else "${dayShort(start)} to ${dayLong(end)}"
+                Turn(listOf(
+                    BotItem("Here is your latest MC. You can view or download it in My records."),
+                    RecordItem(
+                        title = "Your latest MC",
+                        rows = listOf(
+                            ConfirmRow(ConfirmRow.Kind.MC, "MC", "$range (${if (days == 1L) "1 day" else "$days days"})"),
+                        ) + visitRows(v),
+                    ),
+                    ChipsItem(chips),
+                ), "RECORD_SHOWN")
+            }
+        }
+    }
+
+    private fun visitRows(v: VisitNote) = listOfNotNull(
+        ConfirmRow(ConfirmRow.Kind.DATE, "Visit", "${dayLong(v.start.toLocalDate())}, ${time(v.start)}"),
+        v.doctorName.takeIf { it.isNotBlank() }?.let { ConfirmRow(ConfirmRow.Kind.DOCTOR, "Doctor", it) },
+    )
 
     // ---------------------------------------------------------------------------------------
     // Appointments
@@ -378,7 +622,7 @@ class ChatEngine(
      * of asking for a day, doctor and time first. If the count cannot be read the booking goes
      * on: book_appointment checks the limit again anyway.
      */
-    private suspend fun startBooking(u: Understanding): Turn {
+    private suspend fun startBooking(u: Understanding, reason: String? = null): Turn {
         val full = try {
             val max = clinicInfo().maxActive
             max != null && backend.myActiveAppointments().size >= max
@@ -397,7 +641,7 @@ class ChatEngine(
                 )),
             ), "ERROR_MAX_ACTIVE_REACHED")
         }
-        return continueBooking(State.CollectingBook(u.date, u.doctorId, u.time), u.pastDate)
+        return continueBooking(State.CollectingBook(u.date, u.doctorId, u.time, reason), u.pastDate)
     }
 
     private suspend fun continueBooking(start: State.CollectingBook, pastDate: Boolean = false): Turn {
@@ -434,7 +678,7 @@ class ChatEngine(
         lastSlots = slots
         s.time?.let { wanted ->
             val match = slots.firstOrNull { it.free && it.start.toLocalTime() == LocalTime.parse(wanted) }
-            if (match != null) return showConfirmBook(out, match)
+            if (match != null) return showConfirmBook(out, match, s.reason)
             out += BotItem("${time(LocalTime.parse(wanted))} is not free.")
             state = s.copy(time = null)
         }
@@ -464,13 +708,14 @@ class ChatEngine(
         ), "ASKED_DETAIL")
     }
 
-    private fun confirmBookItems(slot: SlotOption): List<ChatItem> = listOf(
+    private fun confirmBookItems(slot: SlotOption, reason: String?): List<ChatItem> = listOf(
         ConfirmItem(
             title = "Confirm booking",
-            rows = listOf(
+            rows = listOfNotNull(
                 ConfirmRow(ConfirmRow.Kind.DOCTOR, "Doctor", slot.doctorName),
                 ConfirmRow(ConfirmRow.Kind.DATE, "Date", dayLong(slot.start.toLocalDate())),
                 ConfirmRow(ConfirmRow.Kind.TIME, "Time", time(slot.start)),
+                reason?.let { ConfirmRow(ConfirmRow.Kind.REASON, "Reason", it) },
             ),
             confirmLabel = "Confirm",
             declineLabel = "Cancel",
@@ -478,10 +723,10 @@ class ChatEngine(
         ChipsItem(listOf(ChipOption("Change time", ChangeTime), ChipOption("Change doctor", ChangeDoctor))),
     )
 
-    private fun showConfirmBook(before: List<ChatItem>, slot: SlotOption): Turn {
-        state = State.ConfirmingBook(slot)
+    private fun showConfirmBook(before: List<ChatItem>, slot: SlotOption, reason: String?): Turn {
+        state = State.ConfirmingBook(slot, reason)
         return Turn(
-            before + BotItem("Please check the details. I'll only book it after you confirm.") + confirmBookItems(slot),
+            before + BotItem("Please check the details. I'll only book it after you confirm.") + confirmBookItems(slot, reason),
             "CONFIRM_SHOWN",
         )
     }
@@ -547,7 +792,7 @@ class ChatEngine(
     // ---------------------------------------------------------------------------------------
 
     private suspend fun confirm(): Turn = when (val s = state) {
-        is State.ConfirmingBook -> book(s.slot)
+        is State.ConfirmingBook -> book(s.slot, s.reason)
         is State.ConfirmingCancel -> cancel(s.appointment)
         is State.ConfirmingResched -> reschedule(s)
         else -> expired()
@@ -564,12 +809,12 @@ class ChatEngine(
         return Turn(listOf(BotItem(text), ChipsItem(menuChips())), "DECLINED")
     }
 
-    private suspend fun book(slot: SlotOption): Turn {
+    private suspend fun book(slot: SlotOption, reason: String?): Turn {
         val booked = try {
-            backend.book(slot.slotId)
+            backend.book(slot.slotId, reason)
         } catch (e: Exception) {
             if (e is IOException || e is CancellationException) throw e
-            return bookFailed(slot, e)
+            return bookFailed(slot, reason, e)
         }
         state = State.Idle
         return Turn(listOf(
@@ -583,12 +828,12 @@ class ChatEngine(
         ), "BOOKED")
     }
 
-    private suspend fun bookFailed(slot: SlotOption, e: Exception): Turn {
+    private suspend fun bookFailed(slot: SlotOption, reason: String?, e: Exception): Turn {
         val err = ChatErrors.from(ChatErrors.Action.BOOK, e, clinic?.cancelCutoffHours)
         val outcome = "ERROR_${err.code.name}"
         return when (err.code) {
             ChatErrors.Code.SLOT_UNAVAILABLE -> {
-                val again = continueBooking(State.CollectingBook(slot.start.toLocalDate(), slot.doctorId))
+                val again = continueBooking(State.CollectingBook(slot.start.toLocalDate(), slot.doctorId, reason = reason))
                 Turn(listOf(BotItem(err.message)) + again.items, outcome)
             }
             ChatErrors.Code.MAX_ACTIVE_REACHED, ChatErrors.Code.ALREADY_BOOKED -> {
@@ -866,6 +1111,26 @@ class ChatEngine(
     // ---------------------------------------------------------------------------------------
 
     companion object {
+        /** Visit reason for a follow-up revisit; the same label as the booking screen's chip. */
+        const val FOLLOW_UP_REASON = "Follow-up"
+
+        /** FAQ entries that are really about the patient's own record (supabase/chatbot_faq_more.sql). */
+        private val RECORD_FAQ = mapOf(
+            "MEDICAL_RECORDS" to ChatWords.Record.LAST_VISIT,
+            "MEDICINE_LIST" to ChatWords.Record.MEDICINE,
+            "MEDICAL_CERT" to ChatWords.Record.MC,
+        )
+
+        /** "Paracetamol 500 mg · 3 times a day · 5 days · after food" (empty parts left out). */
+        fun medicineLine(name: String, dose: String?, frequency: String?, days: Int?, instructions: String?): String =
+            listOfNotNull(
+                name.trim(),
+                dose?.trim()?.takeIf { it.isNotEmpty() },
+                frequency?.trim()?.takeIf { it.isNotEmpty() },
+                days?.takeIf { it > 0 }?.let { if (it == 1) "1 day" else "$it days" },
+                instructions?.trim()?.takeIf { it.isNotEmpty() },
+            ).joinToString(" · ")
+
         private val DAY_SHORT = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.ENGLISH)
         private val DAY_LONG = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.ENGLISH)
         private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)

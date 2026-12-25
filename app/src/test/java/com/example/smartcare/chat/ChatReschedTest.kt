@@ -46,7 +46,7 @@ class ChatReschedTest {
         override suspend fun doctorsOn(date: LocalDate) = emptyList<DoctorOption>()
         override suspend fun slots(date: LocalDate, doctorId: Int) = emptyList<SlotOption>()
         override suspend fun myActiveAppointments() = appointments.toList()
-        override suspend fun book(slotId: Int): Booked = error("must not be called")
+        override suspend fun book(slotId: Int, reason: String?): Booked = error("must not be called")
         override suspend fun cancel(appointmentId: Int) = error("must not be called")
         override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions {
             optionCalls += appointmentId

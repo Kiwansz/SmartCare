@@ -35,6 +35,7 @@ interface ChatListener {
     fun onConfirmCard(item: ConfirmItem, confirm: Boolean)
     fun onRetry(item: ErrorItem)
     fun onOpenMyAppointments()
+    fun onOpenMyRecords()
     fun onCall(number: String)
 }
 
@@ -57,6 +58,7 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
         is ChipsItem -> R.layout.item_chat_chips
         is DoctorsItem, is AppointmentsItem -> R.layout.item_chat_options
         is ConfirmItem -> R.layout.item_chat_confirm
+        is RecordItem -> R.layout.item_chat_record
         is SuccessItem -> R.layout.item_chat_success
         is NoticeItem -> R.layout.item_chat_notice
         is SafetyItem -> R.layout.item_chat_safety
@@ -105,6 +107,7 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
                 ) { listener.onAppointment(item, a) }
             })
             is ConfirmItem -> bindConfirm(v, item)
+            is RecordItem -> bindRecord(v, item)
             is SuccessItem -> bindSuccess(v, item)
             is SafetyItem -> bindSafety(v, item)
             is ErrorItem -> {
@@ -155,6 +158,7 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
                 when (val action = option.action) {
                     is ChatAction.Call -> listener.onCall(action.number)
                     ChatAction.OpenMyAppointments -> listener.onOpenMyAppointments()
+                    ChatAction.OpenMyRecords -> listener.onOpenMyRecords()
                     else -> listener.onChip(option)
                 }
             }
@@ -182,22 +186,7 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
 
     private fun bindConfirm(v: View, item: ConfirmItem) {
         v.findViewById<TextView>(R.id.confirmTitle).text = item.title
-        val rows = v.findViewById<LinearLayout>(R.id.confirmRows)
-        rows.removeAllViews()
-        val inflater = LayoutInflater.from(v.context)
-        for (r in item.rows) {
-            val row = inflater.inflate(R.layout.view_chat_confirm_row, rows, false)
-            row.findViewById<ImageView>(R.id.rowIcon).setImageResource(
-                when (r.kind) {
-                    ConfirmRow.Kind.DOCTOR -> R.drawable.ic_sc_user
-                    ConfirmRow.Kind.DATE -> R.drawable.ic_sc_calendar
-                    ConfirmRow.Kind.TIME -> R.drawable.ic_sc_clock
-                }
-            )
-            row.findViewById<TextView>(R.id.rowLabel).text = r.label
-            row.findViewById<TextView>(R.id.rowValue).text = r.value
-            rows.addView(row)
-        }
+        addRows(v.findViewById(R.id.confirmRows), item.rows)
         val yes = v.findViewById<Button>(R.id.confirmYes)
         val no = v.findViewById<Button>(R.id.confirmNo)
         yes.text = item.confirmLabel
@@ -208,6 +197,37 @@ class ChatAdapter(private val listener: ChatListener) : ListAdapter<ChatItem, Ch
         }
         yes.setOnClickListener { listener.onConfirmCard(item, true) }
         no.setOnClickListener { listener.onConfirmCard(item, false) }
+    }
+
+    private fun addRows(box: LinearLayout, rows: List<ConfirmRow>) {
+        box.removeAllViews()
+        val inflater = LayoutInflater.from(box.context)
+        for (r in rows) {
+            val row = inflater.inflate(R.layout.view_chat_confirm_row, box, false)
+            row.findViewById<ImageView>(R.id.rowIcon).setImageResource(
+                when (r.kind) {
+                    ConfirmRow.Kind.DOCTOR -> R.drawable.ic_sc_user
+                    ConfirmRow.Kind.DATE -> R.drawable.ic_sc_calendar
+                    ConfirmRow.Kind.TIME -> R.drawable.ic_sc_clock
+                    ConfirmRow.Kind.REASON -> R.drawable.ic_sc_info
+                    ConfirmRow.Kind.DIAGNOSIS -> R.drawable.ic_sc_pulse
+                    ConfirmRow.Kind.MEDICINE -> R.drawable.ic_sc_pill
+                    ConfirmRow.Kind.MC -> R.drawable.ic_sc_file
+                }
+            )
+            row.findViewById<TextView>(R.id.rowLabel).text = r.label
+            row.findViewById<TextView>(R.id.rowValue).text = r.value
+            box.addView(row)
+        }
+    }
+
+    private fun bindRecord(v: View, item: RecordItem) {
+        v.findViewById<TextView>(R.id.recordTitle).text = item.title
+        addRows(v.findViewById(R.id.recordRows), item.rows)
+        v.findViewById<TextView>(R.id.recordNote).apply {
+            text = item.note.orEmpty()
+            visibility = if (item.note.isNullOrBlank()) View.GONE else View.VISIBLE
+        }
     }
 
     private fun bindSuccess(v: View, item: SuccessItem) {
