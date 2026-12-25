@@ -67,7 +67,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             engine.preload()
             runCatching { log.session() } // opens the chat record now; retried on first message if offline
-            _state.value = _state.value.copy(busy = false)
+            // The bot speaks first: name, next appointment, open follow-ups. Never fails.
+            val hello = engine.welcome()
+            _state.value = _state.value.copy(items = _state.value.items + hello, busy = false)
         }
     }
 

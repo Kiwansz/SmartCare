@@ -24,7 +24,8 @@ interface ChatBackend {
     /** The patient's own active appointments that have not started yet. */
     suspend fun myActiveAppointments(): List<ApptOption>
 
-    suspend fun book(slotId: Int): Booked
+    /** book_appointment; [reason] is the visit reason shown to the clinic (may be null). */
+    suspend fun book(slotId: Int, reason: String?): Booked
     suspend fun cancel(appointmentId: Int)
 
     /** get_reschedule_slots for one of the patient's own appointments. */
@@ -32,4 +33,13 @@ interface ChatBackend {
 
     /** reschedule_appointment. Returns the new appointment and its check-in code. */
     suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked
+
+    /** The patient's name for the greeting; null when it cannot be read. */
+    suspend fun patientName(): String? = null
+
+    /** The patient's open follow-ups, soonest due first. */
+    suspend fun openFollowUps(): List<FollowUpNote> = emptyList()
+
+    /** The patient's own finished visits, newest first. */
+    suspend fun myVisits(): List<VisitNote> = emptyList()
 }

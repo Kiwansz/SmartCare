@@ -111,6 +111,10 @@ class ChatActivity : BaseActivity(), ChatListener {
         startActivity(Intent(this, MyAppointmentsActivity::class.java))
     }
 
+    override fun onOpenMyRecords() {
+        startActivity(Intent(this, com.example.smartcare.MedicalRecordsActivity::class.java))
+    }
+
     /** Opens the phone app with the number filled in; the patient presses call themselves. */
     override fun onCall(number: String) {
         try {

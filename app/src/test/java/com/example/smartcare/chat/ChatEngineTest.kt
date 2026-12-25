@@ -23,6 +23,7 @@ class ChatEngineTest {
         var next = Understanding("FALLBACK", 0.3)
         val understood = mutableListOf<String>()
         val bookCalls = mutableListOf<Int>()
+        val bookReasons = mutableListOf<String?>()
         val cancelCalls = mutableListOf<Int>()
         var bookError: Exception? = null
         var cancelError: Exception? = null
@@ -46,7 +47,7 @@ class ChatEngineTest {
             SlotOption(date.dayOfMonth * 100 + 3, doctorId, "Dr. Aminah Yusof", date.atTime(14, 0), free = false),
         )
         override suspend fun myActiveAppointments() = appointments.toList()
-        override suspend fun book(slotId: Int): Booked { bookCalls += slotId; bookError?.let { throw it }; return Booked(77, "K7M2QX") }
+        override suspend fun book(slotId: Int, reason: String?): Booked { bookCalls += slotId; bookReasons += reason; bookError?.let { throw it }; return Booked(77, "K7M2QX") }
         override suspend fun cancel(appointmentId: Int) { cancelCalls += appointmentId; cancelError?.let { throw it } }
         override suspend fun rescheduleOptions(appointmentId: Int): ReschedOptions = error("not used here")
         override suspend fun reschedule(appointmentId: Int, newSlotId: Int): Booked = error("not used here")

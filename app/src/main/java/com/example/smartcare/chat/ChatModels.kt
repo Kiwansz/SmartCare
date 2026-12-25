@@ -62,6 +62,24 @@ data class ReschedOptions(
 
 data class ReschedSlot(val slot: SlotOption, val specialty: String?)
 
+/** One open follow-up the clinic set for the patient (my_follow_ups). [linked] = a revisit already booked. */
+data class FollowUpNote(val type: String, val dueDate: LocalDate?, val doctorName: String, val linked: Boolean)
+
+/**
+ * One of the patient's own finished visits (get_visit_records), newest first. Shown only in a
+ * [RecordItem], which is never written to the chat log.
+ */
+data class VisitNote(
+    val start: LocalDateTime,
+    val doctorName: String,
+    val complaint: String,
+    val diagnosis: String,
+    val mcStart: LocalDate?,
+    val mcEnd: LocalDate?,
+    /** One line per medicine, already written out (ChatEngine.medicineLine). */
+    val medicines: List<String>,
+)
+
 // ---------------------------------------------------------------------------------------------
 // What the patient can tap
 // ---------------------------------------------------------------------------------------------
@@ -74,6 +92,12 @@ sealed interface ChatAction {
     data class PickSlot(val slotId: Int) : ChatAction
     data class PickAppointment(val appointmentId: Int) : ChatAction
     data class ShowFaq(val faqId: Int) : ChatAction
+
+    /** Change the patient's appointment, starting at [date] (an earlier free day). */
+    data class RescheduleTo(val date: LocalDate) : ChatAction
+
+    /** Start a booking with the visit reason already filled in ("Follow-up", "Fever"). */
+    data class BookFor(val reason: String) : ChatAction
     data object Confirm : ChatAction
     data object Decline : ChatAction
     data object ChangeTime : ChatAction
@@ -82,6 +106,7 @@ sealed interface ChatAction {
 
     // Screen-only actions: they open something and are not a chat turn.
     data object OpenMyAppointments : ChatAction
+    data object OpenMyRecords : ChatAction
     data class Call(val number: String) : ChatAction
 }
 
@@ -138,7 +163,7 @@ data class AppointmentsItem(
 }
 
 data class ConfirmRow(val kind: Kind, val label: String, val value: String) {
-    enum class Kind { DOCTOR, DATE, TIME }
+    enum class Kind { DOCTOR, DATE, TIME, REASON, DIAGNOSIS, MEDICINE, MC }
 }
 
 data class ConfirmItem(
@@ -156,6 +181,17 @@ data class SuccessItem(
     val title: String,
     val detail: String,
     val code: String?,
+    override val id: Long = ChatIds.next(),
+) : ChatItem
+
+/**
+ * The patient's own record (last visit, medicine, MC). Private: the chat log keeps only
+ * [title], never the rows or the note (ChatLog.botText).
+ */
+data class RecordItem(
+    val title: String,
+    val rows: List<ConfirmRow>,
+    val note: String? = null,
     override val id: Long = ChatIds.next(),
 ) : ChatItem
 
