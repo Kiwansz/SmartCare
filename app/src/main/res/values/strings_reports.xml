@@ -41,6 +41,9 @@
     <string name="insights_visits_heading">Completed visits</string>
     <string name="insights_this_month">This month</string>
     <string name="insights_last_month">Last month</string>
+    <string name="insights_visits_year_total">This year so far</string>
+    <string name="insights_visits_3_months_total">In the last 3 months</string>
+    <string name="insights_visits_per_month">Per month</string>
     <string name="insights_reasons_heading">Common reasons for visit</string>
     <string name="insights_reasons_approx">Some older records were grouped by their text, so these figures are approximate.</string>
     <string name="insights_age_heading">Age groups</string>
