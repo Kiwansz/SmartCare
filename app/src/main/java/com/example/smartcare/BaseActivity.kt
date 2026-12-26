@@ -183,6 +183,12 @@ abstract class BaseActivity : AppCompatActivity() {
  * return to login. A forced password change comes first.
  */
 fun Activity.goAfterLogin(account: Account) {
+    if (account.role != "PATIENT") {
+        // A patient's reminders can stay on a phone they left without pressing Log out;
+        // a staff account on the same phone should not get them.
+        com.example.smartcare.util.ApptReminders.clear(this)
+        com.example.smartcare.util.ReminderSync.stop(this)
+    }
     val target = when {
         account.mustChangePassword -> ChangePasswordActivity::class.java
         account.role == "PATIENT" -> HomeActivity::class.java
@@ -195,5 +201,6 @@ fun Activity.goAfterLogin(account: Account) {
 fun Activity.goToRolePicker() {
     // Reminders belong to the patient who just left; the next person on this phone gets none.
     com.example.smartcare.util.ApptReminders.clear(this)
+    com.example.smartcare.util.ReminderSync.stop(this)
     startActivity(Intent(this, RoleActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
 }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Patient picture for staff screens (a drawing, not a photo): woman in a navy hijab. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group>
+        <clip-path android:pathData="M0,32a32,32 0 1,0 64,0a32,32 0 1,0 -64,0z" />
+        <path
+            android:fillColor="#FBE3EA"
+            android:pathData="M0,0h64v64h-64z" />
+        <path
+            android:fillColor="#0B2A5B"
+            android:pathData="M12,64 C12,42 17,12 32,11 C47,12 52,42 52,64 Z" />
+        <path
+            android:fillColor="#E9B993"
+            android:pathData="M21,29a11,13 0 1,0 22,0a11,13 0 1,0 -22,0z" />
+        <path
+            android:fillColor="#081F45"
+            android:pathData="M20,27 C20.5,17 26,14.5 32,14.5 C38,14.5 43.5,17 44,27 C42.5,20.5 38.5,18.5 32,18.5 C25.5,18.5 21.5,20.5 20,27 Z" />
+        <path
+            android:strokeColor="#081F45"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M18,46 C24,50 40,50 46,46" />
+        <path
+            android:fillColor="#E8C35A"
+            android:pathData="M39.4,44a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0z" />
+        <path
+            android:strokeColor="#3A2620"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M24.5,25.5 q2.5,-1.5 5,0 M34.5,25.5 q2.5,-1.5 5,0" />
+        <path
+            android:fillColor="#2A1E18"
+            android:pathData="M25.4,29.5a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0z" />
+        <path
+            android:fillColor="#2A1E18"
+            android:pathData="M35.4,29.5a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M27.1,28.9a0.5,0.5 0 1,0 1,0a0.5,0.5 0 1,0 -1,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M37.1,28.9a0.5,0.5 0 1,0 1,0a0.5,0.5 0 1,0 -1,0z" />
+        <path
+            android:strokeColor="#C48F6B"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M32,30.5 q-2,3.5 0.5,4.5" />
+        <path
+            android:fillColor="#F2A5A5"
+            android:fillAlpha="0.45"
+            android:pathData="M22.8,34a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+        <path
+            android:fillColor="#F2A5A5"
+            android:fillAlpha="0.45"
+            android:pathData="M36.8,34a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+        <path
+            android:strokeColor="#B5525A"
+            android:strokeWidth="1.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M28,38 q4,2.6 8,0" />
+    </group>
+</vector>

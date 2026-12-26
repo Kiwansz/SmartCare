@@ -35,7 +35,10 @@ data class Account(
     val fullName: String,
     val mustChangePassword: Boolean,
     val patientId: Int?,            // only for PATIENT
-    val lastLoginAt: Date? = null   // user_account.last_login_at (set at each password login)
+    val lastLoginAt: Date? = null,  // user_account.last_login_at (set at each password login)
+    val gender: String? = null,     // only for PATIENT (picks the drawn picture)
+    val photoVersion: String? = null, // PATIENT or DOCTOR: photo_updated_at; null = no photo
+    val doctorId: Int? = null       // only for DOCTOR
 )
 
 /** The logged-in patient's own details for the profile screen. */
@@ -46,7 +49,9 @@ data class PatientProfile(
     val icNumber: String?,      // 12 digits
     val phone: String?,
     val dateOfBirth: String?,   // yyyy-MM-dd
-    val gender: String?         // MALE, FEMALE or null
+    val gender: String?,        // MALE, FEMALE or null
+    val patientId: Int? = null,
+    val photoVersion: String? = null // patient.photo_updated_at; null = no profile photo
 )
 
 data class NextAppointment(val slotStart: Date, val doctorName: String?, val reason: String?)
@@ -304,7 +309,9 @@ object AuthRepository {
             icNumber = row.str("ic_number"),
             phone = row.str("phone_number"),
             dateOfBirth = patient?.str("date_of_birth"),
-            gender = patient?.str("gender")
+            gender = patient?.str("gender"),
+            patientId = patient?.get("patient_id")?.jsonPrimitive?.intOrNull,
+            photoVersion = patient?.str("photo_updated_at")
         )
     }
 
@@ -403,7 +410,10 @@ object AuthRepository {
             fullName = profile?.str("full_name") ?: email.substringBefore("@"),
             mustChangePassword = mustChange,
             patientId = if (role == "PATIENT") profile?.get("patient_id")?.jsonPrimitive?.intOrNull else null,
-            lastLoginAt = parseTimestamp(row.str("last_login_at"), TimeZone.getTimeZone("UTC"))
+            lastLoginAt = parseTimestamp(row.str("last_login_at"), TimeZone.getTimeZone("UTC")),
+            gender = if (role == "PATIENT") profile?.str("gender") else null,
+            photoVersion = if (role == "PATIENT" || role == "DOCTOR") profile?.str("photo_updated_at") else null,
+            doctorId = if (role == "DOCTOR") profile?.get("doctor_id")?.jsonPrimitive?.intOrNull else null
         )
     }
 

@@ -4,12 +4,16 @@ import android.os.Bundle
 import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.data.PatientPhotos
 import com.example.smartcare.data.PatientProfile
+import com.example.smartcare.ui.PatientAvatar
+import com.example.smartcare.ui.PhotoChooser
 import com.example.smartcare.ui.SmartField
 import com.example.smartcare.util.maskIc
 import com.google.android.material.button.MaterialButton
@@ -21,7 +25,8 @@ import java.util.Locale
 /**
  * Patient profile (opened from the Profile icon in the home tab bar).
  * Shows name, email, masked IC, date of birth, gender and phone. Phone is saved through
- * the update_my_phone database function; gender on the user's own patient row.
+ * the update_my_phone database function; gender on the user's own patient row. The patient can
+ * also add a profile photo, which clinic staff see on the Patients screens.
  */
 class ProfileActivity : BaseActivity() {
 
@@ -38,6 +43,7 @@ class ProfileActivity : BaseActivity() {
         setupHeader(R.string.profile_title)
         progress = findViewById(R.id.progress)
 
+        setupRow(R.id.rowPhoto, R.string.photo_row, R.string.photo_add) { photoOptions() }
         setupRow(R.id.rowIc, R.string.profile_ic)
         setupRow(R.id.rowDob, R.string.profile_dob)
         setupRow(R.id.rowGender, R.string.profile_gender, R.string.action_change) { pickGender() }
@@ -75,6 +81,43 @@ class ProfileActivity : BaseActivity() {
         rowValue(R.id.rowDob, p.dateOfBirth?.let { formatDob(it) })
         rowValue(R.id.rowGender, genderLabel(p.gender))
         rowValue(R.id.rowPhone, p.phone?.takeIf { it.isNotBlank() })
+        rowValue(R.id.rowPhoto, if (p.photoVersion != null) getString(R.string.photo_added) else null)
+        findViewById<View>(R.id.rowPhoto).findViewById<TextView>(R.id.rowAction)
+            .setText(if (p.photoVersion != null) R.string.action_change else R.string.photo_add)
+        showPhoto(p)
+    }
+
+    // ---------- Profile photo ----------
+    // Saved in the clinic's private photo store (PatientPhotos); staff see it on the Patients screens.
+
+    private val photos = PhotoChooser(
+        this, PatientPhotos, R.string.photo_dialog_msg,
+        busy = { progress.visibility = if (it) View.VISIBLE else View.GONE },
+        finished = { result -> result.onSuccess { toast(it); load() }.onFailure { toast(it.friendly()) } },
+    )
+
+    /**
+     * The same picture staff see: the drawing for the patient's gender, replaced by their photo
+     * once it has loaded. The initials only show if the patient record is missing.
+     */
+    private fun showPhoto(p: PatientProfile) {
+        val image = findViewById<ImageView>(R.id.ivPhoto)
+        val initials = findViewById<TextView>(R.id.tvInitials)
+        val patientId = p.patientId
+        if (patientId == null) {
+            image.visibility = View.GONE
+            initials.visibility = View.VISIBLE
+            return
+        }
+        PatientAvatar.show(image, lifecycleScope, p.gender, patientId, p.photoVersion)
+        image.visibility = View.VISIBLE
+        initials.visibility = View.INVISIBLE // its square background would show round the circle
+    }
+
+    /** Says who sees the photo, then lets the patient choose, replace or remove it. */
+    private fun photoOptions() {
+        val p = profile ?: return
+        photos.open(p.patientId ?: return, hasPhoto = p.photoVersion != null)
     }
 
     // ---------- Phone ----------

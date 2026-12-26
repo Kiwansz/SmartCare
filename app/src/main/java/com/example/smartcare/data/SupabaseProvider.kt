@@ -4,6 +4,7 @@ import com.example.smartcare.BuildConfig
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.storage.Storage
 
 /** Single shared Supabase client for the whole app. */
 object SupabaseProvider {
@@ -19,6 +20,7 @@ object SupabaseProvider {
         ) {
             install(Auth)
             install(Postgrest)
+            install(Storage) // patient profile photos (PatientPhotos)
 
             // Debug builds: log each request's method + URL + status to Logcat (tag "SupabaseHttp").
             // INFO level never includes headers or bodies, so tokens/passwords are not logged.

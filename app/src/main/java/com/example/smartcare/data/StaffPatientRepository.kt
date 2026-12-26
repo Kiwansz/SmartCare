@@ -22,6 +22,7 @@ data class StaffPatient(
     val icNumber: String?,      // only ever shown masked
     val phone: String?,
     val email: String?,
+    val photoVersion: String? = null, // patient.photo_updated_at; null = no profile photo
 )
 
 /** Booking counts for one patient, from the appointment status. */
@@ -89,6 +90,7 @@ object StaffPatientRepository {
     private const val PT_NAME = "full_name"
     private const val PT_DOB = "date_of_birth"
     private const val PT_GENDER = "gender"
+    private const val PT_PHOTO = "photo_updated_at"
     private const val AC_IC = "ic_number"
     private const val AC_EMAIL = "email"
     private const val AC_ROLE = "role"
@@ -182,6 +184,7 @@ object StaffPatientRepository {
                 icNumber = account?.optStr(AC_IC),
                 phone = account?.optStr(ClinicDb.AC_PHONE)?.takeIf { it.isNotBlank() },
                 email = account?.optStr(AC_EMAIL)?.takeIf { it.isNotBlank() },
+                photoVersion = row.optStr(PT_PHOTO)?.takeIf { it.isNotBlank() },
             )
         }
     }
