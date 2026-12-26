@@ -3,6 +3,9 @@ package com.example.smartcare.chat
 import com.example.smartcare.BuildConfig
 import com.example.smartcare.data.AppointmentRepository
 import com.example.smartcare.data.AuthRepository
+import com.example.smartcare.data.PatientFollowUpRepository
+import com.example.smartcare.data.VisitRecords
+import com.example.smartcare.data.VisitRecordsRepository
 import com.example.smartcare.data.RescheduleRepository
 import com.example.smartcare.data.SupabaseProvider
 import com.example.smartcare.data.optInt
@@ -190,8 +193,8 @@ class SupabaseChatBackend(
             .map { SlotOption(it.slotId, it.doctorId, it.doctorName, it.start, it.placesLeft > 0) }
 
     /** Runs only after the patient pressed Confirm. book_appointment checks everything again. */
-    override suspend fun book(slotId: Int): Booked = try {
-        val done = AppointmentRepository.bookAppointment(slotId, visitReason = null).getOrThrow()
+    override suspend fun book(slotId: Int, reason: String?): Booked = try {
+        val done = AppointmentRepository.bookAppointment(slotId, visitReason = reason).getOrThrow()
         Booked(done.appointmentId, done.checkinCode)
     } finally {
         forgetSlots()
@@ -228,6 +231,41 @@ class SupabaseChatBackend(
         Booked(done.newAppointmentId, done.checkinCode)
     } finally {
         forgetSlots()
+    }
+
+    // ---------- the patient's own details (read only) ----------
+
+    override suspend fun patientName(): String? =
+        AuthRepository.currentAccount()?.takeIf { it.role == "PATIENT" }?.fullName
+
+    /** my_follow_ups: the patient's own follow-ups that are still open. */
+    override suspend fun openFollowUps(): List<FollowUpNote> =
+        PatientFollowUpRepository.loadMine().getOrThrow()
+            .filter { it.isOpen }
+            .map { f ->
+                FollowUpNote(
+                    type = f.type,
+                    dueDate = f.dueDate?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() },
+                    doctorName = f.doctorName,
+                    linked = f.newAppointmentId != null,
+                )
+            }
+            .sortedBy { it.dueDate ?: LocalDate.MAX }
+
+    /** get_visit_records: for a patient it returns only their own finished visits. */
+    override suspend fun myVisits(): List<VisitNote> {
+        val records = VisitRecordsRepository.load().getOrThrow() as? VisitRecords.Visits ?: return emptyList()
+        return records.visits.map { v ->
+            VisitNote(
+                start = v.start,
+                doctorName = v.doctorName,
+                complaint = v.complaint,
+                diagnosis = v.diagnosis,
+                mcStart = v.mcStart,
+                mcEnd = v.mcEnd,
+                medicines = v.medicines.map { m -> ChatEngine.medicineLine(m.name, m.dose, m.frequency, m.days, m.instructions) },
+            )
+        }.sortedByDescending { it.start }
     }
 
     companion object {

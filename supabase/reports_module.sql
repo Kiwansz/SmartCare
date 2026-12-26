@@ -521,6 +521,27 @@ begin
   where a.booking_status = 'COMPLETED'
     and s.slot_start >= v_month - interval '1 month' and s.slot_start <= v_now;
 
+  -- Completed visits in each calendar month of the period, oldest first ("This year" is
+  -- January to this month), and the period total. A month with 1-4 visits is hidden; a
+  -- month with none is 0, which says nothing about anyone.
+  v_visits := v_visits || jsonb_build_object(
+    'by_month', (
+      select coalesce(jsonb_agg(jsonb_build_object('month', to_char(m, 'YYYY-MM')) ||
+               case when n = 0 then jsonb_build_object('n', 0, 'hidden', false) else public.rpt_small(n) end
+               order by m), '[]'::jsonb)
+      from (
+        select g.m, (select count(*)
+                     from appointment a join appointment_slot s on s.slot_id = a.slot_id
+                     where a.booking_status = 'COMPLETED'
+                       and s.slot_start >= g.m and s.slot_start < g.m + interval '1 month'
+                       and s.slot_start <= v_now) as n
+        from generate_series(date_trunc('month', v_from), v_month, interval '1 month') as g(m)
+      ) x),
+    'period_total', (
+      select public.rpt_small(count(*))
+      from appointment a join appointment_slot s on s.slot_id = a.slot_id
+      where a.booking_status = 'COMPLETED' and s.slot_start >= v_from and s.slot_start <= v_now));
+
   -- Reasons for visit (complaint categories), ranked. "Others" is one group, its text never leaves.
   select coalesce(jsonb_agg(jsonb_build_object('key', cat, 'n', n) order by n desc, cat), '[]'::jsonb),
          coalesce(bool_or(approx), false)

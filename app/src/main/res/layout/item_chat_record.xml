@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The patient's own record in the chat (last visit, medicine, MC): title, rows
+     (view_chat_confirm_row.xml) and an optional note. Never written to the chat log. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/chatCard"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_chat_card"
+    android:elevation="3dp"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/recordTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:fontFamily="@font/figtree_bold"
+        android:textColor="@color/ink"
+        android:textSize="18sp"
+        tools:ignore="UnusedAttribute"
+        tools:text="Your last visit" />
+
+    <LinearLayout
+        android:id="@+id/recordRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/recordNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:textColor="@color/ink_sub"
+        android:textSize="13sp"
+        android:visibility="gone"
+        tools:text="You have 4 visits in your records."
+        tools:visibility="visible" />
+</LinearLayout>

@@ -34,6 +34,9 @@ data class FeedbackSummary(
 /** A single count on a public screen: null when it is under 5. */
 data class SmallCount(val n: Int?)
 
+/** Completed visits in one calendar month ("2026-09"). [n] is null when hidden (1-4). */
+data class MonthCount(val month: String, val n: Int?)
+
 data class ClinicStats(
     val period: String,
     val clinicName: String?,
@@ -51,7 +54,10 @@ data class ClinicStats(
     val ratingAverage: Double?,
     val reviewCount: Int?,
     val busiestDays: SafeBreakdown,
-    val busiestHours: SafeBreakdown
+    val busiestHours: SafeBreakdown,
+    /** Each month of the period, oldest first (January to now for "This year"). Empty from an older server. */
+    val visitsByMonth: List<MonthCount> = emptyList(),
+    val visitsInPeriod: SmallCount = SmallCount(null)
 ) {
     /** True when there is nothing worth drawing yet (a new clinic, or a very quiet period). */
     val isEmpty: Boolean
@@ -187,7 +193,12 @@ object PublicReports {
             ratingAverage = rating?.dbl("average"),
             reviewCount = rating?.optInt("review_count"),
             busiestDays = parseBreakdown(o["busiest_days"]),
-            busiestHours = parseBreakdown(o["busiest_hours"])
+            busiestHours = parseBreakdown(o["busiest_hours"]),
+            visitsByMonth = (visits?.get("by_month") as? JsonArray).orEmpty().mapNotNull { it.obj() }.mapNotNull { m ->
+                val month = m.optStr("month")?.takeIf { Regex("\\d{4}-\\d{2}").matches(it) } ?: return@mapNotNull null
+                MonthCount(month, small(m).n)
+            },
+            visitsInPeriod = small(visits?.get("period_total"))
         )
     }
 }

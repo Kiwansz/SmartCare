@@ -160,13 +160,23 @@ class ClinicInsightsActivity : BaseActivity() {
             }
         })
 
-        // 5. Visits this month vs last month
+        // 5. Completed visits: this month vs last month, or every month of a longer period
         addCard(card(R.string.insights_visits_heading).apply {
-            addView(LinearLayout(this@ClinicInsightsActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                addView(stat(s.visitsThisMonth.n, R.string.insights_this_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(stat(s.visitsLastMonth.n, R.string.insights_last_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            })
+            if (s.period != PublicReports.PERIOD_MONTH && s.visitsByMonth.size > 1) {
+                addView(stat(s.visitsInPeriod.n,
+                    if (s.period == PublicReports.PERIOD_YEAR) R.string.insights_visits_year_total else R.string.insights_visits_3_months_total))
+                addView(sub(getString(R.string.insights_visits_per_month)).apply { setPadding(0, dp(12), 0, dp(4)) })
+                val max = s.visitsByMonth.maxOf { it.n ?: 0 }.coerceAtLeast(1)
+                addView(bars(s.visitsByMonth.map { m ->
+                    BarListView.Row(monthLabel(m.month), m.n?.let { it.toFloat() / max }, m.n?.toString() ?: getString(R.string.reports_small))
+                }))
+            } else {
+                addView(LinearLayout(this@ClinicInsightsActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    addView(stat(s.visitsThisMonth.n, R.string.insights_this_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(stat(s.visitsLastMonth.n, R.string.insights_last_month), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                })
+            }
         })
 
         // 6. Rating
@@ -288,6 +298,12 @@ class ClinicInsightsActivity : BaseActivity() {
     }
 
     // ---------- labels ----------
+
+    /** "2026-09" -> "Sep". */
+    private fun monthLabel(yearMonth: String): String {
+        val m = yearMonth.substringAfter('-').toIntOrNull()?.takeIf { it in 1..12 } ?: return yearMonth
+        return DateFormatSymbols(Locale.ENGLISH).shortMonths[m - 1]
+    }
 
     private fun pctText(pct: Double?) = if (pct == null) getString(R.string.reports_small)
         else getString(R.string.insights_pct, pct)
