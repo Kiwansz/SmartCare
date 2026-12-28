@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="rx_common">Common Medications</string>
-    <string name="rx_catalog_note">Catalogue examples by category. Select a generic name to copy it into this row.</string>
+    <string name="rx_catalog_note">Photos and strengths are illustrative examples only. Do not use them to identify medicines. Select a generic name to copy it into this row.</string>
+    <string name="rx_photo_example">Photo example: %1$s</string>
+    <string name="rx_photo_credit">%1$s · %2$s</string>
+    <string name="rx_photo_original">Original JPEG shown as a thumbnail. No edits to the source file.</string>
+    <string name="rx_photo_open_source">Open source</string>
+    <string name="rx_photo_open_licence">Open licence</string>
+    <string name="rx_photo_link_unavailable">No app is available to open this link.</string>
+    <string name="rx_photo_preview_loading">Loading photo catalogue…</string>
+    <string name="rx_photo_preview_remote">Catalogue data: Supabase table</string>
+    <string name="rx_photo_preview_local">Catalogue data: Local demo</string>
+    <string name="rx_photo_preview_fallback">Catalogue data: Local fallback (Supabase unavailable or empty)</string>
+    <string name="rx_photo_preview_unavailable">Photo catalogue unavailable. Showing placeholders.</string>
+    <string name="rx_photo_preview_remote_image">Photo: Supabase Storage</string>
+    <string name="rx_photo_preview_local_image">Photo: Local JPEG</string>
+    <string name="rx_photo_preview_placeholder">Photo: Placeholder</string>
     <string name="rx_search">Search generic names</string>
     <string name="rx_all">All</string>
     <string name="rx_fever">Fever</string>

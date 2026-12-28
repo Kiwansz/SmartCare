@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <size android:width="64dp" android:height="64dp" />
+            <solid android:color="?attr/scIcCardBg" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item
+        android:width="32dp"
+        android:height="32dp"
+        android:drawable="@drawable/ic_sc_pill"
+        android:gravity="center" />
+</layer-list>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remove a medicine's alias when adding its drawable with the same resource name. -->
+    <item type="drawable" name="med_paracetamol">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_ibuprofen">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_mefenamic_acid">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_cetirizine">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_chlorpheniramine">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_loratadine">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_dextromethorphan">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_bromhexine">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_omeprazole">@drawable/med_placeholder</item>
+    <item type="drawable" name="med_metoclopramide">@drawable/med_placeholder</item>
+</resources>

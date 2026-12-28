@@ -1,0 +1,102 @@
+[
+  {
+    "medicine_name": "Paracetamol",
+    "photo_path": "paracetamol.jpg",
+    "credit": "Dineshkumar Nallaveerappan",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Paracetamol_650.jpg",
+    "example_note": "Welset-650 650 mg tablets in a blister.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Ibuprofen",
+    "photo_path": "ibuprofen.jpg",
+    "credit": "Ragesoss",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:200mg_ibuprofen_tablets.jpg",
+    "example_note": "CareOne 200 mg tablets.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Mefenamic acid",
+    "photo_path": "mefenamic_acid.jpg",
+    "credit": "Tauralbus",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/25507134@N00/33110115198/",
+    "example_note": "Mefenam 500 mg film-coated tablets (packaging only).",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Cetirizine",
+    "photo_path": "cetirizine.jpg",
+    "credit": "Danny S.",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cetirizine_-_by_Danny_S.jpg",
+    "example_note": "Tablets in a blister. Strength is unclear.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Chlorpheniramine",
+    "photo_path": "chlorpheniramine.jpg",
+    "credit": "Shartz2",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Clorfenamina.jpg",
+    "example_note": "Syrup bottle. Strength is unclear.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Loratadine",
+    "photo_path": "loratadine.jpg",
+    "credit": "Malcolm Koo (Mk2010)",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fortune_NT-Alergi_tablet_(contains_Loratadine_10mg).jpg",
+    "example_note": "Fortune NT-Alergi 10 mg tablets.",
+    "source_note": "The source permission text says CC BY 4.0. Its licence box says CC BY-SA 4.0. This demo uses CC BY-SA 4.0."
+  },
+  {
+    "medicine_name": "Dextromethorphan",
+    "photo_path": "dextromethorphan.jpg",
+    "credit": "Togabi",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dextromethorphan_Tablet-15.jpg",
+    "example_note": "Medicon 15 mg tablets in a blister.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Bromhexine",
+    "photo_path": "bromhexine.jpg",
+    "credit": "Schekinov Alexey Victorovich",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://commons.wikimedia.org/w/index.php?curid=68867833",
+    "example_note": "Bromhexine-UBF 8 mg oral tablets in a blister and box.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Omeprazole",
+    "photo_path": "omeprazole.jpg",
+    "credit": "W.carter",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Omeprazol_Activis_bottle.jpg",
+    "example_note": "Omeprazol Activis 20 mg capsules and bottle.",
+    "source_note": null
+  },
+  {
+    "medicine_name": "Metoclopramide",
+    "photo_path": "metoclopramide.jpg",
+    "credit": "Zack Kostevc",
+    "licence": "Public domain (author release; Commons also lists CC0 1.0)",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Maxolon,_Metoclopramide_Hydrochloride_Anhydrous_10MG_Tablet,_Box,_Tablet_Sheet.jpg",
+    "example_note": "Maxolon 10 mg tablets, blister and box.",
+    "source_note": null
+  }
+]

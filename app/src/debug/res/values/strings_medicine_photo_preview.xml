@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_medicine_photos_local">Open local photo demo</string>
+    <string name="preview_medicine_photos_remote">Check Supabase photo catalogue</string>
+</resources>
