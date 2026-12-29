@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".CommonMedicationsPreviewActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/rx_common"
+            android:taskAffinity="${applicationId}.cataloguePreview"
+            android:theme="@style/Theme.SmartCare.Staff" />
+    </application>
+</manifest>
