@@ -1,4 +1,3 @@
-
 package com.example.smartcare
 
 import android.graphics.Color
@@ -27,6 +26,13 @@ class AppointmentsActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_appointments)
 
+        // Back button: return to Staff Home
+        findViewById<Button>(R.id.btnAppointmentsBack)
+            .setOnClickListener {
+                finish()
+            }
+
+        // Manage Doctor Slots button
         findViewById<Button>(R.id.btnManageSlots)
             .setOnClickListener {
                 startActivity(
@@ -49,6 +55,7 @@ class AppointmentsActivity : BaseActivity() {
         appointmentsContainer =
             findViewById(R.id.staffAppointmentsContainer)
 
+        // View Appointments button
         btnViewAppointments.setOnClickListener {
             loadAppointments()
         }
@@ -62,15 +69,16 @@ class AppointmentsActivity : BaseActivity() {
         appointmentsContainer.removeAllViews()
 
         lifecycleScope.launch {
-
             val result = AppointmentRepository.getAllAppointments()
 
             result.onSuccess { appointments ->
 
                 if (appointments.isEmpty()) {
                     tvAppointmentStatus.text = "0 appointments found"
+
                     tvAppointmentEmpty.text =
                         "No appointment records are available."
+
                     tvAppointmentEmpty.visibility = View.VISIBLE
 
                 } else {
@@ -106,6 +114,7 @@ class AppointmentsActivity : BaseActivity() {
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+
             setPadding(
                 dp(14),
                 dp(12),
@@ -115,7 +124,8 @@ class AppointmentsActivity : BaseActivity() {
 
             background = GradientDrawable().apply {
                 setColor(Color.WHITE)
-                cornerRadius = dp(10).toFloat()
+                cornerRadius = dp(16).toFloat()
+
                 setStroke(
                     dp(1),
                     Color.parseColor("#DCE3EC")
@@ -201,12 +211,15 @@ class AppointmentsActivity : BaseActivity() {
         value: String,
         bold: Boolean = false
     ) {
+
         val textView = TextView(this).apply {
             text = "$label: $value"
             textSize = 14f
+
             setTextColor(
                 Color.parseColor("#102B55")
             )
+
             setPadding(0, dp(3), 0, dp(3))
 
             if (bold) {
@@ -218,6 +231,7 @@ class AppointmentsActivity : BaseActivity() {
     }
 
     private fun formatDateTime(value: String): String {
+
         val patterns = listOf(
             "yyyy-MM-dd'T'HH:mm:ss",
             "yyyy-MM-dd HH:mm:ss"
@@ -239,6 +253,7 @@ class AppointmentsActivity : BaseActivity() {
 
                     return outputFormat.format(date)
                 }
+
             } catch (_: Exception) {
                 // Try the next timestamp format.
             }

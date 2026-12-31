@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Blue Gradient Background -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="315"
+                android:startColor="#245DA0"
+                android:centerColor="#153C70"
+                android:endColor="#09234B" />
+        </shape>
+    </item>
+
+    <!-- Large Decorative Circle -->
+    <item
+        android:width="210dp"
+        android:height="210dp"
+        android:gravity="right|top">
+
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+            <stroke
+                android:width="1dp"
+                android:color="#35618B" />
+        </shape>
+    </item>
+
+    <!-- Second Decorative Circle -->
+    <item
+        android:width="270dp"
+        android:height="270dp"
+        android:gravity="right|top">
+
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+            <stroke
+                android:width="1dp"
+                android:color="#294F7D" />
+        </shape>
+    </item>
+
+</layer-list>
